@@ -11,6 +11,7 @@ class DraftInferenceService
 {
     protected CsvDataService $csvService;
     protected TeamDraftDnaService $teamDnaService;
+    protected HeroArchetypeService $archetypeService;
 
     // Mapping hero dengan damage type dominan Magic
     protected array $knownMagic = [
@@ -28,10 +29,14 @@ class DraftInferenceService
         'karrie', 'edith', 'natan', 'kimmy', 'lesley', 'bane', 'paquito', 'alpha'
     ];
 
-    public function __construct(CsvDataService $csvService, ?TeamDraftDnaService $teamDnaService = null)
-    {
+    public function __construct(
+        CsvDataService $csvService,
+        ?TeamDraftDnaService $teamDnaService = null,
+        ?HeroArchetypeService $archetypeService = null
+    ) {
         $this->csvService = $csvService;
         $this->teamDnaService = $teamDnaService ?? app(TeamDraftDnaService::class);
+        $this->archetypeService = $archetypeService ?? app(HeroArchetypeService::class);
         RbrRule::seedDefaultRules();
     }
 
@@ -161,6 +166,7 @@ class DraftInferenceService
                 'playstyle_frequency'   => $teamDna['playstyle_frequency'],
                 'playstyle_description' => $teamDna['playstyle_description'],
                 'composition_breakdown' => $teamDna['composition_breakdown'],
+                'archetype_profile'     => $teamDna['archetype_profile'] ?? null,
             ] : null,
         ];
     }
@@ -196,18 +202,25 @@ class DraftInferenceService
             $assignedLane = !empty($allyLanes[$idx]) ? strtoupper(trim($allyLanes[$idx])) : ($h ? $this->resolveDefaultLane($h) : 'FLEX');
             $dmgType = $h ? $this->resolveDamageType($h) : 'Physical';
             $spike = $h ? $this->resolvePowerSpike($h, $powerSpikesMap) : 'Mid Game';
+            $archetype = $h ? $this->archetypeService->classifyHero($h) : $this->archetypeService->classifyByName($name);
 
             if ($dmgType === 'Magic') $allyMagCount++;
             elseif ($dmgType === 'Mixed') { $allyPhysCount += 0.5; $allyMagCount += 0.5; }
             else $allyPhysCount++;
 
+            $combatArchs = $archetype['combat_archetypes'] ?? [];
+            $tactFuncs = $archetype['tactical_functions'] ?? [];
+            $archStats = $archetype['stats'] ?? [];
+
             if ($h) {
                 $role = strtolower($h->primary_class ?: $h->class ?: '');
                 $allyRolesFilled[] = $role;
-                if (str_contains($role, 'tank') || str_contains($role, 'fighter') || $assignedLane === 'ROAM') {
+                $isFrontlineArch = !empty(array_intersect($combatArchs, ['Drain Tank', 'Vanguard / Dive Tank', 'Warden / Peel Tank', 'Meat Shield / Sponge', 'Evasion / Dodge Tank', 'Bruiser / Fighter'])) || (($archStats['sustainability'] ?? 0) >= 6);
+                if (str_contains($role, 'tank') || str_contains($role, 'fighter') || $assignedLane === 'ROAM' || $isFrontlineArch) {
                     $allyFrontlineCount++;
                 }
-                if (in_array(strtolower($h->hero_name), ['tigreal', 'atlas', 'carmilla', 'akai', 'khufra', 'ruby', 'kaja', 'franco', 'chou'])) {
+                $isCcArch = !empty(array_intersect($tactFuncs, ['Initiator', 'Disabler / CC'])) || (($archStats['crowd_control'] ?? 0) >= 7);
+                if ($isCcArch || in_array(strtolower($h->hero_name), ['tigreal', 'atlas', 'carmilla', 'akai', 'khufra', 'ruby', 'kaja', 'franco', 'chou'])) {
                     $allyCcCount++;
                 }
             }
@@ -218,12 +231,13 @@ class DraftInferenceService
 
             $allyLanesFilled[] = $assignedLane;
             $allyHeroes[] = [
-                'name'         => $h ? $h->hero_name : $name,
-                'assigned_lane'=> $assignedLane,
-                'damage_type'  => $dmgType,
-                'power_spike'  => $spike,
-                'role'         => $h ? ($h->primary_class ?: $h->class) : 'Hero',
-                'object'       => $h,
+                'name'          => $h ? $h->hero_name : $name,
+                'assigned_lane' => $assignedLane,
+                'damage_type'   => $dmgType,
+                'power_spike'   => $spike,
+                'role'          => $h ? ($h->primary_class ?: $h->class) : 'Hero',
+                'archetype'     => $archetype,
+                'object'        => $h,
             ];
         }
 
@@ -237,6 +251,7 @@ class DraftInferenceService
             $assignedLane = !empty($enemyLanes[$idx]) ? strtoupper(trim($enemyLanes[$idx])) : ($h ? $this->resolveDefaultLane($h) : 'FLEX');
             $dmgType = $h ? $this->resolveDamageType($h) : 'Physical';
             $spike = $h ? $this->resolvePowerSpike($h, $powerSpikesMap) : 'Mid Game';
+            $archetype = $h ? $this->archetypeService->classifyHero($h) : $this->archetypeService->classifyByName($name);
 
             if ($dmgType === 'Magic') $enemyMagCount++;
             elseif ($dmgType === 'Mixed') { $enemyPhysCount += 0.5; $enemyMagCount += 0.5; }
@@ -247,12 +262,13 @@ class DraftInferenceService
             else $enemySpikes['mid']++;
 
             $enemyHeroes[] = [
-                'name'         => $h ? $h->hero_name : $name,
-                'assigned_lane'=> $assignedLane,
-                'damage_type'  => $dmgType,
-                'power_spike'  => $spike,
-                'role'         => $h ? ($h->primary_class ?: $h->class) : 'Hero',
-                'object'       => $h,
+                'name'          => $h ? $h->hero_name : $name,
+                'assigned_lane' => $assignedLane,
+                'damage_type'   => $dmgType,
+                'power_spike'   => $spike,
+                'role'          => $h ? ($h->primary_class ?: $h->class) : 'Hero',
+                'archetype'     => $archetype,
+                'object'        => $h,
             ];
         }
 
@@ -299,23 +315,6 @@ class DraftInferenceService
         $evaluations = [];
         $allyCount = $wm['ally_count'];
         $enemyCount = $wm['enemy_count'];
-        $allyMagPct = $wm['ally_damage']['mag_pct'];
-        $allyMagCount = $wm['ally_damage']['mag_count'];
-        $hasAllyMage = in_array('mid', array_map('strtolower', $wm['ally_lanes_filled'])) || $allyMagCount >= 1;
-
-        // Rule RBR-COMP-01: Aturan Komposisi Mutlak (Mage Wajib)
-        // Menyala jika slot ally >= 3 dan kekurangan damage magic (<15%) atau belum ada Mage sama sekali
-        $comp01Fired = ($allyCount >= 3 && (!$hasAllyMage || $allyMagPct < config('metascout.thresholds.magic_deficit_threshold', 15.0))) ||
-                       ($allyCount >= 2 && $wm['ally_damage']['phys_pct'] >= 100.0 && $allyMagCount == 0);
-        $evaluations['RBR-COMP-01'] = [
-            'rule_id'             => 'RBR-COMP-01',
-            'nama'                => 'Aturan Komposisi Mutlak (Mage Wajib)',
-            'kondisi'             => "Ally memiliki {$allyCount} hero, rasio Magic: {$allyMagPct}% (Mage: " . ($hasAllyMage ? 'Ada' : '0') . ")",
-            'fired'               => $comp01Fired,
-            'bobot'               => 0.98,
-            'kontribusi_skor'     => 50.0,
-            'alasan_tidak_menyala'=> $comp01Fired ? null : 'Tim sekutu sudah memiliki hero Magic Damage atau Midlaner',
-        ];
 
         // Rule RBR-COMP-02: Aturan Komposisi Frontline (Tank/Frontline Durability)
         $comp02Fired = ($allyCount >= 2 && $wm['ally_frontline_count'] === 0);
@@ -329,12 +328,17 @@ class DraftInferenceService
             'alasan_tidak_menyala'=> $comp02Fired ? null : 'Tim sekutu sudah memiliki Tank atau Fighter pelindung garis depan',
         ];
 
-        // Rule RBR-CTR-01: Direct Counter Assassin Mobilitas Tinggi
+        // Rule RBR-CTR-01: Direct Counter Assassin / Mobilitas Tinggi (Berbasis HeroArchetypeService & Atribut Coach)
         $mobileEnemies = [];
         if ($enemyCount > 0) {
             foreach ($wm['enemy_heroes'] as $eh) {
                 $eName = strtolower($eh['name']);
-                if (in_array($eName, ['ling', 'fanny', 'joy', 'wanwan', 'hayabusa', 'nolan', 'lancelot', 'benedetta'])) {
+                $arch = $eh['archetype'] ?? null;
+                $tact = $arch['tactical_functions'] ?? [];
+                $combat = $arch['combat_archetypes'] ?? [];
+                $mobStat = $arch['stats']['mobility'] ?? 0;
+
+                if (in_array('Escape / Mobility', $tact, true) || in_array('Evasion / Dodge Tank', $combat, true) || $mobStat >= 7 || in_array($eName, ['ling', 'fanny', 'joy', 'wanwan', 'hayabusa', 'nolan', 'lancelot', 'benedetta'])) {
                     $mobileEnemies[] = $eh['name'];
                 }
             }
@@ -343,7 +347,7 @@ class DraftInferenceService
         $evaluations['RBR-CTR-01'] = [
             'rule_id'             => 'RBR-CTR-01',
             'nama'                => 'Penjinak Mobilitas Lawan (Anti-Dash & Suppression)',
-            'kondisi'             => $ctr01Fired ? "Musuh memilih hero mobilitas tinggi: " . implode(', ', $mobileEnemies) : 'Tidak ada assassin mobilitas tinggi terpilih pada tim musuh',
+            'kondisi'             => $ctr01Fired ? "Musuh memilih hero mobilitas tinggi (Mob >= 7 / Escape): " . implode(', ', $mobileEnemies) : 'Tidak ada hero bermobilitas tinggi terpilih pada tim musuh',
             'fired'               => $ctr01Fired,
             'bobot'               => 0.96,
             'kontribusi_skor'     => 35.0,
@@ -351,12 +355,16 @@ class DraftInferenceService
             'target_enemies'      => $mobileEnemies,
         ];
 
-        // Rule RBR-CTR-02: Direct Counter Tank Sustain / HP Regen Tebal
+        // Rule RBR-CTR-02: Direct Counter Tank Sustain / HP Regen Tebal (Berbasis HeroArchetypeService & Atribut Coach)
         $sustainEnemies = [];
         if ($enemyCount > 0) {
             foreach ($wm['enemy_heroes'] as $eh) {
                 $eName = strtolower($eh['name']);
-                if (in_array($eName, ['fredrinn', 'baxia', 'hylos', 'uranus', 'gloo', 'belerick', 'akai', 'tigreal', 'barats'])) {
+                $arch = $eh['archetype'] ?? null;
+                $combat = $arch['combat_archetypes'] ?? [];
+                $susStat = $arch['stats']['sustainability'] ?? 0;
+
+                if (!empty(array_intersect($combat, ['Drain Tank', 'Meat Shield / Sponge', 'Vanguard / Dive Tank'])) || $susStat >= 8 || in_array($eName, ['fredrinn', 'baxia', 'hylos', 'uranus', 'gloo', 'belerick', 'akai', 'tigreal', 'barats'])) {
                     $sustainEnemies[] = $eh['name'];
                 }
             }
@@ -365,7 +373,7 @@ class DraftInferenceService
         $evaluations['RBR-CTR-02'] = [
             'rule_id'             => 'RBR-CTR-02',
             'nama'                => 'Penembus Pertahanan Tebal (True Damage / HP Shredder)',
-            'kondisi'             => $ctr02Fired ? "Musuh memilih tank sustain tinggi: " . implode(', ', $sustainEnemies) : 'Tidak ada tank sustain tebal pada tim musuh',
+            'kondisi'             => $ctr02Fired ? "Musuh memilih tank sustain tinggi (Sus >= 8 / Drain Tank): " . implode(', ', $sustainEnemies) : 'Tidak ada tank sustain tebal pada tim musuh',
             'fired'               => $ctr02Fired,
             'bobot'               => 0.91,
             'kontribusi_skor'     => 35.0,
@@ -373,14 +381,21 @@ class DraftInferenceService
             'target_enemies'      => $sustainEnemies,
         ];
 
-        // Rule RBR-SYN-01: Sinergi Proteksi Carry (UBE / Protect The Hypercarry)
+        // Rule RBR-SYN-01: Sinergi Proteksi Carry (Berbasis HeroArchetypeService)
         $hasEnabler = false;
         $hasHardCarry = false;
         if ($allyCount > 0) {
             foreach ($wm['ally_heroes'] as $ah) {
                 $aName = strtolower($ah['name']);
-                if (in_array($aName, ['floryn', 'angela', 'rafaela', 'mathilda', 'estes', 'diggie'])) $hasEnabler = true;
-                if (in_array($aName, ['bruno', 'claude', 'moskov', 'karrie', 'granger', 'beatrix', 'harith', 'roger'])) $hasHardCarry = true;
+                $arch = $ah['archetype'] ?? null;
+                $combat = $arch['combat_archetypes'] ?? [];
+                $tact = $arch['tactical_functions'] ?? [];
+                if (in_array('Support / Enchanter', $combat, true) || in_array('Support / Healer', $tact, true) || in_array($aName, ['floryn', 'angela', 'rafaela', 'mathilda', 'estes', 'diggie'])) {
+                    $hasEnabler = true;
+                }
+                if (in_array('DPS', $combat, true) || in_array($aName, ['bruno', 'claude', 'moskov', 'karrie', 'granger', 'beatrix', 'harith', 'roger'])) {
+                    $hasHardCarry = true;
+                }
             }
         }
         $syn01Fired = ($hasEnabler || $hasHardCarry) && $allyCount >= 1;
@@ -394,12 +409,17 @@ class DraftInferenceService
             'alasan_tidak_menyala'=> $syn01Fired ? null : 'Aturan sinergi carry memerlukan minimal 1 hero sekutu terkait',
         ];
 
-        // Rule RBR-SYN-02: Sinergi Wiping Area Combo (CC Area + AoE Burst)
+        // Rule RBR-SYN-02: Sinergi Wiping Area Combo (Berbasis HeroArchetypeService: Initiator / Disabler CC >= 7)
         $hasAoeCc = false;
         if ($allyCount > 0) {
             foreach ($wm['ally_heroes'] as $ah) {
                 $aName = strtolower($ah['name']);
-                if (in_array($aName, ['tigreal', 'atlas', 'carmilla', 'akai', 'terizla', 'gatotkaca', 'grock'])) $hasAoeCc = true;
+                $arch = $ah['archetype'] ?? null;
+                $tact = $arch['tactical_functions'] ?? [];
+                $ccStat = $arch['stats']['crowd_control'] ?? 0;
+                if (!empty(array_intersect($tact, ['Initiator', 'Disabler / CC'])) || $ccStat >= 7 || in_array($aName, ['tigreal', 'atlas', 'carmilla', 'akai', 'terizla', 'gatotkaca', 'grock'])) {
+                    $hasAoeCc = true;
+                }
             }
         }
         $syn02Fired = $hasAoeCc && $allyCount >= 1;
@@ -654,7 +674,12 @@ class DraftInferenceService
             // Data Score (0 - 100)
             $dataScore = min(100.0, max(10.0, $effectiveSmoothedWr + min(25.0, $synergyScore) + min(30.0, $counterScore) + $playstyleBonus));
 
-            // Evaluasi Kesesuaian Hero terhadap Fired Rules (9 Aturan RBR tetap berjalan normal)
+            // Evaluasi Kesesuaian Hero terhadap Fired Rules (RBR berbasis HeroArchetypeService & Atribut Coach)
+            $candArch = $this->archetypeService->classifyHero($h);
+            $candCombat = $candArch['combat_archetypes'] ?? [];
+            $candTact = $candArch['tactical_functions'] ?? [];
+            $candStats = $candArch['stats'] ?? [];
+
             $firedRulesForHero = [];
             $notFiredRulesForHero = [];
             $ruleScoreRaw = 0.0;
@@ -664,24 +689,21 @@ class DraftInferenceService
                     $applies = false;
                     $multiplier = 1.0;
 
-                    if ($code === 'RBR-COMP-01' && ($dmgType === 'Magic' || str_contains($primaryRole, 'mage'))) {
+                    if ($code === 'RBR-COMP-02' && (str_contains($primaryRole, 'tank') || str_contains($primaryRole, 'fighter') || !empty(array_intersect($candCombat, ['Drain Tank', 'Vanguard / Dive Tank', 'Warden / Peel Tank', 'Meat Shield / Sponge', 'Evasion / Dodge Tank', 'Bruiser / Fighter'])) || ($candStats['sustainability'] ?? 0) >= 7)) {
                         $applies = true;
-                        $multiplier = 1.5; // Pengali prioritas mutlak Mage
-                    } elseif ($code === 'RBR-COMP-02' && (str_contains($primaryRole, 'tank') || str_contains($primaryRole, 'fighter'))) {
+                    } elseif ($code === 'RBR-CTR-01' && (!empty(array_intersect($candTact, ['Disabler / CC', 'Initiator'])) || ($candStats['crowd_control'] ?? 0) >= 7 || in_array($nameLower, ['khufra', 'phoveus', 'kaja', 'franco', 'ruby', 'minsitthar', 'saber', 'akai']))) {
                         $applies = true;
-                    } elseif ($code === 'RBR-CTR-01' && in_array($nameLower, ['khufra', 'phoveus', 'kaja', 'franco', 'ruby', 'minsitthar', 'saber', 'akai'])) {
+                    } elseif ($code === 'RBR-CTR-02' && (in_array('DPS', $candCombat, true) || (($candStats['attack_power'] ?? 0) >= 8 && str_contains($primaryRole, 'marksman')) || in_array($nameLower, ['karrie', 'lunox', 'claude', 'dyrroth', 'lesley', 'alpha']))) {
                         $applies = true;
-                    } elseif ($code === 'RBR-CTR-02' && in_array($nameLower, ['karrie', 'lunox', 'claude', 'dyrroth', 'lesley', 'alpha'])) {
+                    } elseif ($code === 'RBR-SYN-01' && (str_contains($primaryRole, 'marksman') || str_contains($primaryRole, 'support') || !empty(array_intersect($candCombat, ['DPS', 'Support / Enchanter'])) || in_array('Support / Healer', $candTact, true))) {
                         $applies = true;
-                    } elseif ($code === 'RBR-SYN-01' && (str_contains($primaryRole, 'marksman') || str_contains($primaryRole, 'support'))) {
-                        $applies = true;
-                    } elseif ($code === 'RBR-SYN-02' && (str_contains($primaryRole, 'mage') || in_array($nameLower, ['yve', 'pharsa', 'odette', 'vexana', 'kadita', 'luo yi']))) {
+                    } elseif ($code === 'RBR-SYN-02' && !str_contains($primaryRole, 'marksman') && (str_contains($primaryRole, 'mage') || !empty(array_intersect($candCombat, ['Burst / Nuker', 'DoT'])) || in_array($nameLower, ['yve', 'pharsa', 'odette', 'vexana', 'kadita', 'luo yi']))) {
                         $applies = true;
                     } elseif ($code === 'RBR-POW-01' && str_contains($spike, 'Early')) {
                         $applies = true;
                     } elseif ($code === 'RBR-POW-02' && str_contains($spike, 'Late')) {
                         $applies = true;
-                    } elseif ($code === 'RBR-MAP-01' && in_array($nameLower, ['hilda', 'natalia', 'selena', 'mathilda', 'chou'])) {
+                    } elseif ($code === 'RBR-MAP-01' && (in_array('Roamer / Ganker', $candTact, true) || ($candStats['mobility'] ?? 0) >= 7 || in_array($nameLower, ['hilda', 'natalia', 'selena', 'mathilda', 'chou']))) {
                         $applies = true;
                     } elseif ($code === 'RBR-GEN-01') {
                         $applies = true;
@@ -806,9 +828,6 @@ class DraftInferenceService
     ): string {
         // Cek apakah rule komposisi mutlak menyala untuk hero ini (Prioritas Utama RBR)
         foreach ($firedRules as $r) {
-            if ($r['rule_id'] === 'RBR-COMP-01' && $dmgType === 'Magic') {
-                return "Aturan Komposisi Mutlak: Wajib mengamankan magic damage/midlaner agar musuh tidak menumpuk Armor Fisik.";
-            }
             if ($r['rule_id'] === 'RBR-COMP-02') {
                 return "Aturan Komposisi Frontline: Menyediakan ketahanan garis depan penting untuk kontes objektif Turtle dan Lord.";
             }
@@ -936,6 +955,7 @@ class DraftInferenceService
 
     /**
      * Evaluasi alert komposisi rule-based untuk suatu tim (sekutu atau musuh)
+     * menggunakan klasifikasi HeroArchetypeService & 5 Atribut Kuantitatif Coach.
      */
     public function evaluateCompositionAlerts(array $teamHeroes, array $teamLanes = [], string $teamType = 'ally'): array
     {
@@ -949,7 +969,11 @@ class DraftInferenceService
         $magCount = 0;
         $frontlineCount = 0;
         $ccCount = 0;
+        $dpsCount = 0;
+        $glassCannonCount = 0;
         $hasMage = false;
+        $laneCounts = [];
+        $sumLaneCtrl = 0;
 
         $hardCcInitiators = [
             'tigreal', 'atlas', 'carmilla', 'akai', 'khufra', 'ruby', 'terizla', 'kaja',
@@ -959,10 +983,21 @@ class DraftInferenceService
         ];
 
         foreach ($teamHeroes as $idx => $hero) {
-            $name = strtolower($hero['name'] ?? '');
-            $dmg = $hero['damage_type'] ?? 'Physical';
-            $role = strtolower($hero['role'] ?? '');
-            $lane = !empty($teamLanes[$idx]) ? strtoupper($teamLanes[$idx]) : strtoupper($hero['assigned_lane'] ?? '');
+            $nameRaw = is_array($hero) ? ($hero['name'] ?? '') : (string) $hero;
+            $name = strtolower($nameRaw);
+            $dmg = is_array($hero) ? ($hero['damage_type'] ?? 'Physical') : 'Physical';
+            $role = is_array($hero) ? strtolower($hero['role'] ?? '') : '';
+            $lane = !empty($teamLanes[$idx]) ? strtoupper(trim((string) $teamLanes[$idx])) : (is_array($hero) ? strtoupper($hero['assigned_lane'] ?? '') : '');
+
+            $arch = (is_array($hero) && !empty($hero['archetype']))
+                ? $hero['archetype']
+                : ((is_array($hero) && !empty($hero['object']))
+                    ? $this->archetypeService->classifyHero($hero['object'])
+                    : $this->archetypeService->classifyByName($nameRaw));
+
+            $combat = $arch['combat_archetypes'] ?? [];
+            $tact = $arch['tactical_functions'] ?? [];
+            $stats = $arch['stats'] ?? ['sustainability' => 5, 'attack_power' => 5, 'crowd_control' => 5, 'mobility' => 5, 'lane_control' => 5];
 
             if ($dmg === 'Magic') $magCount++;
             elseif ($dmg === 'Mixed') { $physCount += 0.5; $magCount += 0.5; }
@@ -972,41 +1007,37 @@ class DraftInferenceService
                 $hasMage = true;
             }
 
-            if (str_contains($role, 'tank') || str_contains($role, 'fighter') || $lane === 'ROAM') {
+            $isFrontlineArch = !empty(array_intersect($combat, ['Drain Tank', 'Vanguard / Dive Tank', 'Warden / Peel Tank', 'Meat Shield / Sponge', 'Evasion / Dodge Tank', 'Bruiser / Fighter'])) || ($stats['sustainability'] ?? 0) >= 6;
+            if (str_contains($role, 'tank') || str_contains($role, 'fighter') || $lane === 'ROAM' || $isFrontlineArch) {
                 $frontlineCount++;
             }
 
-            if (in_array($name, $hardCcInitiators)) {
+            $isCcArch = !empty(array_intersect($tact, ['Initiator', 'Disabler / CC'])) || ($stats['crowd_control'] ?? 0) >= 6;
+            if ($isCcArch || in_array($name, $hardCcInitiators)) {
                 $ccCount++;
+            }
+
+            if (in_array('DPS', $combat, true) || str_contains($role, 'marksman')) {
+                $dpsCount++;
+            }
+
+            if (in_array('Glass Cannon', $combat, true)) {
+                $glassCannonCount++;
+            }
+
+            $sumLaneCtrl += (float) ($stats['lane_control'] ?? 5);
+
+            if ($lane !== '' && $lane !== 'FLEX') {
+                $laneCounts[$lane] = ($laneCounts[$lane] ?? 0) + 1;
             }
         }
 
         $totalDmg = max(1, $physCount + $magCount);
         $physPct = round(($physCount / $totalDmg) * 100, 1);
         $magPct = round(($magCount / $totalDmg) * 100, 1);
+        $avgLaneCtrl = round($sumLaneCtrl / $count, 1);
 
-        $targetLabel = ($teamType === 'ally') ? 'Tim musuh' : 'Tim sekutu';
-
-        // 1. RBR-COMP-01: Wajib Mage / Magic Damage
-        if ($count >= 3 && (!$hasMage || $magPct < config('metascout.thresholds.magic_deficit_threshold', 15.0))) {
-            $alerts[] = [
-                'rule_id'     => 'RBR-COMP-01',
-                'severity'    => 'critical',
-                'title'       => 'Defisit Magic Damage (Belum ada Mage)',
-                'message'     => "Belum ada Mage / Magic Damage ({$magPct}%): {$targetLabel} dapat menumpuk Physical Defense secara bebas.",
-                'action'      => 'Prioritaskan hero Mage dengan zoning area',
-            ];
-        } elseif ($count >= 2 && $physPct >= 100.0 && $magCount == 0) {
-            $alerts[] = [
-                'rule_id'     => 'RBR-COMP-01',
-                'severity'    => 'warning',
-                'title'       => 'Peringatan Komposisi Magic',
-                'message'     => "Belum ada Magical Damage ({$magPct}%): Rawan dicounter stack armor fisik.",
-                'action'      => 'Siapkan opsi pick magical damage',
-            ];
-        }
-
-        // 2. RBR-COMP-02: Wajib Frontliner / Tank
+        // 1. RBR-COMP-02: Wajib Frontliner / Tank
         if ($count >= 3 && $frontlineCount === 0) {
             $alerts[] = [
                 'rule_id'     => 'RBR-COMP-02',
@@ -1050,14 +1081,49 @@ class DraftInferenceService
             ];
         }
 
-        // 6. RBR-COMP-OK: Komposisi Seimbang
-        if ($count >= 3 && empty(array_filter($alerts, fn($a) => $a['severity'] === 'critical'))) {
+        // 6. RBR-COMP-03: Tanpa DPS / Marksman (Late-Game Objective Deficit)
+        if ($count >= 4 && $dpsCount === 0) {
+            $alerts[] = [
+                'rule_id'     => 'RBR-COMP-03',
+                'severity'    => 'warning',
+                'title'       => 'Tanpa Marksman / DPS Late-Game',
+                'message'     => "Tidak ada hero DPS / Marksman (DPS = 0): Kecepatan push turret & eksekusi Lord melambat signifikan di fase late game.",
+                'action'      => $teamType === 'enemy' ? 'Tarik tempo ke late game & bangun armor/HP' : 'Pertimbangkan hero DPS/Marksman',
+            ];
+        }
+
+        // 7. RBR-LANE-01: Duplikasi Lane Spesifik
+        foreach ($laneCounts as $laneName => $lCount) {
+            if ($lCount >= 2) {
+                $alerts[] = [
+                    'rule_id'     => 'RBR-LANE-01',
+                    'severity'    => 'warning',
+                    'title'       => "Duplikasi Lane {$laneName}",
+                    'message'     => "Terdapat {$lCount} hero pada lane {$laneName}: Berisiko tumpang tindih distribusi gold/EXP dan ketimpangan coverage map.",
+                    'action'      => 'Sesuaikan pembagian lane agar seluruh 5 jalur terisi optimal',
+                ];
+            }
+        }
+
+        // 8. RBR-ATTR-LOW: Lane Control Rendah berdasarkan 5 Atribut Coach
+        if ($count >= 3 && $avgLaneCtrl < 4.5) {
+            $alerts[] = [
+                'rule_id'     => 'RBR-ATTR-LOW',
+                'severity'    => 'warning',
+                'title'       => 'Lane Control Rendah',
+                'message'     => "Rata-rata Lane Control rendah ({$avgLaneCtrl}/10): Kesulitan clear wave cepat dan rentan ditekan strategi split-push.",
+                'action'      => $teamType === 'enemy' ? 'Tekan side lane dan paksa lawan split defensif' : 'Tambahkan hero dengan wave clear tinggi',
+            ];
+        }
+
+        // 9. RBR-COMP-OK: Komposisi Seimbang
+        if ($count >= 3 && empty(array_filter($alerts, fn($a) => $a['severity'] === 'critical' || $a['severity'] === 'warning'))) {
             if ($physPct > 0 && $magPct > 0 && $frontlineCount > 0) {
                 $alerts[] = [
                     'rule_id'     => 'RBR-COMP-OK',
                     'severity'    => 'info',
                     'title'       => 'Komposisi Seimbang',
-                    'message'     => "Komposisi seimbang ({$physPct}% Phys / {$magPct}% Mag) dengan frontliner & CC aktif.",
+                    'message'     => "Komposisi seimbang ({$physPct}% Phys / {$magPct}% Mag) dengan frontliner, CC, dan distribusi lane solid.",
                     'action'      => 'Pertahankan koordinasi teamfight dan kuasai objektif',
                 ];
             }
@@ -1161,6 +1227,7 @@ class DraftInferenceService
 
     /**
      * Evaluasi Draft Identity & Taktik Cara Bermain / Counter Play
+     * Berbasis klasifikasi HeroArchetypeService & 5 Atribut Kuantitatif Coach.
      */
     public function evaluateDraftIdentity(array $teamHeroes, string $teamType): array
     {
@@ -1180,96 +1247,149 @@ class DraftInferenceService
             ];
         }
 
-        $ccHeroes = ['tigreal', 'atlas', 'carmilla', 'akai', 'khufra', 'ruby', 'kaja', 'franco', 'chou', 'minotaur', 'lolita', 'gloo', 'fredrinn', 'arlott', 'belerick', 'gatotkaca'];
-        $aoeHeroes = ['yve', 'pharsa', 'xavier', 'vexana', 'cecilion', 'lylia', 'claude', 'hanabi', 'odette', 'aurora', 'gord', 'luoyi'];
-        $pickoffHeroes = ['saber', 'kaja', 'franco', 'chou', 'ling', 'fanny', 'hayabusa', 'helcurt', 'natalia', 'gusion', 'lancelot', 'suyou', 'harley', 'selena', 'nolan', 'yin', 'karina', 'gusion', 'aamon'];
-        $sustainHeroes = ['estes', 'floryn', 'angela', 'rafaela', 'minotaur', 'carmilla', 'baxia', 'hylos', 'barats', 'uranus', 'fredrinn', 'ruby', 'yuzhong', 'terizla', 'esmeralda', 'hilda'];
-        $pokeHeroes = ['pharsa', 'xavier', 'novaria', 'beatrix', 'brody', 'change', 'selena', 'valir', 'lesley', 'izhuxin'];
-        $earlyHeroes = ['martis', 'hilda', 'grock', 'jawhead', 'fanny', 'selena', 'dyrroth', 'terizla', 'thamuz', 'freya', 'paquito'];
-        $lateHeroes = ['claude', 'karrie', 'moskov', 'miya', 'layla', 'bruno', 'irithel', 'cecilion', 'aldous', 'natan', 'lesley'];
+        $burstCount = 0;
+        $glassCannonCount = 0;
+        $bruiserCount = 0;
+        $dpsCount = 0;
+        $dotCount = 0;
+        $sustainTankCount = 0;
+        $diveTankCount = 0;
+        $supportEnchanterCount = 0;
 
-        $ccCount = 0;
-        $aoeCount = 0;
-        $pickoffCount = 0;
-        $sustainCount = 0;
-        $pokeCount = 0;
+        $initiatorCount = 0;
+        $disablerCount = 0;
+        $healerCount = 0;
+        $pusherCount = 0;
+        $mobilityCount = 0;
+
         $earlyCount = 0;
         $lateCount = 0;
 
+        $sumSus = 0;
+        $sumAtk = 0;
+        $sumCc = 0;
+        $sumMob = 0;
+        $sumLane = 0;
+
         foreach ($teamHeroes as $h) {
-            $nameLow = preg_replace('/[^a-z0-9]/', '', strtolower($h['name'] ?? ''));
-            if (in_array($nameLow, $ccHeroes)) $ccCount++;
-            if (in_array($nameLow, $aoeHeroes)) $aoeCount++;
-            if (in_array($nameLow, $pickoffHeroes)) $pickoffCount++;
-            if (in_array($nameLow, $sustainHeroes)) $sustainCount++;
-            if (in_array($nameLow, $pokeHeroes)) $pokeCount++;
-            if (in_array($nameLow, $earlyHeroes)) $earlyCount++;
-            if (in_array($nameLow, $lateHeroes)) $lateCount++;
+            $nameRaw = is_array($h) ? ($h['name'] ?? '') : (string) $h;
+            $arch = (is_array($h) && !empty($h['archetype']))
+                ? $h['archetype']
+                : ((is_array($h) && !empty($h['object']))
+                    ? $this->archetypeService->classifyHero($h['object'])
+                    : $this->archetypeService->classifyByName($nameRaw));
+
+            $combat = $arch['combat_archetypes'] ?? [];
+            $tact = $arch['tactical_functions'] ?? [];
+            $stats = $arch['stats'] ?? ['sustainability' => 5, 'attack_power' => 5, 'crowd_control' => 5, 'mobility' => 5, 'lane_control' => 5];
+
+            if (in_array('Burst / Nuker', $combat, true)) $burstCount++;
+            if (in_array('Glass Cannon', $combat, true)) $glassCannonCount++;
+            if (in_array('Bruiser / Fighter', $combat, true)) $bruiserCount++;
+            if (in_array('DPS', $combat, true)) $dpsCount++;
+            if (in_array('DoT', $combat, true)) $dotCount++;
+            if (!empty(array_intersect($combat, ['Drain Tank', 'Warden / Peel Tank', 'Meat Shield / Sponge']))) $sustainTankCount++;
+            if (!empty(array_intersect($combat, ['Vanguard / Dive Tank', 'Evasion / Dodge Tank']))) $diveTankCount++;
+            if (in_array('Support / Enchanter', $combat, true)) $supportEnchanterCount++;
+
+            if (in_array('Initiator', $tact, true)) $initiatorCount++;
+            if (in_array('Disabler / CC', $tact, true)) $disablerCount++;
+            if (in_array('Support / Healer', $tact, true)) $healerCount++;
+            if (in_array('Pusher / Sieger', $tact, true)) $pusherCount++;
+            if (in_array('Escape / Mobility', $tact, true)) $mobilityCount++;
+
+            $spike = is_array($h) ? strtolower($h['power_spike'] ?? '') : '';
+            if (str_contains($spike, 'early')) $earlyCount++;
+            if (str_contains($spike, 'late')) $lateCount++;
+
+            $sumSus += (float) ($stats['sustainability'] ?? 5);
+            $sumAtk += (float) ($stats['attack_power'] ?? 5);
+            $sumCc += (float) ($stats['crowd_control'] ?? 5);
+            $sumMob += (float) ($stats['mobility'] ?? 5);
+            $sumLane += (float) ($stats['lane_control'] ?? 5);
         }
 
-        if ($ccCount >= 2 && $aoeCount >= 1) {
+        $avgSus = round($sumSus / $count, 1);
+        $avgAtk = round($sumAtk / $count, 1);
+        $avgCc = round($sumCc / $count, 1);
+        $avgMob = round($sumMob / $count, 1);
+        $avgLane = round($sumLane / $count, 1);
+
+        $ccPresence = max($initiatorCount, $disablerCount) + ($diveTankCount > 0 ? 1 : 0);
+        $hasNoDps = ($count >= 4 && $dpsCount === 0);
+
+        if (($initiatorCount + $disablerCount) >= 2 && ($burstCount + $dotCount) >= 2 && ($diveTankCount + $sustainTankCount) >= 1 && $avgCc >= 5.0) {
             $archetype = 'AoE Teamfight (Wombo Combo)';
             $badgeColor = 'bg-purple-100 text-purple-900 border-purple-200';
             $icon = '';
-            $winCondition = 'Dominasi pertarungan 5v5 di ruang terbuka pada kontes Turtle & Lord menit 10+.';
-            $gamePlan = 'Buka inisiasi menggunakan crowd control area garis depan, lalu tumpuk seluruh burst skill area secara serempak. Hindari tersplit.';
-            $counterAdvice = 'Hindari berkerumun di lorong sempit. Gunakan Battle Spell Purify atau hero anti-CC (Diggie) dan pancing inisiasi mereka dengan bait.';
-            $strengths = ['Teamfight 5v5 mematikan', 'Kontrol objektif Lord tinggi', 'Zone control superior'];
-            $weaknesses = ['Rentan split-push jika cooldown skill ultimate habis', 'Ketergantungan tinggi pada inisiasi hero frontliner'];
-        } elseif ($pickoffCount >= 2 || ($pickoffCount >= 1 && $ccCount >= 1)) {
-            $archetype = 'Pick-Off & Single Target Ambush';
+            $winCondition = 'Dominasi pertarungan 5v5 di ruang terbuka pada kontes Turtle & Lord dengan rantai Crowd Control dan burst area.';
+            $gamePlan = 'Buka inisiasi menggunakan CC area garis depan, lalu tumpuk seluruh burst/DoT skill serempak.';
+            $counterAdvice = 'Hindari berkerumun di lorong sempit. Gunakan Battle Spell Purify atau hero anti-CC (Diggie) dan pancing inisiasi mereka.';
+            $strengths = ["Kontrol Crowd Control kuat (CC {$avgCc}/10)", 'Teamfight 5v5 mematikan', 'Kontrol objektif Lord tinggi'];
+            $weaknesses = ['Rentan split-push saat cooldown skill ultimate habis', 'Ketergantungan tinggi pada inisiasi frontliner'];
+        } elseif ($burstCount >= 3 || ($burstCount >= 2 && ($mobilityCount >= 1 || $glassCannonCount >= 1))) {
+            $archetype = 'Burst / Nuker & Pick-Off Ambush';
             $badgeColor = 'bg-rose-100 text-rose-900 border-rose-200';
             $icon = '';
-            $winCondition = 'Eliminasi instan carry/mage musuh di semi-river jungle sebelum objektif dimulai.';
-            $gamePlan = 'Kuasai vision semak-semak dan jalankan rotasi 2-3 pemain untuk menyergap musuh yang overextend di side lane.';
-            $counterAdvice = 'Jaga jarak formasi dari semak tanpa vision. Beli item physical defense (Antique Cuirass) dan jangan berjalan sendirian tanpa roamer.';
-            $strengths = ['Burst damage instan', 'Mobilitas rotasi cepat', 'Mampu menciptakan surplus jumlah (5v4)'];
-            $weaknesses = ['Lemah dalam frontal war 5v5 murni jika target utama gagal di-burst instan'];
-        } elseif ($sustainCount >= 2) {
+            $winCondition = 'Eliminasi instan core/backline musuh lewat kombo Burst / Nuker sebelum teamfight panjang terjadi.';
+            $gamePlan = 'Kuasai vision semak-semak, manfaatkan mobilitas tinggi untuk menyergap target yang terpisah, dan hindari perang berkepanjangan.';
+            $counterAdvice = "Waspadai burst combo instan (Atk {$avgAtk}/10, {$burstCount} Burst/Nuker). Beli item anti-burst (Antique Cuirass / Athena's Shield / Winter Crown) dan jaga formasi rapat agar tidak mudah diculik.";
+            $strengths = ["Burst damage instan ({$burstCount} Nuker)", "Mobilitas rotasi cepat (Mob {$avgMob}/10)", 'Mampu menciptakan surplus jumlah (5v4)'];
+            $weaknesses = [
+                $glassCannonCount >= 1 ? "Backline Glass Cannon tipis & rentan di-counter dive" : 'Lemah dalam frontal war berkepanjangan jika skill burst cooldown',
+                $hasNoDps ? 'Tanpa Marksman / DPS late-game untuk push turret cepat' : 'Bergantung pada akurasi combo dan cooldown skill',
+            ];
+        } elseif (($sustainTankCount + $healerCount + $supportEnchanterCount) >= 2 && $avgSus >= 6.0) {
             $archetype = 'Sustain & Frontline Brawl';
             $badgeColor = 'bg-emerald-100 text-emerald-900 border-emerald-200';
             $icon = '';
             $winCondition = 'Paksa pertempuran berkepanjangan (extended fight) hingga sumber daya & mana musuh terkuras.';
-            $gamePlan = 'Bergerak rapat bersama hero regen/healer. Biarkan frontliner menyerap damage musuh sambil perlahan mendesak turret dan lord.';
-            $counterAdvice = 'Wajib beli item anti-heal (Sea Halberd / Glowing Wand / Dominance Ice) seawal mungkin. Hindari trade damage tanpa burst instan.';
-            $strengths = ['Ketahanan perang panjang sangat tinggi', 'Pemberian cover backline stabil', 'Sangat kuat merebut area turret'];
-            $weaknesses = ['Rentan terhadap true damage (Karrie, Lesley) dan item anti-heal'];
-        } elseif ($pokeCount >= 2) {
+            $gamePlan = 'Bergerak rapat bersama frontliner/healer. Serap damage musuh sambil perlahan mendesak turret dan lord.';
+            $counterAdvice = "Wajib beli item anti-heal (Sea Halberd / Glowing Wand / Dominance Ice) seawal mungkin untuk meredam sustain (Sus {$avgSus}/10).";
+            $strengths = ["Ketahanan perang panjang tinggi (Sus {$avgSus}/10)", 'Cover backline stabil', 'Sangat kuat merebut area turret'];
+            $weaknesses = ['Rentan terhadap true damage / HP shredder (Karrie, Lesley) dan efek anti-heal'];
+        } elseif ($dotCount >= 2 || ($pusherCount >= 2 && $avgLane >= 5.5)) {
             $archetype = 'Poke & High-Ground Siege';
             $badgeColor = 'bg-amber-100 text-amber-900 border-amber-200';
             $icon = '';
-            $winCondition = 'Kikis HP musuh dari jarak aman sebelum objektif, lalu hancurkan base turret tanpa kontak jarak dekat.';
-            $gamePlan = 'Gunakan skill jarak jauh untuk membersihkan wave minion dan mencicil formasi musuh. Jaga formasi tetap di belakang batas river.';
-            $counterAdvice = 'Gunakan hero assassin atau inisiator penyelam (dive-in) seperti Ling, Joy, atau Chou untuk menerobos langsung ke backline.';
-            $strengths = ['Jangkauan serangan jauh', 'Defensif base sangat kokoh', 'Mencegah musuh mendekati lord'];
-            $weaknesses = ['Sangat rapuh bila didekati hero berjarak serang dekat (close combat burst)'];
-        } elseif ($earlyCount >= 2) {
-            $archetype = 'Early Tempo & Jungle Snowball';
+            $winCondition = 'Kikis HP musuh dari jarak aman sebelum objektif dan hancurkan turret lewat keunggulan kontrol lane.';
+            $gamePlan = 'Gunakan skill DoT/poke jarak jauh untuk membersihkan wave minion dan mencicil formasi musuh sebelum mendekat ke pit Lord.';
+            $counterAdvice = 'Gunakan hero dive-in / mobilitas tinggi untuk menerobos langsung ke backline mage/marksman lawan.';
+            $strengths = ["Tekanan lane & zoning kuat (Lane {$avgLane}/10)", 'Defensif base kokoh'];
+            $weaknesses = ['Rapuh bila didekati hero close-combat burst'];
+        } elseif ($bruiserCount >= 2 || ($earlyCount >= 2 && ($bruiserCount + $burstCount) >= 2)) {
+            $archetype = 'Early Tempo & Bruiser Skirmish';
             $badgeColor = 'bg-orange-100 text-orange-900 border-orange-200';
             $icon = '';
-            $winCondition = 'Amankan keunggulan net worth di fase laning menit 0-5 dan runtuhkan turret sebelum Marksman musuh menyelesaikan Trinity core item.';
-            $gamePlan = 'Lakukan invasi buff jungle musuh sejak level 1-2, amankan seluruh turtle, dan hancurkan outer turret secepatnya.';
-            $counterAdvice = 'Bermain bertahan di bawah turret pada 5 menit awal (manfaatkan shield turret). Hindari kontes turtle berisiko dan stall game menuju fase late game menit 12+.';
-            $strengths = ['Kekuatan duel level awal sangat tinggi', 'Snowball ekonomi pesat'];
-            $weaknesses = ['Potensi power spike menurun jika pertandingan melewati menit 12 (fase Evolved Lord & Trinity MM)'];
-        } elseif ($lateCount >= 2) {
+            $winCondition = 'Amankan keunggulan net worth di fase laning menit 0–5 dan dominasi skirmish sebelum carry lawan jadi item.';
+            $gamePlan = 'Lakukan invasi jungle sejak level awal, menangkan duel skirmish di area Turtle, dan runtuhkan outer turret secepatnya.';
+            $counterAdvice = 'Bermain aman di bawah turret pada 5 menit awal, hindari duel skirmish 2v2/3v3 berisiko, dan ulur game menuju fase late game.';
+            $strengths = ['Kekuatan duel skirmish early-mid tinggi', 'Snowball ekonomi & objektif cepat'];
+            $weaknesses = ['Efektivitas menurun jika pertandingan melewati menit 12 melawan komposisi Trinity Marksman'];
+        } elseif ($dpsCount >= 1 && ($healerCount >= 1 || $sustainTankCount >= 1 || $lateCount >= 2)) {
             $archetype = 'Late-Game Hypercarry Scaling';
             $badgeColor = 'bg-indigo-100 text-indigo-900 border-indigo-200';
             $icon = '';
-            $winCondition = 'Lindungi carry hingga menyelesaikan build Trinity (Corrosion, DHS, Golden Staff) untuk membalikkan teamfight menit 12+.';
-            $gamePlan = 'Farming aman, minimalkan kematian dini, dan hanya lakukan teamfight bila benar-benar menguntungkan secara posisi.';
-            $counterAdvice = 'Gank carry musuh secara terus menerus di early game. Rebut turret gold lane dan akhiri game sebelum late-game tercapai.';
-            $strengths = ['Damage per second (DPS) tak tertandingi di late game'];
-            $weaknesses = ['Early game sangat lemah dan bergantung pada ruang farming tim'];
+            $winCondition = 'Lindungi DPS carry hingga item core selesai untuk mendominasi teamfight dan objektif Lord menit 12+.';
+            $gamePlan = 'Farming aman, jaga jarak posisi backline, dan eksekusi war front-to-back bersama pelindung garis depan.';
+            $counterAdvice = 'Tekan Gold Lane secara agresif sejak menit awal (0–5m) dan selesaikan objektif sebelum hero DPS mencapai power spike item.';
+            $strengths = ['Damage per second (DPS) tinggi di late game', 'Eksekusi Lord & turret sangat cepat'];
+            $weaknesses = ['Early game relatif rapuh dan bergantung pada ruang farming'];
         } else {
-            $archetype = 'Flex & Balanced Tournament Meta';
+            $archetype = 'Balanced Adaptive Meta';
             $badgeColor = 'bg-blue-100 text-blue-900 border-blue-200';
             $icon = '';
-            $winCondition = 'Eksekusi rotasi lane standar, pertahankan keseimbangan map, dan menangkan war berbasis disiplin posisi.';
-            $gamePlan = 'Jalankan rotasi proaktif ke side lane, jaga formasi segitiga (frontliner di depan, dps di belakang), dan prioritaskan turtle.';
-            $counterAdvice = 'Eksploitasi hero musuh yang terpisah dari formasi atau pancing pertarungan saat skill pelarian mereka sedang cooldown.';
-            $strengths = ['Fleksibel di segala fase permainan', 'Tidak memiliki kelemahan komposisi yang fatal'];
-            $weaknesses = ['Memerlukan koordinasi tim yang disiplin untuk menentukan fokus objektif'];
+            $winCondition = "Eksekusi rotasi seimbang (Atk {$avgAtk}, Sus {$avgSus}, CC {$avgCc}) dan menangkan war berbasis disiplin posisi.";
+            $gamePlan = 'Jalankan rotasi proaktif ke side lane, jaga formasi segitiga (frontliner di depan, damage dealer di belakang), dan prioritaskan Turtle.';
+            $counterAdvice = 'Eksploitasi celah cooldown skill inisiator atau tekan side lane lawan yang kurang memiliki wave clear.';
+            $strengths = ['Fleksibel di segala fase permainan', 'Distribusi peran relatif seimbang'];
+            $weaknesses = [
+                $hasNoDps ? 'Minim DPS Marksman untuk push turret late game' : 'Memerlukan koordinasi tim yang disiplin untuk fokus objektif',
+            ];
+        }
+
+        if ($avgLane < 4.5 && $count >= 3 && !str_contains(implode(' ', $weaknesses), 'Lane')) {
+            $weaknesses[] = "Lane Control rendah ({$avgLane}/10) — rentan tekanan clear wave & split push";
         }
 
         return [
@@ -1283,6 +1403,13 @@ class DraftInferenceService
             'counter_advice'  => $counterAdvice,
             'key_strengths'   => $strengths,
             'key_weaknesses'  => $weaknesses,
+            'coach_averages'  => [
+                'sustainability' => $avgSus,
+                'attack_power'   => $avgAtk,
+                'crowd_control'  => $avgCc,
+                'mobility'       => $avgMob,
+                'lane_control'   => $avgLane,
+            ],
         ];
     }
 

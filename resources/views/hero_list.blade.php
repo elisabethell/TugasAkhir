@@ -8,21 +8,17 @@
     <!-- 1. PAGE TITLE & BADGE -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-2">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#700B1A] mb-1">
-                <span class="w-2 h-2 rounded-full bg-[#700B1A]"></span>
-                <span>TOURNAMENT DATABASE • PATCH 1.9.14</span>
-            </div>
-            <h1 class="text-3xl sm:text-4xl font-black text-[#18181B] tracking-tight">
+            <h1 data-gsap-words="hero" class="text-3xl sm:text-4xl font-black text-[#18181B] tracking-tight">
                 List Hero
             </h1>
         </div>
 
-        <div class="flex items-center gap-2 text-xs font-bold text-gray-700 bg-white border border-[#F3E8E8] rounded-full px-4 py-1.5 shadow-sm self-start sm:self-auto">
+        <div data-count-scope class="flex items-center gap-2 text-xs font-bold text-gray-700 bg-white border border-[#F3E8E8] rounded-full px-4 py-1.5 shadow-sm self-start sm:self-auto">
             <svg class="w-4 h-4 text-[#700B1A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
             </svg>
             <span class="tracking-wider uppercase text-[10px] text-gray-500 font-semibold">TOTAL:</span>
-            <span class="font-extrabold text-[#18181B]" id="header-total-count">{{ count($heroes) ?: 124 }}</span>
+            <span data-count-int="{{ count($heroes) ?: 124 }}" class="font-extrabold text-[#18181B] tabular-nums" id="header-total-count">{{ count($heroes) ?: 124 }}</span>
         </div>
     </div>
 
@@ -84,7 +80,7 @@
     <!-- 5. HERO GRID (4 COLUMNS) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="heroesGrid">
         @forelse($heroes as $hero)
-            <div class="hero-card bg-white border border-[#F3E8E8] rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-[#F8B4BD] transition flex flex-col justify-between"
+            <div data-motion-item="card" class="hero-card bg-white border border-[#F3E8E8] rounded-2xl p-4 shadow-sm hover:border-[#F8B4BD] transition-colors flex flex-col justify-between"
                  data-name="{{ strtolower($hero->hero_name) }}"
                  data-role="{{ strtolower($hero->class) }}"
                  data-lane="{{ strtolower($hero->laning) }}"

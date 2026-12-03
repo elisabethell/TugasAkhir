@@ -13,6 +13,6 @@ test('the homepage dashboard renders successfully', function () {
     $response = $this->get('/home');
 
     $response->assertStatus(200);
-    $response->assertSee('METASCOUT: LAND OF DAWN');
+    $response->assertSee('DASHBOARD');
 });
 

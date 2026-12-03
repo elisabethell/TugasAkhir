@@ -15,6 +15,8 @@ class DraftInferenceApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        \App\Services\CsvDataService::clearCache();
+        \App\Services\HeroArchetypeService::clearCache();
         TeamDraftDnaService::clearCache();
 
         // Buat data sampel match MPL ID S18 untuk pengujian Draft DNA
@@ -88,33 +90,32 @@ class DraftInferenceApiTest extends TestCase
     {
         $response = $this->get('/rekomendasi-draft');
         $response->assertStatus(200);
-        $response->assertSee('Rekomendasi Sistem Pakar');
-        $response->assertSee('Engine RBR: Aktif');
-        $response->assertSee('Rekomendasi Pick');
-        $response->assertSee('Rekomendasi Ban');
-        $response->assertSee('Jejak Inferensi');
+        $response->assertSee('Rekomendasi Draft');
+        $response->assertDontSee('Engine RBR: Aktif');
+        $response->assertSee('Pilih DNA Tim');
+        $response->assertSee('stepSelectDnaView');
+        $response->assertSee('stepDraftArenaView');
+        $response->assertSee('carouselStage');
+        $response->assertSee('draftDarkBackdrop');
+        $response->assertSee('allySlotsContainer');
+        $response->assertSee('enemySlotsContainer');
+        $response->assertSee('recommendedPicksList');
+        $response->assertSee('Match Mirip');
+        $response->assertSee('Rumus');
         $response->assertSee('inferenceTraceModal');
         $response->assertSee('recLoadingBar');
-        $response->assertSee('Basis data:');
         $response->assertSee('MPL ID S18');
-        $response->assertSee('game');
-        $response->assertSee('Diperbarui');
-        $response->assertSee('Breakdown Skor Hybrid');
-        $response->assertSee('powerSpikeComparisonSummary');
-        $response->assertSee('allyCompositionAlerts');
-        $response->assertSee('enemyCompositionAlerts');
-        $response->assertSee('Belum ada data');
+        $response->assertSee('Game');
+        $response->assertSee('Rumus Utama Hybrid SAW');
+        $response->assertDontSee('powerSpikeComparisonSummary');
+        $response->assertDontSee('allyCompositionAlerts');
+        $response->assertDontSee('enemyCompositionAlerts');
         $response->assertDontSee('Skenario Demo');
-        $response->assertSee('allyIdentityBadge');
-        $response->assertSee('enemyIdentityBadge');
-        $response->assertSee('allyWinConditionText');
-        $response->assertSee('enemyCounterAdviceText');
-        $response->assertSee('heroPickerCard');
-        $response->assertSee('PILIH TIM / DRAFT DNA');
+        $response->assertDontSee('allyIdentityBadge');
+        $response->assertDontSee('enemyIdentityBadge');
+        $response->assertDontSee('allyWinConditionText');
+        $response->assertDontSee('enemyCounterAdviceText');
         $response->assertSee('Alter Ego');
-        $response->assertSee('PERTANDINGAN MIRIP TURNAMEN');
-        $response->assertSee('teamDnaSelectorContainer');
-        $response->assertSee('teamDnaProfileCard');
         $response->assertDontSeeText('undefined');
         $response->assertDontSee('OP-01 PICKS');
         $response->assertDontSee('OP-02 BANS');
@@ -322,14 +323,14 @@ class DraftInferenceApiTest extends TestCase
     }
 
     /**
-     * Test 9 aturan Rule-Based Reasoning (RBR) tetap berjalan normal saat team_name diisi
-     * (Misal draft monotype physical harus tetap menyalakan RBR-COMP-01 untuk Mage)
+     * Test aturan Rule-Based Reasoning (RBR) tetap berjalan normal saat team_name diisi
+     * serta memastikan RBR-COMP-01 sudah dihapus dan RBR-COMP-02 / RBR-CTR-02 / RBR-DMG-01 bekerja.
      */
     public function test_rbr_rules_continue_to_fire_normally_when_team_name_is_specified(): void
     {
         $payload = [
             'team_name'   => 'Alter Ego',
-            'my_team'     => ['Paquito', 'Bruno', 'Chou'], // 100% physical damage
+            'my_team'     => ['Bruno', 'Layla', 'Miya'], // 3 hero tanpa frontliner (dan 100% physical)
             'enemy_team'  => ['Tigreal'],
             'banned'      => [],
         ];
@@ -339,20 +340,26 @@ class DraftInferenceApiTest extends TestCase
 
         $json = $response->json();
 
-        // 1. RBR-COMP-01 (Mage Wajib) harus tetap fired
+        // 1. RBR-COMP-01 sudah dihapus, sementara RBR-COMP-02 (Frontline Wajib) & RBR-CTR-02 harus aktif
+        $this->assertArrayNotHasKey(
+            'RBR-COMP-01',
+            $json['rule_evaluations'],
+            'RBR-COMP-01 harus sudah dihapus dari evaluasi rule'
+        );
         $this->assertTrue(
-            $json['rule_evaluations']['RBR-COMP-01']['fired'],
-            'RBR-COMP-01 harus tetap fired meskipun ada parameter team_name'
+            $json['rule_evaluations']['RBR-COMP-02']['fired'],
+            'RBR-COMP-02 harus tetap fired meskipun ada parameter team_name'
+        );
+        $this->assertTrue(
+            $json['rule_evaluations']['RBR-CTR-02']['fired'],
+            'RBR-CTR-02 harus aktif terhadap inisiator Tigreal'
         );
 
-        // 2. Rekomendasi teratas harus mengutamakan hero Magic damage untuk menjaga komposisi tim
+        // 2. Rekomendasi tetap tersedia dan memiliki rasional RBR / hybrid
+        $this->assertNotEmpty($json['recommendations']);
         $topRec = $json['recommendations'][0];
-        $isMagic = ($topRec['damage_type'] === 'Magic' || strcasecmp($topRec['role'], 'Mage') === 0);
-        $this->assertTrue(
-            $isMagic,
-            "Rekomendasi teratas ({$topRec['nama']}) harus Magic demi keseimbangan komposisi tim (RBR-COMP-01)"
-        );
-        $this->assertStringContainsString('Aturan Komposisi Mutlak', $topRec['alasan_ringkas']);
+        $this->assertArrayHasKey('alasan_ringkas', $topRec);
+        $this->assertNotEmpty($topRec['alasan_ringkas']);
     }
 
     /**

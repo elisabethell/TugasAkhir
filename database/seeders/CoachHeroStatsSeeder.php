@@ -14,9 +14,12 @@ class CoachHeroStatsSeeder extends Seeder
     public function run(): void
     {
         $csvPath = database_path('seeders/data/MLBB_Hero_Stats.csv');
+        if (!file_exists($csvPath)) {
+            $csvPath = database_path('seeders/MLBB_Hero_Stats.csv');
+        }
 
         if (!file_exists($csvPath)) {
-            $this->logError("ERROR: File CSV tidak ditemukan di path: {$csvPath}. Pastikan file MLBB_Hero_Stats.csv sudah diletakkan di database/seeders/data/.");
+            $this->logError("ERROR: File CSV tidak ditemukan di path: {$csvPath}. Pastikan file MLBB_Hero_Stats.csv sudah diletakkan di database/seeders/ atau database/seeders/data/.");
             return;
         }
 
@@ -153,7 +156,8 @@ class CoachHeroStatsSeeder extends Seeder
 
     private function normalizeName(string $name): string
     {
-        return preg_replace('/[^a-z0-9]/', '', mb_strtolower(trim($name))) ?? '';
+        $replaced = str_replace('&', 'and', mb_strtolower(trim($name)));
+        return preg_replace('/[^a-z0-9]/', '', $replaced) ?? '';
     }
 
     private function logInfo(string $message): void

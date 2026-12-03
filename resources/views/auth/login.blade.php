@@ -13,16 +13,57 @@
             color: #18181B;
             -webkit-font-smoothing: antialiased;
         }
+        #draftDarkBackdrop {
+            display: none;
+        }
+        html.theme-dark #draftDarkBackdrop {
+            display: block !important;
+        }
+        html.theme-dark header.login-header {
+            background-color: rgba(19, 22, 32, 0.88) !important;
+            border-color: #242A3B !important;
+            backdrop-filter: blur(12px);
+        }
+        html.theme-dark .login-card {
+            background-color: rgba(19, 22, 32, 0.93) !important;
+            border-color: #242A3B !important;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.65) !important;
+        }
+        html.theme-dark .login-admin-badge {
+            background-color: #1C2130 !important;
+            border-color: #2E364D !important;
+            color: #E5E7EB !important;
+        }
+        html.theme-dark .login-submit-btn {
+            background-color: #9F1239 !important;
+            color: #FFFFFF !important;
+        }
+        html.theme-dark .login-submit-btn:hover {
+            background-color: #BE123C !important;
+        }
     </style>
+    <x-theme-styles />
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body class="min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+    <!-- DARK MODE ONLY: ARENA STAGE BACKDROP (SAMA DENGAN /rekomendasi-draft) -->
+    <div id="draftDarkBackdrop" class="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#0B0D13]" aria-hidden="true">
+        <img src="/images/backgrounds/draft-arena-bg.jpg"
+             alt=""
+             class="w-full h-full object-cover object-center"
+             style="opacity: 0.72; filter: brightness(0.62) contrast(1.06) saturate(0.92); transform: scale(1.02);">
+        <div class="absolute inset-0" style="background: radial-gradient(ellipse at 50% 44%, rgba(11, 13, 19, 0.18) 0%, rgba(11, 13, 19, 0.54) 62%, rgba(11, 13, 19, 0.88) 100%);"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(11, 13, 19, 0.55) 0%, rgba(11, 13, 19, 0.05) 30%, rgba(11, 13, 19, 0.12) 72%, rgba(11, 13, 19, 0.70) 100%);"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[420px] rounded-full blur-[120px]" style="background: rgba(159, 18, 57, 0.14);"></div>
+    </div>
 
     <!-- 1. TOP HEADER -->
-    <header class="bg-[#F8EEF0] border-b border-[#F3E8E8] px-6 py-3 flex items-center justify-between">
+    <header class="login-header relative z-10 bg-[#F8EEF0] border-b border-[#F3E8E8] px-6 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
             <span class="w-3 h-3 rounded-full bg-[#700B1A] inline-block shadow-[0_0_8px_rgba(112,11,26,0.5)]"></span>
             <span class="font-black text-sm tracking-widest text-[#18181B] uppercase">METASCOUT</span>
-            <span class="bg-white border border-[#E5E7EB] text-gray-700 text-[10px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
+            <span class="login-admin-badge bg-white border border-[#E5E7EB] text-gray-700 text-[10px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
                 ADMIN
             </span>
         </div>
@@ -41,8 +82,8 @@
     </header>
 
     <!-- 2. LOGIN CARD -->
-    <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div class="w-full max-w-[440px] bg-white border border-[#F3E8E8] rounded-3xl p-7 sm:p-9 shadow-sm space-y-5">
+    <main class="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="login-card w-full max-w-[440px] bg-white border border-[#F3E8E8] rounded-3xl p-7 sm:p-9 shadow-sm space-y-5">
             
             <!-- Shield Icon -->
             <div class="w-12 h-12 rounded-2xl bg-[#FCECEE] text-[#700B1A] flex items-center justify-center mx-auto shadow-2xs">
@@ -88,7 +129,7 @@
                                value="{{ old('login_id') }}" 
                                autocomplete="off"
                                required
-                               placeholder="admin@metascout.gg atau analyst_id" 
+                               placeholder="admin atau admin@metascout.gg" 
                                class="w-full bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl py-2.5 pl-10 pr-3 text-xs font-medium text-[#18181B] placeholder-gray-400 focus:outline-none focus:border-[#700B1A] transition">
                     </div>
                 </div>
@@ -133,7 +174,7 @@
                                name="pin" 
                                autocomplete="off"
                                maxlength="6"
-                               placeholder="Opsional: 6 digit kode authenticator" 
+                               placeholder="Opsional: kode authenticator (PIN)" 
                                class="w-full bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl py-2.5 pl-10 pr-3 text-xs font-medium text-[#18181B] placeholder-gray-400 focus:outline-none focus:border-[#700B1A] transition">
                     </div>
                 </div>
@@ -156,7 +197,7 @@
 
                 <!-- Submit Button -->
                 <button type="submit" 
-                        class="w-full bg-[#521018] hover:bg-[#3D0A11] text-white font-extrabold text-xs py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm transition tracking-wider">
+                        class="login-submit-btn w-full bg-[#521018] hover:bg-[#3D0A11] text-white font-extrabold text-xs py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm transition tracking-wider cursor-pointer">
                     <span>Masuk ke Admin Console</span>
                     <span class="text-sm">→</span>
                 </button>
@@ -166,7 +207,7 @@
     </main>
 
     <!-- 3. FOOTER -->
-    <footer class="py-4 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest border-t border-[#F3E8E8]">
+    <footer class="relative z-10 py-4 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest border-t border-[#F3E8E8]">
         METASCOUT : LAND OF DAWN • ADMIN PORTAL
     </footer>
 

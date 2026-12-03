@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 class CsvDataService
 {
     protected static ?Collection $heroesCache = null;
+    protected static ?Collection $csvHeroesCache = null;
     protected static ?Collection $matchesCache = null;
     protected static ?array $statsCache = null;
     protected static ?array $csvPortraitMap = null;
@@ -14,6 +15,7 @@ class CsvDataService
     public static function clearCache(): void
     {
         self::$heroesCache = null;
+        self::$csvHeroesCache = null;
         self::$matchesCache = null;
         self::$statsCache = null;
         self::$csvPortraitMap = null;
@@ -42,7 +44,7 @@ class CsvDataService
                     foreach ($dbHeroes as $row) {
                         $heroName = trim($row->hero_name);
                         $cleanKey = preg_replace('/[^a-z0-9]/', '', strtolower($heroName));
-                        $portrait = $this->resolveHeroPortrait($heroName, $row->portrait);
+                        $portrait = $this->resolveHeroPortrait($heroName, (string) ($row->portrait ?? ''));
 
                         $classRaw = is_array($row->class) ? implode(',', $row->class) : (string)$row->class;
                         $classRaw = $cleanStr($classRaw);
@@ -113,6 +115,20 @@ class CsvDataService
             }
         } catch (\Throwable $e) {
             // Lanjutkan ke fallback CSV jika database belum terinisialisasi
+        }
+
+        $csvHeroes = $this->getCsvHeroes();
+        self::$heroesCache = $csvHeroes;
+        return $csvHeroes;
+    }
+
+    /**
+     * Membaca katalog hero langsung dari database/data/data_hero.csv.
+     */
+    public function getCsvHeroes(): Collection
+    {
+        if (self::$csvHeroesCache !== null) {
+            return self::$csvHeroesCache;
         }
 
         $path = database_path('data/data_hero.csv');
@@ -218,7 +234,7 @@ class CsvDataService
         }
 
         fclose($file);
-        self::$heroesCache = $heroes;
+        self::$csvHeroesCache = $heroes;
         return $heroes;
     }
 
@@ -881,10 +897,31 @@ class CsvDataService
 
         $heroes = $this->getHeroes();
         $powerSpikes = [];
+        $isMageRole = fn (string $cls): bool => str_contains($cls, 'mage') && !str_contains($cls, 'assassin');
 
         foreach ($heroes as $h) {
             $name = $h->hero_name;
+            $nameLower = strtolower(trim($name));
             $classLower = strtolower($h->class ?: $h->primary_class ?: '');
+            $mob = (int) ($h->mobility ?? 5);
+            $atk = (int) ($h->attack_power ?? 5);
+
+            // Baseline fase power spike berdasarkan role, atribut Coach (Mobility & Attack Power), dan kit MLBB
+            $baselineSpike = match (true) {
+                str_contains($classLower, 'marksman') || in_array($nameLower, [
+                    'claude', 'cecilion', 'aldous', 'karrie', 'moskov', 'wanwan', 'natan',
+                    'irithel', 'lesley', 'bruno', 'beatrix', 'aulus', 'sun', 'zilong',
+                    'argus', 'alice', 'harith', 'lunox', 'xavier', 'yve', 'miya', 'layla',
+                    'hanabi', 'brody', 'melissa', 'ixia', 'clint', 'popol and kupa', 'obsidia'
+                ]) => 'Late Game Scaler',
+                str_contains($classLower, 'assassin') || (!$isMageRole($classLower) && $mob >= 7 && $atk >= 7) || in_array($nameLower, [
+                    'valir', 'paquito', 'fanny', 'nolan', 'ling', 'suyou', 'hayabusa', 'joy',
+                    'lancelot', 'hilda', 'martis', 'dyrroth', 'jawhead', 'baxia', 'selena',
+                    'grock', 'chou', 'khaleed', 'thamuz', 'freya', 'gloo', 'hylos', 'marcel',
+                    'kalea', 'zhuxin', 'mathilda', 'diggie', 'rafaela', 'natalia', 'helcurt', 'saber'
+                ]) => 'Early Game',
+                default => 'Mid Game',
+            };
 
             $data = $heroDurations[$name] ?? null;
 
@@ -893,17 +930,35 @@ class CsvDataService
                 $midWr   = $data['mid_games'] > 0 ? round(($data['mid_wins'] / $data['mid_games']) * 100, 1) : 0.0;
                 $lateWr  = $data['late_games'] > 0 ? round(($data['late_wins'] / $data['late_games']) * 100, 1) : 0.0;
 
-                // Tentukan spike berdasarkan win rate tertinggi dan volume durasi di MPL ID S18
-                if ($lateWr >= 55.0 && ($data['late_games'] >= 2 || ($lateWr >= $earlyWr && $lateWr >= $midWr))) {
-                    $spike = 'Late Game Scaler';
-                    $desc = "Sangat dominan di late game ({$lateWr}% WR pada fase late game MPL ID S18 - fase Trinity MM & Evolved Lord 12+m)";
-                } elseif ($earlyWr >= 55.0 && ($data['early_games'] >= 2 || ($earlyWr >= $midWr && $earlyWr >= $lateWr))) {
-                    $spike = 'Early Game';
-                    $desc = "Sangat dominan di early tempo ({$earlyWr}% WR pada fase laning awal MPL ID S18 - outer turret shield 0–5m)";
+                // Bayesian smoothed phase scoring (m=10, prior=0.50 + prior kit +0.14 pada fase alami hero)
+                $m = 10.0;
+                $earlySmooth = ($data['early_wins'] + ($m * 0.50)) / ($data['early_games'] + $m);
+                $midSmooth   = ($data['mid_wins'] + ($m * 0.50)) / ($data['mid_games'] + $m);
+                $lateSmooth  = ($data['late_wins'] + ($m * 0.50)) / ($data['late_games'] + $m);
+
+                if ($baselineSpike === 'Early Game') {
+                    $earlySmooth += 0.14;
+                } elseif ($baselineSpike === 'Late Game Scaler') {
+                    $lateSmooth += 0.14;
                 } else {
-                    $spike = 'Mid Game';
-                    $desc = "Stabil di mid game ({$midWr}% WR pada fase transisi objektif MPL ID S18 - Turtle & Lord 5–12m)";
+                    $midSmooth += 0.14;
                 }
+
+                // Tentukan fase dominan secara simetris (tanpa bias mengecek Late duluan)
+                $spike = $baselineSpike;
+                if ($earlySmooth >= $midSmooth && $earlySmooth >= $lateSmooth && ($baselineSpike === 'Early Game' || $data['early_games'] >= 8)) {
+                    $spike = 'Early Game';
+                } elseif ($lateSmooth >= $earlySmooth && $lateSmooth >= $midSmooth && ($baselineSpike === 'Late Game Scaler' || $data['late_games'] >= 8)) {
+                    $spike = 'Late Game Scaler';
+                } elseif ($midSmooth > $earlySmooth && $midSmooth > $lateSmooth && ($baselineSpike === 'Mid Game' || $data['mid_games'] >= 8)) {
+                    $spike = 'Mid Game';
+                }
+
+                $desc = match ($spike) {
+                    'Early Game'       => "Dominan di early tempo ({$earlyWr}% WR pada fase laning awal MPL ID S18 - outer turret shield 0–5m)",
+                    'Late Game Scaler' => "Kuat di late game ({$lateWr}% WR pada fase late game MPL ID S18 - fase Trinity MM & Evolved Lord 12+m)",
+                    default            => "Stabil di mid game ({$midWr}% WR pada fase transisi objektif MPL ID S18 - Turtle & Lord 5–12m)",
+                };
 
                 $powerSpikes[$name] = [
                     'hero'            => $name,
@@ -916,15 +971,9 @@ class CsvDataService
                     'mid_games'       => $data['mid_games'],
                     'late_games'      => $data['late_games'],
                     'total_samples'   => $data['total'],
-                    'source'          => 'MPL Indonesia Season 18 (Liquipedia API)',
+                    'source'          => 'MPL Indonesia Season 18 (Liquipedia API + Kit Prior)',
                 ];
             } else {
-                // Baseline empiris kit turnamen pro MPL ID S18
-                $baselineSpike = match (true) {
-                    str_contains($classLower, 'marksman') || in_array(strtolower($name), ['claude', 'cecilion', 'aldous', 'karrie', 'moskov', 'wanwan', 'natan', 'irithel', 'lesley', 'bruno', 'beatrix']) => 'Late Game Scaler',
-                    str_contains($classLower, 'assassin') || in_array(strtolower($name), ['fanny', 'suyou', 'hilda', 'martis', 'dyrroth', 'jawhead', 'baxia', 'selena', 'grock', 'chou', 'khaleed']) => 'Early Game',
-                    default => 'Mid Game',
-                };
                 $powerSpikes[$name] = [
                     'hero'            => $name,
                     'empirical_spike' => $baselineSpike,

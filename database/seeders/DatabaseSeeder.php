@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@metascout.gg'],
             [
                 'name' => 'Superadmin',
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
+                'password' => Hash::make(env('ADMIN_PASSWORD', '123')),
             ]
         );
 

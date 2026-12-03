@@ -26,22 +26,28 @@
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(112, 11, 26, 0.02);
         }
     </style>
+    <x-theme-styles />
     @stack('styles')
 </head>
-<body class="min-h-screen py-6 px-3 sm:px-6">
+<body class="min-h-screen py-4 sm:py-6 px-3 sm:px-6">
 
-    <div class="max-w-[1140px] xl:max-w-[1200px] mx-auto space-y-5">
+    <div class="max-w-[1360px] mx-auto flex items-start gap-4 sm:gap-5">
         @if(!View::hasSection('hide_navbar'))
-            <x-navbar />
+            <x-sidebar />
         @endif
 
-        @yield('content')
+        <main class="flex-1 min-w-0 space-y-5">
+            @yield('content')
 
-        @if(!View::hasSection('hide_footer'))
-            <x-footer />
-        @endif
+            @if(!View::hasSection('hide_footer'))
+                <x-footer />
+            @endif
+        </main>
     </div>
 
+    @if(!View::hasSection('custom_motion'))
+        <x-motion-effects />
+    @endif
     @stack('scripts')
 </body>
 </html>

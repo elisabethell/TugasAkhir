@@ -25,7 +25,7 @@
         </a>
         <a href="{{ route('draft.recommendation') }}" 
            class="{{ (request()->routeIs('draft.recommendation') || request()->routeIs('draft.analyzer')) ? 'bg-[#700B1A] text-white shadow-sm' : 'text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE]' }} px-2 sm:px-2.5 xl:px-3 py-1.5 rounded-full transition whitespace-nowrap">
-            REKOM DRAFT
+            REKOMENDASI DRAFT
         </a>
         <a href="{{ route('heroes') }}" 
            class="{{ request()->routeIs('heroes') ? 'bg-[#700B1A] text-white shadow-sm' : 'text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE]' }} px-2 sm:px-2.5 xl:px-3 py-1.5 rounded-full transition whitespace-nowrap">
@@ -38,11 +38,6 @@
         <a href="{{ route('matches') }}" 
            class="{{ request()->routeIs('matches') ? 'bg-[#700B1A] text-white shadow-sm' : 'text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE]' }} px-2 sm:px-2.5 xl:px-3 py-1.5 rounded-full transition whitespace-nowrap">
             DATA TURNAMEN
-        </a>
-        <a href="{{ route('rules') }}" 
-           class="{{ request()->routeIs('rules') ? 'bg-[#700B1A] text-white shadow-sm' : 'text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE]' }} px-2 sm:px-2.5 xl:px-3 py-1.5 rounded-full transition whitespace-nowrap"
-           title="Knowledge Base & Rules Inspector RBR untuk Dosen Penguji">
-            RULES RBR
         </a>
     </nav>
 

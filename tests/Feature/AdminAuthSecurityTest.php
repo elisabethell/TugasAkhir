@@ -18,8 +18,8 @@ test('login page renders clean inputs without autofill or hardcoded credentials'
     $content = $response->getContent();
 
     // Verify no hardcoded values in password & pin
-    expect($content)->not->toContain('value="admin123"');
-    expect($content)->not->toContain('value="123456"');
+    expect($content)->not->toContain('value="123"');
+    expect($content)->not->toContain('value="1234"');
     expect($content)->not->toContain('value="{{ old(\'login_id\', \'admin@metascout.gg\') }}"');
 
     // Verify autocomplete protection exists
@@ -37,13 +37,30 @@ test('admin can authenticate successfully using bcrypt hashed password', functio
     $response = $this->post('/login', [
         'login_id' => 'admin@metascout.gg',
         'password' => 'StrongAdminPassword123!',
-        'pin' => '123456',
+        'pin' => '1234',
     ]);
 
     $response->assertRedirect('/admin/dashboard');
     $this->assertAuthenticatedAs($user);
     $response->assertSessionHas('admin_logged_in', true);
     $response->assertSessionHas('admin_email', 'admin@metascout.gg');
+});
+
+test('admin login supports alias admin with configured default password and pin', function () {
+    User::create([
+        'name' => 'Superadmin',
+        'email' => 'admin@metascout.gg',
+        'password' => Hash::make('123'),
+    ]);
+
+    $response = $this->post('/login', [
+        'login_id' => 'admin',
+        'password' => '123',
+        'pin' => '1234',
+    ]);
+
+    $response->assertRedirect('/admin/dashboard');
+    $response->assertSessionHas('admin_logged_in', true);
 });
 
 test('admin login fails when provided with incorrect password', function () {
@@ -56,7 +73,7 @@ test('admin login fails when provided with incorrect password', function () {
     $response = $this->from('/login')->post('/login', [
         'login_id' => 'admin@metascout.gg',
         'password' => 'WrongPassword!',
-        'pin' => '123456',
+        'pin' => '1234',
     ]);
 
     $response->assertRedirect('/login');

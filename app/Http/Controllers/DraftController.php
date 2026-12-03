@@ -37,6 +37,22 @@ class DraftController extends Controller
      */
     public function draftRecommendation()
     {
+        return view('draft_recommendation', $this->prepareDraftRecommendationViewData());
+    }
+
+    /**
+     * Halaman Preview Layout Baru (sudah dipromosikan ke halaman utama /rekomendasi-draft)
+     */
+    public function draftRecommendationPreview()
+    {
+        return redirect()->route('draft.recommendation');
+    }
+
+    /**
+     * Menyiapkan seluruh dataset untuk halaman Rekomendasi Draft
+     */
+    private function prepareDraftRecommendationViewData(): array
+    {
         // 1. Ambil seluruh data 133 hero dari CSV
         $heroes = $this->csvService->getHeroes()->sortBy('hero_name')->values();
 
@@ -66,8 +82,9 @@ class DraftController extends Controller
         ];
         $knownMixed = ['karrie', 'edith', 'natan', 'kimmy', 'lesley', 'bane', 'paquito', 'alpha'];
 
-        // Data JSON picker hero untuk frontend JS dengan damage type & power spike
-        $pickerHeroes = $heroes->map(function($h) use ($knownMagic, $knownMixed, $powerSpikesMap) {
+        // Data JSON picker hero untuk frontend JS dengan damage type, power spike, atribut Coach & archetype RBR
+        $archetypeCatalog = app(\App\Services\HeroArchetypeService::class)->classifyAll();
+        $pickerHeroes = $heroes->map(function($h) use ($knownMagic, $knownMixed, $powerSpikesMap, $archetypeCatalog) {
             $nameLower = strtolower($h->hero_name);
             $classLower = strtolower($h->class ?: $h->primary_class);
             $dmgType = 'Physical';
@@ -79,6 +96,8 @@ class DraftController extends Controller
 
             $spikeInfo = $powerSpikesMap[$h->hero_name] ?? null;
             $spike = $spikeInfo['empirical_spike'] ?? (str_contains($classLower, 'marksman') ? 'Late Game Scaler' : (str_contains($classLower, 'tank') ? 'Early Game' : 'Mid Game'));
+            $arch = $archetypeCatalog[$nameLower] ?? null;
+            $specialties = array_values(array_filter(is_array($h->specialties ?? null) ? $h->specialties : []));
 
             return [
                 'name'        => $h->hero_name,
@@ -88,12 +107,19 @@ class DraftController extends Controller
                 'portrait'    => $h->portrait,
                 'damage_type' => $dmgType,
                 'power_spike' => $spike,
+                'specialties' => $specialties,
                 'coach_attrs' => [
                     'sustainability' => (int) ($h->sustainability ?? 5),
                     'attack_power'   => (int) ($h->attack_power ?? 5),
                     'crowd_control'  => (int) ($h->crowd_control ?? 5),
                     'mobility'       => (int) ($h->mobility ?? 5),
                     'lane_control'   => (int) ($h->lane_control ?? 5),
+                ],
+                'archetype' => [
+                    'primary'    => $arch['primary_archetype'] ?? ($h->primary_class ?? 'Hero'),
+                    'coach_label'=> $arch['coach_label'] ?? ($h->primary_class ?? 'Hero'),
+                    'combat'     => $arch['combat_archetypes'] ?? [],
+                    'tactical'   => $arch['tactical_functions'] ?? [],
                 ],
             ];
         });
@@ -317,7 +343,7 @@ class DraftController extends Controller
 
         $allTeamsDna = $this->teamDnaService->getAllTeamsDna();
 
-        return view('draft_recommendation', compact(
+        return compact(
             'heroes',
             'pickerHeroes',
             'heroPortraits',
@@ -333,7 +359,7 @@ class DraftController extends Controller
             'datasetLastUpdated',
             'initialInference',
             'allTeamsDna'
-        ));
+        );
     }
 
     public function index()

@@ -78,6 +78,9 @@ class DraftRecommendationService extends DraftInferenceService
             $heroByKey[$this->heroKey($hero->hero_name)] = $hero;
         }
 
+        // Agregasi data pertandingan MPL ID S18 lebih awal agar Layer 1 juga mengenal DNA lane historis tim
+        $matchAgg = $this->aggregateMplMatchStats($normalizedTeam, $heroByKey);
+
         // Lapisan 1 — Filter (Hard Constraint):
         // 1. Eksklusi hero yang sudah ada di banned_heroes, ally_picks, atau enemy_picks
         $excludedKeys = [];
@@ -93,7 +96,7 @@ class DraftRecommendationService extends DraftInferenceService
             }
         }
 
-        // 2. Deteksi lane yang sudah terisi berdasarkan ally_picks (kolom lane_1 sebagai lane utama atau override allyLanes)
+        // 2. Deteksi lane yang sudah terisi berdasarkan ally_picks (override allyLanes, DNA lane tim bila unik, atau lane_1)
         $filledLanes = [];
         foreach ($cleanAlly as $idx => $allyName) {
             $normLane = null;
@@ -106,6 +109,17 @@ class DraftRecommendationService extends DraftInferenceService
                 if ($allyHero && !empty($allyHero->lane_1)) {
                     $normLane = $this->normalizeLaneName($allyHero->lane_1);
                 }
+                // Jika lane_1 belum terisi atau sudah dipakai oleh hero sekutu sebelumnya, cek histori DNA lane tim
+                $teamLaneHist = $matchAgg['team_hero_lanes'][$aKey] ?? [];
+                if ((!$normLane || in_array($normLane, $filledLanes, true)) && !empty($teamLaneHist)) {
+                    arsort($teamLaneHist);
+                    foreach ($teamLaneHist as $histLane => $histCnt) {
+                        if ($histCnt > 0 && !in_array($histLane, $filledLanes, true)) {
+                            $normLane = $histLane;
+                            break;
+                        }
+                    }
+                }
             }
             if ($normLane && !in_array($normLane, $filledLanes, true)) {
                 $filledLanes[] = $normLane;
@@ -117,9 +131,13 @@ class DraftRecommendationService extends DraftInferenceService
 
         // 4. Terapkan filter pada kandidat hero:
         // Jika needed_lanes masih ada (belum semua 5 lane terisi) dan ally_picks < 5:
-        // hanya loloskan kandidat hero yang kolom lane_1 ATAU lane_2-nya termasuk dalam needed_lanes.
+        // loloskan kandidat jika:
+        // - lane_1 berada di needed_lanes, ATAU
+        // - lane_2 terverifikasi sebagai flex lane di kolom laning, ATAU
+        // - tim terpilih secara historis pernah memainkan hero tersebut pada salah satu needed_lanes (Team-DNA Flex Lane).
         $allyCount = count($cleanAlly);
         $candidates = [];
+        $matchedLanesByKey = [];
 
         if (!empty($neededLanes) && $allyCount < 5) {
             foreach ($allAvailableCandidates as $key => $hero) {
@@ -127,10 +145,33 @@ class DraftRecommendationService extends DraftInferenceService
                 $normL2 = $this->normalizeLaneName($hero->lane_2 ?? null);
 
                 $matchesL1 = $normL1 && in_array($normL1, $neededLanes, true);
-                $matchesL2 = $normL2 && in_array($normL2, $neededLanes, true);
+                $matchesL2 = $normL2
+                    && in_array($normL2, $neededLanes, true)
+                    && $this->supportsSecondaryLane($hero, $normL2);
 
-                if ($matchesL1 || $matchesL2) {
+                $teamLaneCounts = $matchAgg['team_hero_lanes'][$key] ?? [];
+                $bestTeamLane = null;
+                $bestTeamLanePicks = 0;
+                foreach ($neededLanes as $nLane) {
+                    $cnt = $teamLaneCounts[$nLane] ?? 0;
+                    if ($cnt > $bestTeamLanePicks) {
+                        $bestTeamLanePicks = $cnt;
+                        $bestTeamLane = $nLane;
+                    }
+                }
+                $matchesTeamDnaLane = ($bestTeamLanePicks > 0);
+
+                if ($matchesL1 || $matchesL2 || $matchesTeamDnaLane) {
                     $candidates[$key] = $hero;
+                    if ($matchesTeamDnaLane) {
+                        if ($matchesL1 && (($teamLaneCounts[$normL1] ?? 0) >= $bestTeamLanePicks)) {
+                            $matchedLanesByKey[$key] = $normL1;
+                        } else {
+                            $matchedLanesByKey[$key] = $bestTeamLane;
+                        }
+                    } else {
+                        $matchedLanesByKey[$key] = $matchesL1 ? $normL1 : $normL2;
+                    }
                 }
             }
         }
@@ -140,9 +181,6 @@ class DraftRecommendationService extends DraftInferenceService
         if (empty($candidates)) {
             $candidates = $allAvailableCandidates;
         }
-
-        // Agregasi data pertandingan MPL ID S18
-        $matchAgg = $this->aggregateMplMatchStats($normalizedTeam, $heroByKey);
 
         $hasComp = count($cleanAlly) > 0;
         $hasCounter = count($cleanEnemy) > 0;
@@ -267,6 +305,21 @@ class DraftRecommendationService extends DraftInferenceService
             $sawScore = ($wAlpha * $sDnaNorm) + ($wBeta * $sCompNorm) + ($wGamma * $sCounterNorm);
             $meta = $candidateMeta[$hKey];
 
+            $rawSpec = $hero->specialties ?? $hero->specialty ?? [];
+            if (is_string($rawSpec)) {
+                $rawSpec = array_filter(array_map('trim', explode(',', str_replace('•', ',', $rawSpec))));
+            }
+            $specialties = array_values(array_slice(is_array($rawSpec) ? $rawSpec : [], 0, 2));
+
+            $cleanRole2 = (!empty($hero->role_2) && strcasecmp(trim((string) $hero->role_2), 'N/A') !== 0) ? $hero->role_2 : null;
+            $cleanLane2 = (!empty($hero->lane_2) && strcasecmp(trim((string) $hero->lane_2), 'N/A') !== 0) ? $hero->lane_2 : null;
+
+            $matchedLane = $matchedLanesByKey[$hKey] ?? ($hero->lane_1 ?? null);
+            $teamLaneCounts = $matchAgg['team_hero_lanes'][$hKey] ?? [];
+            $matchedLaneTeamPicks = $matchedLane ? ($teamLaneCounts[$matchedLane] ?? 0) : 0;
+            $isTeamFlexOverride = $matchedLane && $matchedLaneTeamPicks > 0
+                && strcasecmp((string) $matchedLane, (string) ($this->normalizeLaneName($hero->lane_1 ?? null) ?? '')) !== 0;
+
             $scoredResults[] = [
                 'hero_id'     => (string) ($hero->hero_id ?? $hero->id ?? $hKey),
                 'hero'        => $hero->hero_name,
@@ -274,18 +327,24 @@ class DraftRecommendationService extends DraftInferenceService
                 'portrait'    => $hero->portrait ?? '',
                 'role'        => $hero->role_1 ?: ($hero->primary_class ?? $hero->class ?? 'Hero'),
                 'role_1'      => $hero->role_1 ?? ($hero->primary_class ?? null),
-                'role_2'      => $hero->role_2 ?? null,
+                'role_2'      => $cleanRole2,
                 'lane_1'      => $hero->lane_1 ?? null,
-                'lane_2'      => $hero->lane_2 ?? null,
+                'lane_2'      => $cleanLane2,
+                'matched_lane'=> $matchedLane,
+                'team_dna_lanes' => $teamLaneCounts,
+                'specialties' => $specialties,
                 'saw_score'   => round($sawScore, 4),
                 'total_score' => round($sawScore * 100, 1),
                 's_dna'       => [
-                    'raw'      => round($rawDna[$hKey] ?? 0.0, 4),
-                    'norm'     => round($sDnaNorm, 4),
-                    'weight'   => round($wAlpha, 4),
-                    'n_team'   => $meta['n_team'],
-                    'n_global' => $meta['n_global'],
-                    'p_global' => round($meta['p_global'], 4),
+                    'raw'                => round($rawDna[$hKey] ?? 0.0, 4),
+                    'norm'               => round($sDnaNorm, 4),
+                    'weight'             => round($wAlpha, 4),
+                    'n_team'             => $meta['n_team'],
+                    'n_team_matched_lane'=> $matchedLaneTeamPicks,
+                    'is_team_flex_lane'  => $isTeamFlexOverride,
+                    'team_lanes'         => $teamLaneCounts,
+                    'n_global'           => $meta['n_global'],
+                    'p_global'           => round($meta['p_global'], 4),
                 ],
                 's_comp'      => [
                     'active'     => $hasComp,
@@ -588,7 +647,6 @@ class DraftRecommendationService extends DraftInferenceService
             $baseByHero[$this->heroKey($rec['nama'] ?? $rec['hero'] ?? '')] = $rec;
         }
 
-        $isComp01Fired = !empty($base['rule_evaluations']['RBR-COMP-01']['fired']);
         $isComp02Fired = !empty($base['rule_evaluations']['RBR-COMP-02']['fired']);
 
         // Bangun daftar rekomendasi final berbasis SAW + Bayesian Shrinkage + Filter Lane Kosong
@@ -607,7 +665,10 @@ class DraftRecommendationService extends DraftInferenceService
             $merged['sample_size'] = $bRec['sample_size'] ?? ($sawItem['s_dna']['n_global'] ?? 20);
             $merged['low_data'] = $bRec['low_data'] ?? (($sawItem['s_dna']['n_team'] ?? 0) < 3);
 
-            $flex = array_values(array_filter([$sawItem['lane_1'], $sawItem['lane_2']]));
+            $flex = array_values(array_unique(array_filter(array_merge(
+                [$sawItem['matched_lane'] ?? null, $sawItem['lane_1'] ?? null, $sawItem['lane_2'] ?? null],
+                array_keys($sawItem['team_dna_lanes'] ?? [])
+            ))));
             $merged['lane_flex'] = !empty($flex) ? $flex : ($bRec['lane_flex'] ?? [$sawItem['lane_1'] ?: 'Flex']);
 
             // Pastikan struktur breakdown tersedia lengkap
@@ -628,11 +689,8 @@ class DraftRecommendationService extends DraftInferenceService
                 ];
             }
 
-            // Integrasi Aturan Komposisi Mutlak RBR:
-            $isMagicHero = ($merged['damage_type'] ?? '') === 'Magic' || strcasecmp($merged['role'], 'Mage') === 0;
-            if ($isComp01Fired && $isMagicHero) {
-                $merged['alasan_ringkas'] = "Aturan Komposisi Mutlak: Wajib mengamankan magic damage/midlaner agar musuh tidak menumpuk Armor Fisik.";
-            } elseif ($isComp02Fired && (str_contains(strtolower($merged['role']), 'tank') || str_contains(strtolower($merged['role']), 'fighter'))) {
+            // Integrasi Aturan Komposisi Frontline RBR:
+            if ($isComp02Fired && (str_contains(strtolower($merged['role']), 'tank') || str_contains(strtolower($merged['role']), 'fighter'))) {
                 $merged['alasan_ringkas'] = "Aturan Komposisi Frontline: Menyediakan ketahanan garis depan penting untuk kontes objektif Turtle dan Lord.";
             } else {
                 $merged['alasan_ringkas'] = $bRec['alasan_ringkas'] ?? 'Rekomendasi Hybrid SAW + Bayesian Shrinkage Turnamen MPL ID S18';
@@ -649,17 +707,8 @@ class DraftRecommendationService extends DraftInferenceService
             $finalRecommendations[] = $merged;
         }
 
-        // Jika aturan mutlak RBR-COMP-01 aktif, hero Magic diprioritaskan di puncak rekomendasi
-        if ($isComp01Fired) {
-            usort($finalRecommendations, function ($a, $b) {
-                $aMagic = (($a['damage_type'] ?? '') === 'Magic' || strcasecmp($a['role'], 'Mage') === 0) ? 1 : 0;
-                $bMagic = (($b['damage_type'] ?? '') === 'Magic' || strcasecmp($b['role'], 'Mage') === 0) ? 1 : 0;
-                if ($aMagic !== $bMagic) {
-                    return $bMagic <=> $aMagic;
-                }
-                return $b['saw_score'] <=> $a['saw_score'];
-            });
-        } elseif ($isComp02Fired) {
+        // Jika aturan RBR-COMP-02 aktif, frontliner diprioritaskan di puncak rekomendasi
+        if ($isComp02Fired) {
             usort($finalRecommendations, function ($a, $b) {
                 $aFront = (str_contains(strtolower($a['role']), 'tank') || str_contains(strtolower($a['role']), 'fighter')) ? 1 : 0;
                 $bFront = (str_contains(strtolower($b['role']), 'tank') || str_contains(strtolower($b['role']), 'fighter')) ? 1 : 0;
@@ -727,6 +776,28 @@ class DraftRecommendationService extends DraftInferenceService
     }
 
     /**
+     * Memverifikasi apakah lane sekunder (lane_2) memang tercantum pada metadata laning hero.
+     * Mencegah jungler murni seperti Suyou (laning="jungle", lane_2="EXP Lane") muncul saat Jungle sudah terisi.
+     */
+    protected function supportsSecondaryLane(object $hero, string $normalizedSecondaryLane): bool
+    {
+        $rawLaning = trim((string) ($hero->laning ?? ''));
+        if ($rawLaning === '') {
+            return true;
+        }
+
+        $tokens = preg_split('/[,\/|]+/', $rawLaning) ?: [];
+        foreach ($tokens as $tok) {
+            $norm = $this->normalizeLaneName($tok);
+            if ($norm && strcasecmp($norm, $normalizedSecondaryLane) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Menganalisis profil Draft DNA spesifik tim (MPL ID Season 18)
      */
     public function getTeamDraftDna(?string $teamName): ?array
@@ -759,23 +830,43 @@ class DraftRecommendationService extends DraftInferenceService
             if (Schema::hasTable('heroes')) {
                 $dbHeroes = Hero::all();
                 if ($dbHeroes->isNotEmpty()) {
-                    $csvByKey = $this->csvService->getHeroes()->keyBy(fn ($h) => $this->heroKey($h->hero_name));
+                    $csvByKey = $this->csvService->getCsvHeroes()->keyBy(fn ($h) => $this->heroKey($h->hero_name));
 
                     return $dbHeroes->map(function (Hero $row) use ($csvByKey) {
                         $key = $this->heroKey($row->hero_name);
                         $csvFallback = $csvByKey[$key] ?? null;
 
+                        $rawRole2 = $row->role_2 ?? ($csvFallback->role_2 ?? null);
+                        $cleanRole2 = ($rawRole2 && strcasecmp(trim((string) $rawRole2), 'N/A') !== 0) ? trim((string) $rawRole2) : null;
+                        $rawLane2 = $row->lane_2 ?? ($csvFallback->lane_2 ?? null);
+                        $cleanLane2 = ($rawLane2 && strcasecmp(trim((string) $rawLane2), 'N/A') !== 0) ? trim((string) $rawLane2) : null;
+
+                        $specRaw = $row->getRawOriginal('specialty');
+                        if (is_string($specRaw) && trim($specRaw) !== '') {
+                            $decoded = json_decode($specRaw, true);
+                            if (is_array($decoded)) {
+                                $specs = $decoded;
+                            } else {
+                                $specText = is_string($decoded) ? $decoded : trim($specRaw, " \t\n\r\0\x0B\"'");
+                                $specs = array_filter(array_map('trim', explode(',', str_replace('•', ',', $specText))));
+                            }
+                        } else {
+                            $specs = $csvFallback->specialties ?? [];
+                        }
+
                         return (object) [
                             'id'             => (int) $row->id,
                             'hero_id'        => trim((string) ($row->hero_id ?? '')),
                             'hero_name'      => trim((string) $row->hero_name),
-                            'portrait'       => $csvFallback->portrait ?? $this->csvService->resolveHeroPortrait($row->hero_name, $row->portrait),
+                            'portrait'       => $csvFallback->portrait ?? $this->csvService->resolveHeroPortrait($row->hero_name, (string) ($row->portrait ?? '')),
                             'class'          => (string) ($row->class ?? ($csvFallback->class ?? 'Hero')),
                             'primary_class'  => $csvFallback->primary_class ?? trim(explode('/', (string) ($row->class ?? 'Hero'))[0]),
                             'role_1'         => $row->role_1 ?? ($csvFallback->role_1 ?? null),
-                            'role_2'         => $row->role_2 ?? ($csvFallback->role_2 ?? null),
+                            'role_2'         => $cleanRole2,
+                            'laning'         => (string) ($row->laning ?? ($csvFallback->laning ?? '')),
                             'lane_1'         => $row->lane_1 ?? ($csvFallback->lane_1 ?? null),
-                            'lane_2'         => $row->lane_2 ?? ($csvFallback->lane_2 ?? null),
+                            'lane_2'         => $cleanLane2,
+                            'specialties'    => array_values(array_slice(is_array($specs) ? $specs : [], 0, 2)),
                             'sustainability' => (int) ($row->sustainability ?? 5),
                             'attack_power'   => (int) ($row->attack_power ?? 5),
                             'crowd_control'  => (int) ($row->crowd_control ?? 5),
@@ -801,6 +892,8 @@ class DraftRecommendationService extends DraftInferenceService
         $globalGameCounts = [];
         $globalWinCounts = [];
         $teamPickCounts = [];
+        $teamHeroLanes = [];
+        $globalHeroLanes = [];
         $matchups = [];
         $globalWinningVectors = [];
         $teamWinningVectors = [];
@@ -843,14 +936,19 @@ class DraftRecommendationService extends DraftInferenceService
                     foreach ($sides as $side) {
                         $sideVectors = [];
 
-                        foreach ($side['picks'] as $pickName) {
+                        foreach ($side['picks'] as $pickIdx => $pickName) {
                             $hKey = $this->heroKey($pickName);
                             if ($hKey === '') {
                                 continue;
                             }
 
+                            $slotLane = self::STANDARD_LANES[$pickIdx] ?? null;
+
                             $globalPickCounts[$hKey] = ($globalPickCounts[$hKey] ?? 0) + 1;
                             $globalGameCounts[$hKey] = ($globalGameCounts[$hKey] ?? 0) + 1;
+                            if ($slotLane !== null) {
+                                $globalHeroLanes[$hKey][$slotLane] = ($globalHeroLanes[$hKey][$slotLane] ?? 0) + 1;
+                            }
                             if ($side['win']) {
                                 $globalWinCounts[$hKey] = ($globalWinCounts[$hKey] ?? 0) + 1;
                             }
@@ -858,6 +956,9 @@ class DraftRecommendationService extends DraftInferenceService
 
                             if ($side['is_team']) {
                                 $teamPickCounts[$hKey] = ($teamPickCounts[$hKey] ?? 0) + 1;
+                                if ($slotLane !== null) {
+                                    $teamHeroLanes[$hKey][$slotLane] = ($teamHeroLanes[$hKey][$slotLane] ?? 0) + 1;
+                                }
                                 $totalTeamPicks++;
                             }
 
@@ -899,6 +1000,8 @@ class DraftRecommendationService extends DraftInferenceService
             'global_game_counts'     => $globalGameCounts,
             'global_win_counts'      => $globalWinCounts,
             'team_pick_counts'       => $teamPickCounts,
+            'team_hero_lanes'        => $teamHeroLanes,
+            'global_hero_lanes'      => $globalHeroLanes,
             'matchups'               => $matchups,
             'global_winning_vectors' => $globalWinningVectors,
             'team_winning_vectors'   => $teamWinningVectors,

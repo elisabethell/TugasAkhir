@@ -3,15 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MetaScout: Land of Dawn - Portal Analisis & Rekomendasi Draft MLBB</title>
+    <title>MetaScout: Land of Dawn - Overview Turnamen &amp; Rekomendasi Draft MLBB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
     <style>
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #FAF8F8;
             color: #18181B;
             -webkit-font-smoothing: antialiased;
+        }
+        .gsap-word-wrap {
+            display: inline-block;
+            overflow: hidden;
+            vertical-align: bottom;
+            padding-bottom: 0.09em;
+            margin-bottom: -0.09em;
+        }
+        .gsap-word {
+            display: inline-block;
+            will-change: transform, opacity;
+        }
+        [data-motion-card] {
+            will-change: transform, opacity;
         }
         .text-maroon { color: #6B0F1A; }
         .bg-maroon { background-color: #700B1A; }
@@ -40,13 +55,16 @@
             background: #700B1A;
         }
     </style>
+    <x-theme-styles />
 </head>
-<body class="min-h-screen py-6 px-3 sm:px-6">
+<body class="min-h-screen py-4 sm:py-6 px-3 sm:px-6">
 
-    <div class="max-w-[1140px] xl:max-w-[1200px] mx-auto space-y-5">
+    <div class="max-w-[1360px] mx-auto flex items-start gap-4 sm:gap-5">
 
-        <!-- 1. TOP NAVIGATION BAR (PILL HEADER DENGAN LOGO LIQUIPEDIA) -->
-        <x-navbar />
+        <!-- 1. LEFT COLLAPSIBLE SIDEBAR NAVIGATION -->
+        <x-sidebar />
+
+        <main class="flex-1 min-w-0 space-y-5">
 
         <!-- FLASH NOTIFICATIONS -->
         @if(session('success_request'))
@@ -67,17 +85,17 @@
         @endif
 
         <!-- 2. HERO TITLE BANNER -->
-        <section class="card-home p-6 sm:p-8 relative overflow-hidden">
-            <div class="flex justify-between items-start flex-wrap gap-4 mb-6">
+        <section class="card-home p-5 sm:p-6 relative overflow-hidden">
+            <div class="flex justify-between items-start flex-wrap gap-4 mb-4">
                 <!-- Big Heading -->
                 <div>
-                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-maroon tracking-tight uppercase leading-none">
-                        METASCOUT: LAND OF DAWN
+                    <h1 data-gsap-words="hero" class="text-2xl sm:text-4xl md:text-[42px] font-black text-maroon tracking-tight uppercase leading-none">
+                        DASHBOARD
                     </h1>
                 </div>
 
                 <!-- Last Updated Badge (Dinamis Berdasarkan Data Dataset Liquipedia) -->
-                <div class="bg-[#FAF8F8] border border-subtle rounded-xl px-3.5 py-2 text-right">
+                <div data-gsap-fade class="bg-[#FAF8F8] border border-subtle rounded-xl px-3.5 py-2 text-right">
                     <div class="flex items-center justify-end gap-1.5 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>TERAKHIR DIPERBARUI</span>
@@ -91,182 +109,173 @@
                 </div>
             </div>
 
-            <!-- Two Sub-Metric Boxes -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Total Pertandingan -->
-                <div class="bg-[#FAF8F8] border border-subtle rounded-2xl p-3.5 flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-maroon-subtle flex items-center justify-center text-maroon flex-shrink-0">
-                        <!-- Jar/Archive Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                        </svg>
-                    </div>
+            <!-- Three KPI Metric Cards (Compact, Equal Width, Count-Up Animation) -->
+            <div data-motion-group="hero-metrics" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+
+                <!-- Game Dianalisis -->
+                <div data-motion-card="kpi" class="min-w-0 bg-[#FAF8F8] border border-subtle hover:border-[#F8B4BD] transition-colors rounded-xl p-3.5 flex flex-col justify-between">
                     <div>
-                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">TOTAL PERTANDINGAN</span>
-                        <span class="text-base font-black text-[#18181B] tracking-tight">{{ $totalGames }} GAME</span>
-                    </div>
-                </div>
-
-                <!-- Patch Version (Dinamis & Selaras Patch 1.9.14) -->
-                <div class="bg-[#FAF8F8] border border-subtle rounded-2xl p-3.5 flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-maroon-subtle flex items-center justify-center text-maroon flex-shrink-0">
-                        <!-- Sliders/Tune Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">PATCH</span>
-                        <span class="text-base font-black text-[#18181B] tracking-tight">VERSI {{ $patchVersion }}</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. METRICS CARDS (ROW OF 3 - DINAMIS MENGIKUTI DATASET LIQUIPEDIA) -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            
-            <!-- Game Dianalisis -->
-            <div class="card-home p-5 flex flex-col justify-between">
-                <div>
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">GAME DIANALISIS</span>
-                    <div class="flex items-baseline">
-                        <span class="text-4xl font-black text-[#18181B] tracking-tight">{{ $totalGames }}</span>
-                        <span class="text-xs font-bold text-gray-500 ml-1.5 tracking-wider uppercase">MATCH</span>
-                    </div>
-                </div>
-                <!-- Bottom Solid Bar -->
-                <div class="w-full h-1 bg-maroon rounded-full mt-5"></div>
-            </div>
-
-            <!-- Rata-Rata Durasi Match (Dinamis dari Isi Database Game) -->
-            <div class="card-home p-5 flex flex-col justify-between">
-                <div>
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">RATA-RATA DURASI MATCH</span>
-                    <div class="flex items-baseline">
-                        <span class="text-4xl font-black text-[#18181B] tracking-tight">{{ $avgFormatted }}</span>
-                        <span class="text-xs font-bold text-gray-500 ml-1.5 tracking-wider uppercase">MENIT</span>
-                    </div>
-                </div>
-                <div>
-                    <!-- Gradient Progress Bar -->
-                    <div class="w-full h-1 bg-gradient-to-r from-maroon via-rose-300 to-gray-200 rounded-full mt-4"></div>
-                    <div class="flex justify-between items-center text-[10px] font-bold text-gray-400 mt-1.5">
-                        <span>Fastest: {{ $fastestFormatted }}</span>
-                        <span>Longest: {{ $longestFormatted }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Map Faction Bias (Dinamis dari Kemenangan Sisi Blue vs Red) -->
-            <div class="card-home p-5 flex flex-col justify-between">
-                <div>
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">MAP FACTION BIAS</span>
-                    <div class="flex justify-between items-baseline">
-                        <div>
-                            <span class="text-3xl font-black text-[#18181B] tracking-tight">{{ number_format($bluePct, 1) }}%</span>
-                            <span class="text-[9px] font-bold text-gray-400 block tracking-wider uppercase mt-0.5">BLUE SIDE ({{ $blueCount }} W)</span>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1.5">GAME DIANALISIS</span>
+                        <div class="flex items-baseline">
+                            <span data-count-int="{{ $totalGames }}" class="text-2xl sm:text-[26px] font-black text-[#18181B] tracking-tight tabular-nums leading-none">{{ $totalGames }}</span>
+                            <span class="text-[11px] font-bold text-gray-500 ml-1.5 tracking-wider uppercase">MATCH</span>
                         </div>
-                        <div class="text-right">
-                            <span class="text-3xl font-black text-[#18181B] tracking-tight">{{ number_format($redPct, 1) }}%</span>
-                            <span class="text-[9px] font-bold text-gray-400 block tracking-wider uppercase mt-0.5">RED SIDE ({{ $redCount }} W)</span>
+                    </div>
+                    <!-- Bottom Solid Bar -->
+                    <div class="mt-3">
+                        <div class="w-full h-1 bg-maroon rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Rata-Rata Durasi Match (Dinamis dari Isi Database Game) -->
+                <div data-motion-card="kpi" class="min-w-0 bg-[#FAF8F8] border border-subtle hover:border-[#F8B4BD] transition-colors rounded-xl p-3.5 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1.5">RATA-RATA DURASI MATCH</span>
+                        <div class="flex items-baseline">
+                            <span data-count-time="{{ $avgFormatted }}" class="text-2xl sm:text-[26px] font-black text-[#18181B] tracking-tight tabular-nums leading-none">{{ $avgFormatted }}</span>
+                            <span class="text-[11px] font-bold text-gray-500 ml-1.5 tracking-wider uppercase">MENIT</span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <!-- Gradient Progress Bar -->
+                        <div class="w-full h-1 bg-gradient-to-r from-maroon via-rose-300 to-gray-200 rounded-full"></div>
+                        <div class="flex justify-between items-center text-[10px] font-bold text-gray-400 mt-1 tabular-nums">
+                            <span>Fastest: <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span></span>
+                            <span>Longest: <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span></span>
                         </div>
                     </div>
                 </div>
-                <!-- Dual Segment Bar -->
-                <div class="flex w-full h-1.5 rounded-full overflow-hidden mt-4 gap-1">
-                    <div class="bg-maroon rounded-full h-full" style="width: {{ $bluePct }}%;"></div>
-                    <div class="bg-rose-400 rounded-full h-full" style="width: {{ $redPct }}%;"></div>
-                </div>
-            </div>
 
+                <!-- Map Faction Bias (Dinamis dari Kemenangan Sisi Blue vs Red) -->
+                <div data-motion-card="kpi" class="min-w-0 bg-[#FAF8F8] border border-subtle hover:border-[#F8B4BD] transition-colors rounded-xl p-3.5 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1.5">MAP FACTION BIAS</span>
+                        <div class="flex justify-between items-baseline gap-2">
+                            <div>
+                                <span data-count-pct="{{ number_format($bluePct, 1, '.', '') }}" class="text-xl sm:text-2xl font-black text-[#18181B] tracking-tight tabular-nums leading-none">{{ number_format($bluePct, 1) }}%</span>
+                                <span class="text-[9px] font-bold text-gray-400 block tracking-wider uppercase mt-0.5 tabular-nums">BLUE SIDE (<span data-count-int="{{ $blueCount }}">{{ $blueCount }}</span> W)</span>
+                            </div>
+                            <div class="text-right">
+                                <span data-count-pct="{{ number_format($redPct, 1, '.', '') }}" class="text-xl sm:text-2xl font-black text-[#18181B] tracking-tight tabular-nums leading-none">{{ number_format($redPct, 1) }}%</span>
+                                <span class="text-[9px] font-bold text-gray-400 block tracking-wider uppercase mt-0.5 tabular-nums">RED SIDE (<span data-count-int="{{ $redCount }}">{{ $redCount }}</span> W)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Dual Segment Bar -->
+                    <div class="flex w-full h-1.5 rounded-full overflow-hidden mt-3 gap-1">
+                        <div class="bg-maroon rounded-full h-full" style="width: {{ $bluePct }}%;"></div>
+                        <div class="bg-rose-400 rounded-full h-full" style="width: {{ $redPct }}%;"></div>
+                    </div>
+                </div>
+
+            </div>
         </section>
 
-        <!-- 4. CORE FEATURES (GRID 3 CARDS) -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- 3. CORE FEATURES (BENTO CARD LAYOUT) -->
+        <section data-motion-group="core-features" class="card-home p-4 sm:p-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-            <!-- Card 1: Rekomendasi Draft Pick & Analisis Taktis (Fitur Utama Skripsi) -->
-            <div class="card-home p-6 flex flex-col justify-between border-2 border-maroon hover:border-maroon transition shadow-sm">
-                <div>
-                    <div class="w-10 h-10 rounded-xl bg-maroon-subtle flex items-center justify-center text-maroon mb-4">
-                        <!-- Sliders / Draft Strategy Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                        </svg>
+                <!-- Left Big Maroon Featured Card (7 cols) -->
+                <div data-motion-card="bento-hero" class="lg:col-span-7 bg-[#700B1A] text-white rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -bottom-20 -right-16 w-60 h-60 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="relative z-10 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center text-[10px] font-black uppercase tracking-wider bg-white/15 text-white px-3 py-1 rounded-full">
+                                DRAFT ENGINE
+                            </span>
+                            <div data-motion-icon class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white">
+                                <!-- Sliders / Draft Strategy Icon -->
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 sm:pt-4 space-y-2">
+                            <div class="text-3xl sm:text-4xl font-black tracking-tight leading-none">
+                                5v5 Draft Pick
+                            </div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-rose-100 uppercase tracking-wide">
+                                REKOMENDASI DRAFT PICK
+                            </h3>
+                            <p class="text-xs text-rose-100/85 leading-relaxed max-w-xl">
+                                Simulasi pemilihan hero draft 5v5 berbasis Draft DNA tim, sinergi sekutu, counter lawan, dan meta MPL ID.
+                            </p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="w-2 h-2 rounded-full bg-maroon"></span>
-                        <span class="text-[10px] font-black text-maroon uppercase tracking-wider">FITUR UTAMA SKRIPSI</span>
+
+                    <div class="relative z-10 pt-5 mt-5 border-t border-white/15 flex items-center justify-between">
+                        <a href="{{ route('draft.recommendation') }}" data-motion-cta class="bg-white hover:bg-rose-50 text-[#700B1A] text-xs font-black py-2.5 px-5 rounded-xl inline-flex items-center gap-2 transition-colors shadow-sm uppercase tracking-wider">
+                            <span>BUKA REKOMENDASI DRAFT</span>
+                            <span data-motion-arrow>&rarr;</span>
+                        </a>
+                        <span class="text-[11px] font-bold text-rose-100/75 hidden sm:inline uppercase tracking-wider">
+                            MPL Indonesia
+                        </span>
                     </div>
-                    <h3 class="text-sm font-black text-[#18181B] uppercase tracking-wide">
-                        REKOMENDASI DRAFT & ANALISIS TAKTIS
-                    </h3>
-                    <p class="text-xs text-gray-500 leading-relaxed mt-2 mb-6">
-                        <!-- Simulasi pemilihan hero draft 5v5 berbasis penalaran forward-chaining sistem pakar, sinergi kombo tim, counter ancaman lawan, power spike, dan win rate dataset MPL ID S18. -->
-                    </p>
                 </div>
-                <a href="{{ route('draft.recommendation') }}" class="w-full bg-maroon bg-maroon-hover text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-sm uppercase tracking-wider">
-                    <span>BUKA REKOMENDASI DRAFT</span>
-                    <span>&rarr;</span>
-                </a>
-            </div>
 
-            <!-- Card 2: Statistik Hero & Tier List -->
-            <div class="card-home p-6 flex flex-col justify-between hover:border-maroon/40 transition">
-                <div>
-                    <div class="w-10 h-10 rounded-xl bg-maroon-subtle flex items-center justify-center text-maroon mb-4">
-                        <!-- Bar Chart Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-sm font-black text-[#18181B] uppercase tracking-wide">
-                        STATISTIK HERO & TIER LIST PRO META
-                    </h3>
-                    <p class="text-xs text-gray-500 leading-relaxed mt-2 mb-6">
-                        <!-- Tabel analitik 120+ hero mencakup Win Rate, Pick Rate, Ban Rate, dan rasio K/D/A pada panggung turnamen internasional. -->
-                    </p>
+                <!-- Right Column: 2 Stacked Soft Cards (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col gap-4 justify-between">
+
+                    <!-- Card 2: Statistik Hero & Tier List -->
+                    <a href="{{ route('hero.statistics') }}" data-motion-card="feature" class="flex-1 bg-[#FAF8F8] hover:bg-[#FCECEE]/45 border border-subtle hover:border-[#F8B4BD] rounded-2xl p-5 flex flex-col justify-between transition-colors group">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 block mb-1">STATISTIK</span>
+                                <h3 class="text-sm font-black text-[#18181B] group-hover:text-[#700B1A] uppercase tracking-wide transition-colors">
+                                    STATISTIK HERO & TIER LIST PRO META
+                                </h3>
+                            </div>
+                            <div data-motion-icon class="w-9 h-9 rounded-xl bg-white border border-subtle flex items-center justify-center text-maroon flex-shrink-0">
+                                <!-- Bar Chart Icon -->
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="pt-3 mt-4 border-t border-subtle flex items-center justify-between text-xs font-extrabold text-maroon uppercase tracking-wider">
+                            <span>BUKA STATISTIK HERO</span>
+                            <span data-motion-arrow>&rarr;</span>
+                        </div>
+                    </a>
+
+                    <!-- Card 3: Data Pertandingan MPL ID -->
+                    <a href="{{ route('matches') }}" data-motion-card="feature" class="flex-1 bg-[#FAF8F8] hover:bg-[#FCECEE]/45 border border-subtle hover:border-[#F8B4BD] rounded-2xl p-5 flex flex-col justify-between transition-colors group">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-[10px] font-black uppercase tracking-wider text-gray-400 block mb-1">ARSIP MATCH</span>
+                                <h3 class="text-sm font-black text-[#18181B] group-hover:text-[#700B1A] uppercase tracking-wide transition-colors">
+                                    DATA PERTANDINGAN MPL ID
+                                </h3>
+                            </div>
+                            <div data-motion-icon class="w-9 h-9 rounded-xl bg-white border border-subtle flex items-center justify-center text-maroon flex-shrink-0">
+                                <!-- Trophy / Tournament Icon -->
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.003 0H9.497m5.003 0a3 3 0 002.993-2.658L18 7.5H6l.507 5.217A3 3 0 009.497 15.375m7.5-7.875v-1.5a2.25 2.25 0 00-2.25-2.25h-5.25a2.25 2.25 0 00-2.25 2.25v1.5m9.75 0H4.5"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="pt-3 mt-4 border-t border-subtle flex items-center justify-between text-xs font-extrabold text-maroon uppercase tracking-wider">
+                            <span>BUKA DATA TURNAMEN</span>
+                            <span data-motion-arrow>&rarr;</span>
+                        </div>
+                    </a>
+
                 </div>
-                <a href="{{ route('hero.statistics') }}" class="w-full bg-white hover:bg-[#FAF8F8] border border-subtle text-gray-900 hover:text-maroon text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-sm uppercase tracking-wider">
-                    <span>BUKA STATISTIK HERO</span>
-                    <span>&rarr;</span>
-                </a>
             </div>
-
-            <!-- Card 3: Knowledge Base & Rules RBR Inspector -->
-            <div class="card-home p-6 flex flex-col justify-between hover:border-maroon/40 transition">
-                <div>
-                    <div class="w-10 h-10 rounded-xl bg-maroon-subtle flex items-center justify-center text-maroon mb-4">
-                        <!-- Academic Book / Shield Rules Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-sm font-black text-[#18181B] uppercase tracking-wide">
-                        KNOWLEDGE BASE & RULES RBR
-                    </h3>
-                    <p class="text-xs text-gray-500 leading-relaxed mt-2 mb-6">
-                        <!-- Transparansi akademik sistem pakar untuk pengujian sidang skripsi, memuat basis aturan komposisi damage, sinergi, counter pick, dan power spike. -->
-                    </p>
-                </div>
-                <a href="{{ route('rules') }}" class="w-full bg-white hover:bg-[#FAF8F8] border border-subtle text-gray-900 hover:text-maroon text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-sm uppercase tracking-wider">
-                    <span>BUKA RULES RBR</span>
-                    <span>&rarr;</span>
-                </a>
-            </div>
-
         </section>
 
         <!-- 5. BOTTOM CARDS (TOP PICK/BAN & VARIAN MAP AKTIF) -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section data-motion-group="bottom-panels" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
             <!-- Left: Top Pick / Ban Turnamen (lg:col-span-8) -->
-            <div class="lg:col-span-8 card-home p-6 flex flex-col justify-between">
+            <div data-motion-card="panel" class="lg:col-span-8 card-home p-6 flex flex-col justify-between">
                 <div>
                     <!-- Title -->
                     <div class="flex items-center gap-2 mb-4">
                         <span class="w-2.5 h-2.5 rounded-full bg-maroon"></span>
-                        <h2 class="text-xs font-black text-[#18181B] uppercase tracking-wider">
+                        <h2 data-gsap-words="scroll" class="text-xs font-black text-[#18181B] uppercase tracking-wider">
                             TOP PICK / BAN TURNAMEN
                         </h2>
                     </div>
@@ -324,13 +333,13 @@
             </div>
 
             <!-- Right: Varian Map Aktif (lg:col-span-4 - Vision sejajar ke bawah dengan tabel top pick ban) -->
-            <div class="lg:col-span-4 card-home p-6 flex flex-col justify-between">
+            <div data-motion-card="panel" class="lg:col-span-4 card-home p-6 flex flex-col justify-between">
                 <div class="flex-1 flex flex-col min-h-0">
                     <!-- Title -->
                     <div class="flex items-center justify-between mb-3.5">
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-maroon"></span>
-                            <h2 class="text-xs font-black text-[#18181B] uppercase tracking-wider">
+                            <h2 data-gsap-words="scroll" class="text-xs font-black text-[#18181B] uppercase tracking-wider">
                                 VARIAN MAP AKTIF
                             </h2>
                         </div>
@@ -340,7 +349,7 @@
                     </div>
 
                     <!-- Scrollable Map Variant List (Vision diperpanjang ke bawah agar sejajar presisi dengan tabel hero) -->
-                    <div class="map-scroll-container flex-1 overflow-y-auto space-y-2.5 pr-1.5 pt-1 pb-1 max-h-[425px]">
+                    <div data-lenis-prevent class="map-scroll-container flex-1 overflow-y-auto space-y-2.5 pr-1.5 pt-1 pb-1 max-h-[425px]">
                         @foreach($mapVariants as $map)
                             <div class="bg-[#FAF8F8] border border-subtle rounded-xl p-3 flex items-center gap-3.5 hover:border-maroon/30 transition">
                                 <img src="{{ $map['image'] }}" 
@@ -370,41 +379,43 @@
         </section>
 
         <!-- 6. ADMIN CALL-TO-ACTION CARD (BY REQUEST ACCESS / PORTAL ADMIN) -->
-        <section class="card-home p-5 flex items-center justify-between flex-wrap gap-4 border-l-4 border-l-maroon">
-            <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-maroon-subtle text-maroon flex items-center justify-center flex-shrink-0">
-                    <!-- Shield / Verified Check Icon -->
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                    </svg>
+        <section data-motion-group="admin-callout">
+            <div data-motion-card="callout" class="card-home p-5 flex items-center justify-between flex-wrap gap-4 border-l-4 border-l-maroon">
+                <div class="flex items-center gap-3.5">
+                    <div data-motion-icon class="w-10 h-10 rounded-xl bg-maroon-subtle text-maroon flex items-center justify-center flex-shrink-0">
+                        <!-- Shield / Verified Check Icon -->
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 data-gsap-words="scroll" class="text-xs font-black text-[#18181B] uppercase tracking-wide">
+                            INGIN BERKONTRIBUSI MENGELOLA DATA TURNAMEN MPL ID?
+                        </h3>
+                        <p data-gsap-fade class="text-[11px] text-gray-500 mt-0.5">
+                            Akses panel admin dibatasi melalui pengajuan verifikasi resmi. Tim kami akan mengirimkan kredensial via email.
+                        </p>
+                    </div>
                 </div>
-                <div>
-                    <h3 class="text-xs font-black text-[#18181B] uppercase tracking-wide">
-                        INGIN BERKONTRIBUSI SEBAGAI DATA ENTRY TURNAMEN ATAU ANALIS RISET?
-                    </h3>
-                    <p class="text-[11px] text-gray-500 mt-0.5">
-                        Akses panel admin dibatasi melalui pengajuan verifikasi resmi. Tim kami akan mengirimkan kredensial via email.
-                    </p>
+
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <!-- Request Access Trigger Button -->
+                    <button type="button" onclick="openRequestAccessModal()" data-motion-cta
+                            class="bg-maroon bg-maroon-hover text-white text-xs font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-colors shadow-sm uppercase tracking-wider cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        <span>REQUEST AKSES ADMIN</span>
+                    </button>
+
+                    <!-- Direct Login Link for Existing Admins -->
+                    <a href="{{ route('login') }}" data-motion-cta class="bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-700 hover:text-maroon border border-subtle text-xs font-bold py-2.5 px-4 rounded-xl flex items-center gap-1.5 transition-colors uppercase tracking-wider">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>LOGIN LANGSUNG</span>
+                    </a>
                 </div>
-            </div>
-
-            <div class="flex items-center gap-2.5 flex-wrap">
-                <!-- Request Access Trigger Button -->
-                <button type="button" onclick="openRequestAccessModal()" 
-                        class="bg-maroon bg-maroon-hover text-white text-xs font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition shadow-sm uppercase tracking-wider cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                    </svg>
-                    <span>AJUKAN AKSES ADMIN / ANALIS</span>
-                </button>
-
-                <!-- Direct Login Link for Existing Admins -->
-                <a href="{{ route('login') }}" class="bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-700 hover:text-maroon border border-subtle text-xs font-bold py-2.5 px-4 rounded-xl flex items-center gap-1.5 transition uppercase tracking-wider">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                    </svg>
-                    <span>LOGIN LANGSUNG</span>
-                </a>
             </div>
         </section>
 
@@ -415,22 +426,20 @@
                 <span>METASCOUT : LAND OF DAWN</span>
                 <span>•</span>
                 <span>ALL TIMESTAMPS IN UTC+7</span>
-                <span class="hidden sm:inline">•</span>
+            </div>
+            <div class="flex items-center">
                 <a href="https://liquipedia.net/mobilelegends" target="_blank" rel="noopener noreferrer" 
                    class="inline-flex items-center gap-1.5 text-[#0A285F] hover:text-[#0072CE] transition font-extrabold">
                     <img src="/images/liquipedia_logo.png" alt="Liquipedia Logo" class="w-3.5 h-3.5 object-contain">
-                    <span>CREDIT: LIQUIPEDIA MLBB API</span>
+                    <span>DATA BERSUMBER DARI LIQUIPEDIA MLBB</span>
                 </a>
-            </div>
-            <div class="flex items-center gap-6">
-                <a href="{{ route('rules') }}" class="hover:text-maroon transition">API DOCUMENTATION</a>
-                <span class="text-gray-500 font-extrabold">ELLOIS KARINA HANDOYO</span>
             </div>
         </footer>
 
+        </main>
     </div>
 
-    <!-- MODAL FORM PENGAJUAN AKSES ADMIN / ANALIS -->
+    <!-- MODAL FORM PENGAJUAN AKSES ADMIN -->
     <div id="requestAccessModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-subtle relative max-h-[92vh] overflow-y-auto">
             
@@ -444,10 +453,10 @@
                     </div>
                     <div>
                         <h3 class="text-base font-black text-[#18181B] tracking-tight uppercase">
-                            Pengajuan Akses Admin & Analis
+                            Request Akses Admin
                         </h3>
                         <p class="text-xs text-gray-500 mt-0.5">
-                            Lengkapi data verifikasi untuk mendapatkan akun data entry & riset.
+                            Lengkapi data verifikasi untuk mendapatkan akun pengelola MetaScout.
                         </p>
                     </div>
                 </div>
@@ -467,7 +476,7 @@
                     <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                         Nama Lengkap <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" name="name" required placeholder="Contoh: Ellois Karina Handoyo"
+                    <input type="text" name="name" required placeholder="Masukkan nama lengkap Anda"
                            class="w-full px-4 py-2.5 bg-[#FAF8F8] border border-subtle rounded-xl text-xs font-semibold focus:outline-none focus:border-maroon focus:bg-white transition">
                 </div>
 
@@ -476,7 +485,7 @@
                     <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                         Alamat Email Resmi <span class="text-red-500">*</span>
                     </label>
-                    <input type="email" name="email" required placeholder="analyst@universitas.ac.id atau email@team.gg"
+                    <input type="email" name="email" required placeholder="nama@email.com"
                            class="w-full px-4 py-2.5 bg-[#FAF8F8] border border-subtle rounded-xl text-xs font-semibold focus:outline-none focus:border-maroon focus:bg-white transition">
                 </div>
 
@@ -486,10 +495,10 @@
                         Peran / Instansi Afiliasi <span class="text-red-500">*</span>
                     </label>
                     <select name="role" required class="w-full px-4 py-2.5 bg-[#FAF8F8] border border-subtle rounded-xl text-xs font-semibold focus:outline-none focus:border-maroon focus:bg-white transition">
-                        <option value="Mahasiswa / Peneliti Akademik">Mahasiswa / Peneliti Akademik (Riset Skripsi)</option>
-                        <option value="Data Analyst / Coach Tim Esports">Data Analyst / Coach Tim Esports</option>
-                        <option value="Data Entry Turnamen Resmi">Data Entry Turnamen Resmi</option>
+                        <option value="Data Entry Turnamen">Data Entry Turnamen</option>
+                        <option value="Coach / Manajemen Tim Esports">Coach / Manajemen Tim Esports</option>
                         <option value="Kontributor Independen MLBB">Kontributor Independen MLBB</option>
+                        <option value="Peneliti / Akademik">Peneliti / Akademik</option>
                         <option value="Lainnya">Lainnya</option>
                     </select>
                 </div>
@@ -536,6 +545,7 @@
             if (modal) {
                 modal.classList.remove('hidden');
                 document.body.style.overflow = 'hidden';
+                if (window.__metaScoutLenis) window.__metaScoutLenis.stop();
             }
         }
 
@@ -544,6 +554,7 @@
             if (modal) {
                 modal.classList.add('hidden');
                 document.body.style.overflow = 'auto';
+                if (window.__metaScoutLenis) window.__metaScoutLenis.start();
             }
         }
 
@@ -560,6 +571,329 @@
                 closeRequestAccessModal();
             }
         });
+    </script>
+
+    <!-- Lenis Smooth Scroll + GSAP & ScrollTrigger -->
+    <script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) return;
+
+        // 1. LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER SYNC
+        let lenis = null;
+        if (typeof Lenis !== 'undefined') {
+            lenis = new Lenis({
+                duration: 1.15,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smoothWheel: true,
+                wheelMultiplier: 0.95,
+                touchMultiplier: 1.4,
+            });
+            window.__metaScoutLenis = lenis;
+
+            if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+                lenis.on('scroll', ScrollTrigger.update);
+                gsap.ticker.add((time) => {
+                    lenis.raf(time * 1000);
+                });
+                gsap.ticker.lagSmoothing(0);
+            } else {
+                const rafLoop = (time) => {
+                    lenis.raf(time);
+                    requestAnimationFrame(rafLoop);
+                };
+                requestAnimationFrame(rafLoop);
+            }
+        }
+
+        // 2. GSAP + SCROLLTRIGGER: JUDUL MUNCUL PER-KATA
+        if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        function splitHeadingIntoWords(root) {
+            const words = [];
+
+            function processNode(node, parentEl) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const tokens = node.textContent.split(/(\s+)/);
+                    const frag = document.createDocumentFragment();
+
+                    tokens.forEach((token) => {
+                        if (!token) return;
+                        if (/^\s+$/.test(token)) {
+                            frag.appendChild(document.createTextNode(' '));
+                        } else {
+                            const mask = document.createElement('span');
+                            mask.className = 'gsap-word-wrap';
+                            const inner = document.createElement('span');
+                            inner.className = 'gsap-word';
+                            inner.textContent = token;
+                            mask.appendChild(inner);
+                            frag.appendChild(mask);
+                            words.push(inner);
+                        }
+                    });
+
+                    parentEl.replaceChild(frag, node);
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    Array.from(node.childNodes).forEach((child) => processNode(child, node));
+                }
+            }
+
+            Array.from(root.childNodes).forEach((child) => processNode(child, root));
+            return words;
+        }
+
+        document.querySelectorAll('[data-gsap-words]').forEach((heading) => {
+            const mode = heading.dataset.gsapWords;
+            const wordNodes = splitHeadingIntoWords(heading);
+            if (!wordNodes.length) return;
+
+            gsap.set(wordNodes, {
+                yPercent: 115,
+                opacity: 0,
+                rotateX: 12,
+                transformOrigin: '0% 100%',
+            });
+
+            const animConfig = {
+                yPercent: 0,
+                opacity: 1,
+                rotateX: 0,
+                duration: 0.72,
+                stagger: 0.048,
+                ease: 'power3.out',
+                clearProps: 'transform,willChange',
+            };
+
+            if (mode === 'hero') {
+                gsap.to(wordNodes, { ...animConfig, delay: 0.06 });
+            } else {
+                gsap.to(wordNodes, {
+                    ...animConfig,
+                    scrollTrigger: {
+                        trigger: heading,
+                        start: 'top 84%',
+                        once: true,
+                    },
+                });
+            }
+        });
+
+        document.querySelectorAll('[data-gsap-fade]').forEach((el) => {
+            gsap.from(el, {
+                y: 14,
+                opacity: 0,
+                duration: 0.6,
+                ease: 'power2.out',
+                clearProps: 'transform',
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 88%',
+                    once: true,
+                },
+            });
+        });
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => ScrollTrigger.refresh());
+        }
+    });
+    </script>
+
+    <!-- Motion (motion.dev): Card Entrance & Spring Hover -->
+    <script type="module">
+    import { animate, inView, hover, press, stagger } from "https://cdn.jsdelivr.net/npm/motion@12/+esm";
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+        // 1. Siapkan state awal card sebelum masuk viewport
+        document.querySelectorAll('[data-motion-card]').forEach((card) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(26px) scale(0.97)';
+        });
+
+        // Helper count-up angka KPI saat muncul
+        function runKpiCountUps(container) {
+            container.querySelectorAll('[data-count-int]').forEach((el, idx) => {
+                const target = parseInt(el.dataset.countInt, 10) || 0;
+                el.textContent = '0';
+                animate(0, target, {
+                    duration: 1.25,
+                    delay: idx * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                    onUpdate: (latest) => {
+                        el.textContent = Math.round(latest).toString();
+                    },
+                });
+            });
+
+            container.querySelectorAll('[data-count-pct]').forEach((el, idx) => {
+                const target = parseFloat(el.dataset.countPct) || 0;
+                el.textContent = '0.0%';
+                animate(0, target, {
+                    duration: 1.35,
+                    delay: 0.1 + idx * 0.08,
+                    ease: [0.16, 1, 0.3, 1],
+                    onUpdate: (latest) => {
+                        el.textContent = latest.toFixed(1) + '%';
+                    },
+                });
+            });
+
+            container.querySelectorAll('[data-count-time]').forEach((el, idx) => {
+                const parts = (el.dataset.countTime || '00:00').split(':');
+                const totalSeconds = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+                el.textContent = '00:00';
+                animate(0, totalSeconds, {
+                    duration: 1.35,
+                    delay: 0.08 + idx * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                    onUpdate: (latest) => {
+                        const sec = Math.round(latest);
+                        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+                        const ss = String(sec % 60).padStart(2, '0');
+                        el.textContent = `${mm}:${ss}`;
+                    },
+                });
+            });
+        }
+
+        // 2. Animasi masuk stagger per grup card saat discroll
+        const enteredGroups = new WeakSet();
+        document.querySelectorAll('[data-motion-group]').forEach((group) => {
+            const cards = Array.from(group.querySelectorAll('[data-motion-card]'));
+            if (!cards.length) return;
+
+            const isHeroMetrics = group.dataset.motionGroup === 'hero-metrics';
+            inView(group, () => {
+                if (enteredGroups.has(group)) return;
+                enteredGroups.add(group);
+
+                animate(
+                    cards,
+                    {
+                        opacity: [0, 1],
+                        y: [26, 0],
+                        scale: [0.97, 1],
+                    },
+                    {
+                        duration: 0.58,
+                        delay: stagger(0.08),
+                        ease: [0.22, 1, 0.36, 1],
+                    }
+                );
+
+                if (isHeroMetrics) {
+                    runKpiCountUps(group);
+                }
+            }, { amount: isHeroMetrics ? 0.05 : 0.12 });
+        });
+
+        // 3. Hover spring untuk Bento Hero Maroon Card & Feature Cards
+        hover('[data-motion-card="bento-hero"]', (card) => {
+            const icon = card.querySelector('[data-motion-icon]');
+            const arrow = card.querySelector('[data-motion-arrow]');
+
+            animate(
+                card,
+                {
+                    y: -6,
+                    scale: 1.012,
+                    boxShadow: '0 24px 48px -16px rgba(112, 11, 26, 0.42)',
+                },
+                { type: 'spring', stiffness: 340, damping: 24 }
+            );
+            if (icon) animate(icon, { scale: 1.1, rotate: -6 }, { type: 'spring', stiffness: 420, damping: 20 });
+            if (arrow) animate(arrow, { x: 4 }, { type: 'spring', stiffness: 420, damping: 22 });
+
+            return () => {
+                animate(
+                    card,
+                    { y: 0, scale: 1, boxShadow: 'none' },
+                    { type: 'spring', stiffness: 320, damping: 26 }
+                );
+                if (icon) animate(icon, { scale: 1, rotate: 0 }, { type: 'spring', stiffness: 380, damping: 24 });
+                if (arrow) animate(arrow, { x: 0 }, { type: 'spring', stiffness: 380, damping: 24 });
+            };
+        });
+
+        hover('[data-motion-card="feature"]', (card) => {
+            const icon = card.querySelector('[data-motion-icon]');
+            const arrow = card.querySelector('[data-motion-arrow]');
+
+            animate(
+                card,
+                {
+                    y: -5,
+                    scale: 1.014,
+                    boxShadow: '0 16px 32px -12px rgba(112, 11, 26, 0.14), 0 4px 10px rgba(0, 0, 0, 0.03)',
+                },
+                { type: 'spring', stiffness: 360, damping: 24 }
+            );
+            if (icon) animate(icon, { scale: 1.1, rotate: -4 }, { type: 'spring', stiffness: 420, damping: 20 });
+            if (arrow) animate(arrow, { x: 4 }, { type: 'spring', stiffness: 420, damping: 22 });
+
+            return () => {
+                animate(
+                    card,
+                    { y: 0, scale: 1, boxShadow: 'none' },
+                    { type: 'spring', stiffness: 340, damping: 26 }
+                );
+                if (icon) animate(icon, { scale: 1, rotate: 0 }, { type: 'spring', stiffness: 380, damping: 24 });
+                if (arrow) animate(arrow, { x: 0 }, { type: 'spring', stiffness: 380, damping: 24 });
+            };
+        });
+
+        hover('[data-motion-card="kpi"]', (card) => {
+            animate(
+                card,
+                { y: -4, scale: 1.015, boxShadow: '0 12px 24px -10px rgba(112, 11, 26, 0.12)' },
+                { type: 'spring', stiffness: 380, damping: 25 }
+            );
+
+            return () => {
+                animate(
+                    card,
+                    { y: 0, scale: 1, boxShadow: 'none' },
+                    { type: 'spring', stiffness: 360, damping: 26 }
+                );
+            };
+        });
+
+        hover('[data-motion-card="panel"], [data-motion-card="callout"]', (card) => {
+            const icon = card.querySelector('[data-motion-icon]');
+            animate(
+                card,
+                { y: -3, scale: 1.005, boxShadow: '0 14px 28px -12px rgba(112, 11, 26, 0.1)' },
+                { type: 'spring', stiffness: 320, damping: 26 }
+            );
+            if (icon) animate(icon, { scale: 1.08 }, { type: 'spring', stiffness: 420, damping: 20 });
+
+            return () => {
+                animate(
+                    card,
+                    { y: 0, scale: 1, boxShadow: '0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(112, 11, 26, 0.02)' },
+                    { type: 'spring', stiffness: 320, damping: 26 }
+                );
+                if (icon) animate(icon, { scale: 1 }, { type: 'spring', stiffness: 380, damping: 24 });
+            };
+        });
+
+        // 4. Button hover & press
+        hover('[data-motion-cta]', (btn) => {
+            animate(btn, { scale: 1.025, y: -1 }, { type: 'spring', stiffness: 450, damping: 24 });
+            return () => animate(btn, { scale: 1, y: 0 }, { type: 'spring', stiffness: 450, damping: 24 });
+        });
+        press('[data-motion-cta]', (btn) => {
+            animate(btn, { scale: 0.975 }, { duration: 0.1 });
+            return () => animate(btn, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 25 });
+        });
+    }
     </script>
 
 </body>

@@ -49,7 +49,7 @@ test('admin can access hero ru table and update hero attributes', function () {
 
     $response = $this->withSession(['admin_logged_in' => true])->get('/admin/heroes');
     $response->assertStatus(200);
-    $response->assertSee('ATRIBUT HERO');
+    $response->assertSee('MANAJEMEN HERO');
     $response->assertSee($hero->hero_name);
 
     // Update hero attribute

@@ -67,6 +67,14 @@ class DatasetController extends Controller
                         \Illuminate\Support\Facades\Log::warning('Gagal auto-seed match dataset: ' . $seedEx->getMessage());
                     }
                 }
+                $matches->each(function ($match) {
+                    if ($match->games) {
+                        $match->games->each(function ($game) use ($match) {
+                            $game->setAttribute('vod_url', $game->resolveVodUrl($match));
+                        });
+                    }
+                });
+
                 $seriesMatches = $matches;
             }
         } catch (\Throwable $e) {

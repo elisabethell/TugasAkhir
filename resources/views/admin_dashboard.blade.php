@@ -1,74 +1,17 @@
 @extends('layouts.app')
 
 @section('title', 'Admin Console Dashboard - MetaScout')
-@section('hide_navbar', true)
 @section('hide_footer', true)
 
 @section('content')
 <div class="space-y-6">
 
-    <!-- 1. ADMIN TOP NAVIGATION BAR -->
-    <header class="bg-white border border-[#F3E8E8] rounded-full px-4 lg:px-5 py-2 flex items-center justify-between shadow-sm flex-nowrap gap-3 w-full">
-        <!-- Brand Logo & Liquipedia Badge -->
-        <div class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <span class="w-3 h-3 rounded-full bg-[#700B1A] inline-block shadow-[0_0_8px_rgba(112,11,26,0.5)]"></span>
-                <span class="font-black text-sm tracking-widest text-[#18181B] uppercase">METASCOUT</span>
-            </a>
-
-            <span class="text-gray-300 font-light select-none">|</span>
-
-            <a href="https://liquipedia.net/mobilelegends" target="_blank" rel="noopener noreferrer" 
-               class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F8FC] hover:bg-[#EBF2FA] border border-[#D0E1F5] transition group shadow-2xs"
-               title="Data Pertandingan Resmi Bersumber dari Liquipedia API">
-                <img src="/images/liquipedia_logo.png" alt="Liquipedia Logo" class="w-4 h-4 object-contain">
-                <span class="font-black text-[11px] text-[#0A285F] group-hover:text-[#0072CE] tracking-wider uppercase">LIQUIPEDIA</span>
-            </a>
-        </div>
-
-        <!-- Admin Links -->
-        <nav class="flex items-center gap-1.5 sm:gap-2 flex-nowrap text-xs font-bold uppercase tracking-wider flex-shrink-0">
-            <a href="{{ route('admin.dashboard') }}" class="bg-[#700B1A] text-white px-4 py-1.5 rounded-full transition shadow-sm whitespace-nowrap">
-                DASHBOARD
-            </a>
-            <a href="{{ route('matches') }}" class="text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE] px-3.5 py-1.5 rounded-full transition whitespace-nowrap">
-                DATASET MATCH
-            </a>
-            <a href="{{ route('admin.heroes') }}" class="text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE] px-3.5 py-1.5 rounded-full transition whitespace-nowrap">
-                MANAJEMEN HERO
-            </a>
-        </nav>
-
-        <!-- Superadmin Info & Logout -->
-        <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-[#700B1A] uppercase tracking-wider">
-                <span class="w-2 h-2 rounded-full bg-[#700B1A]"></span>
-                <span>SUPERADMIN</span>
-            </div>
-            <a href="{{ route('admin.logout') }}" class="bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-800 hover:text-[#700B1A] border border-[#E5E7EB] text-[11px] font-extrabold uppercase px-3.5 py-1.5 rounded-full transition">
-                LOGOUT
-            </a>
-            <div class="w-7 h-7 rounded-full bg-[#700B1A] text-white flex items-center justify-center font-black text-xs shadow-sm">
-                A
-            </div>
-        </div>
-    </header>
-
-    <!-- 2. BREADCRUMBS & TIMESTAMP -->
+    <!-- 1. BREADCRUMBS -->
     <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
         <div class="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
             <span>ADMIN</span>
             <span>/</span>
             <span class="text-[#700B1A] font-extrabold">DASHBOARD UTAMA</span>
-            <span>•</span>
-            <span class="flex items-center gap-1.5 text-gray-500">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-                <span>DATABASE STATUS: MPL ID SEASON 18 (PATCH 1.9.14)</span>
-            </span>
-        </div>
-
-        <div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-full px-3 py-0.5 text-[11px] font-extrabold text-gray-600 uppercase tracking-wider">
-            PATCH VERSI 1.9.14
         </div>
     </div>
 
@@ -318,8 +261,7 @@
         </div>
 
         <!-- Link Footer Menuju Halaman Dataset Pertandingan Lengkap -->
-        <div class="pt-3 border-t border-[#F3E8E8] flex items-center justify-between flex-wrap gap-2 text-xs">
-            <span class="text-gray-400 font-medium">Ingin mengelola data pertandingan atau sinkronisasi API Liquipedia secara mendalam?</span>
+        <div class="pt-3 border-t border-[#F3E8E8] flex items-center justify-end flex-wrap gap-2 text-xs">
             <a href="{{ route('matches') }}" class="font-extrabold text-[#700B1A] hover:underline flex items-center gap-1">
                 <span>Buka Halaman Dataset Pertandingan Lengkap</span>
                 <span>&rarr;</span>

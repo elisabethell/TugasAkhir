@@ -22,6 +22,7 @@ class TeamDraftDnaService
     ];
 
     protected CsvDataService $csvService;
+    protected HeroArchetypeService $archetypeService;
     protected static array $cache = [];
     protected static ?array $leagueAveragesCache = null;
     protected static ?array $leagueSynergiesAndCountersCache = null;
@@ -34,9 +35,10 @@ class TeamDraftDnaService
         'Healer / Sustain'  => 39.5,
     ];
 
-    public function __construct(CsvDataService $csvService)
+    public function __construct(CsvDataService $csvService, ?HeroArchetypeService $archetypeService = null)
     {
         $this->csvService = $csvService;
+        $this->archetypeService = $archetypeService ?? new HeroArchetypeService($csvService);
     }
 
     public static function clearCache(): void
@@ -44,6 +46,7 @@ class TeamDraftDnaService
         self::$cache = [];
         self::$leagueAveragesCache = null;
         self::$leagueSynergiesAndCountersCache = null;
+        HeroArchetypeService::clearCache();
     }
 
     /**
@@ -170,6 +173,13 @@ class TeamDraftDnaService
             'Healer / Sustain'  => 0,
         ];
 
+        // Counter untuk Profil Combat Archetype & Tactical Function (Coach Taxonomy - Rule-Based)
+        $combatArchetypeGames = [];
+        $combatArchetypePicks = [];
+        $combatArchetypeWins = [];
+        $tacticalFunctionGames = [];
+        $tacticalFunctionPicks = [];
+
         $knownHeavyTanks = ['fredrinn', 'baxia', 'akai', 'barats', 'hylos', 'gloo', 'belerick', 'uranus', 'grock', 'tigreal'];
         $knownAssassins = ['ling', 'fanny', 'hayabusa', 'nolan', 'joy', 'lancelot', 'suyou', 'helcurt', 'gusion', 'aamon', 'karina', 'benedetta', 'hirara'];
         $knownLateScalers = ['claude', 'moskov', 'karrie', 'harith', 'cecilion', 'xavier', 'lesley', 'bruno', 'natan', 'irithel', 'miya', 'layla', 'hanabi', 'aldous'];
@@ -277,12 +287,15 @@ class TeamDraftDnaService
                 $durationSeconds = count($durationParts) === 2 ? ((int)$durationParts[0] * 60 + (int)$durationParts[1]) : 0;
                 $isFastGame = ($durationSeconds > 0 && $durationSeconds < 900);
 
-                // 5. Analisis Komposisi Game untuk Deteksi Playstyle
+                // 5. Analisis Komposisi Game untuk Deteksi Playstyle & Combat Archetype
                 $fighterCount = 0;
                 $tankCount = 0;
                 $assassinCount = 0;
                 $scalerCount = 0;
                 $healerCount = 0;
+
+                $gameCombatSeen = [];
+                $gameTacticalSeen = [];
 
                 foreach ($cleanPicks as $hName) {
                     $hObj = $allHeroes[strtolower($hName)] ?? null;
@@ -294,6 +307,29 @@ class TeamDraftDnaService
                     if (in_array($hLower, $knownAssassins) || str_contains($cls, 'assassin')) $assassinCount++;
                     if (in_array($hLower, $knownLateScalers) || str_contains($cls, 'marksman')) $scalerCount++;
                     if (in_array($hLower, $knownHealers) || str_contains($cls, 'support')) $healerCount++;
+
+                    // Akumulasi Combat Archetype & Tactical Function per hero
+                    $archInfo = $this->archetypeService->classifyByName($hName);
+                    if ($archInfo) {
+                        foreach ($archInfo['combat_archetypes'] as $cArch) {
+                            $combatArchetypePicks[$cArch] = ($combatArchetypePicks[$cArch] ?? 0) + 1;
+                            if ($isWin) {
+                                $combatArchetypeWins[$cArch] = ($combatArchetypeWins[$cArch] ?? 0) + 1;
+                            }
+                            $gameCombatSeen[$cArch] = true;
+                        }
+                        foreach ($archInfo['tactical_functions'] as $tFunc) {
+                            $tacticalFunctionPicks[$tFunc] = ($tacticalFunctionPicks[$tFunc] ?? 0) + 1;
+                            $gameTacticalSeen[$tFunc] = true;
+                        }
+                    }
+                }
+
+                foreach (array_keys($gameCombatSeen) as $seenCombat) {
+                    $combatArchetypeGames[$seenCombat] = ($combatArchetypeGames[$seenCombat] ?? 0) + 1;
+                }
+                foreach (array_keys($gameTacticalSeen) as $seenTac) {
+                    $tacticalFunctionGames[$seenTac] = ($tacticalFunctionGames[$seenTac] ?? 0) + 1;
                 }
 
                 if ($fighterCount >= 2) $archetypes['Double Fighter']++;
@@ -326,6 +362,7 @@ class TeamDraftDnaService
             $portrait = $hObj ? $hObj->portrait : $this->csvService->resolveHeroPortrait($hName);
             $role = $hObj ? ($hObj->primary_class ?: $hObj->class) : 'Hero';
             $lane = $hObj ? ($hObj->laning ?: 'Flex') : 'Flex';
+            $archInfo = $this->archetypeService->classifyByName($hName);
 
             $heroEntry = [
                 'hero'               => $hName,
@@ -339,6 +376,9 @@ class TeamDraftDnaService
                 'portrait'           => $portrait,
                 'role'               => $role,
                 'lane'               => $lane,
+                'archetype_label'    => $archInfo['coach_label'] ?? $role,
+                'combat_archetypes'  => $archInfo['combat_archetypes'] ?? [],
+                'tactical_functions' => $archInfo['tactical_functions'] ?? [],
             ];
 
             $heroStatsMap[strtolower($hName)] = $heroEntry;
@@ -440,6 +480,47 @@ class TeamDraftDnaService
             ];
         }
 
+        // D. Format Profil Combat Archetype & Tactical Function (Coach Taxonomy - Rule-Based)
+        $totalHeroSlots = max(1, array_sum($heroPicksCount));
+        $combatProfile = [];
+        arsort($combatArchetypePicks);
+        foreach ($combatArchetypePicks as $cName => $pCnt) {
+            $gCnt = $combatArchetypeGames[$cName] ?? 0;
+            $wCnt = $combatArchetypeWins[$cName] ?? 0;
+            $combatProfile[] = [
+                'archetype'       => $cName,
+                'pick_count'      => $pCnt,
+                'game_count'      => $gCnt,
+                'game_rate'       => round(($gCnt / max(1, $totalGames)) * 100, 1),
+                'slot_share'      => round(($pCnt / $totalHeroSlots) * 100, 1),
+                'avg_per_game'    => round($pCnt / max(1, $totalGames), 2),
+                'win_rate'        => round(($wCnt / max(1, $pCnt)) * 100, 1),
+            ];
+        }
+
+        $tacticalProfile = [];
+        arsort($tacticalFunctionPicks);
+        foreach ($tacticalFunctionPicks as $tName => $pCnt) {
+            $gCnt = $tacticalFunctionGames[$tName] ?? 0;
+            $tacticalProfile[] = [
+                'function'        => $tName,
+                'pick_count'      => $pCnt,
+                'game_count'      => $gCnt,
+                'game_rate'       => round(($gCnt / max(1, $totalGames)) * 100, 1),
+                'avg_per_game'    => round($pCnt / max(1, $totalGames), 2),
+            ];
+        }
+
+        $topCombatNames = array_column(array_slice($combatProfile, 0, 2), 'archetype');
+        $topTacticalName = $tacticalProfile[0]['function'] ?? null;
+        $dominantArchetypePattern = implode(' + ', array_values(array_filter(array_merge($topCombatNames, $topTacticalName ? [$topTacticalName] : []))));
+
+        $archetypeProfile = [
+            'dominant_pattern'   => $dominantArchetypePattern ?: 'Balanced Composition',
+            'combat_archetypes'  => $combatProfile,
+            'tactical_functions' => $tacticalProfile,
+        ];
+
         $result = [
             'team_name'             => $teamName,
             'team_logo'             => getTeamLogo($teamName),
@@ -454,6 +535,7 @@ class TeamDraftDnaService
             'playstyle_frequency'   => $frequencyText,
             'playstyle_description' => $playstyleDescriptions[$primaryPlaystyle] ?? "Gaya main kompetitif MPL ID S18.",
             'composition_breakdown' => $compositionBreakdown,
+            'archetype_profile'     => $archetypeProfile,
             'hero_pool_keys'        => $heroPoolKeys,
             'hero_stats'            => $heroStatsMap,
             'synergies'             => $computedSynergies,
@@ -496,6 +578,7 @@ class TeamDraftDnaService
                     'playstyle_tag'         => $dna['playstyle_tag'],
                     'playstyle_frequency'   => $dna['playstyle_frequency'],
                     'playstyle_description' => $dna['playstyle_description'],
+                    'archetype_profile'     => $dna['archetype_profile'] ?? null,
                     'top_heroes'            => $dna['top_heroes'],
                     'top_bans'              => $dna['top_bans'],
                     'top_hero_names'        => array_column(array_slice($dna['top_heroes'], 0, 5), 'hero'),
@@ -906,6 +989,7 @@ class TeamDraftDnaService
                 'matched_label'             => $matchCount > 0 ? "Kemiripan {$similarityPercentage}" : "Pertandingan Referensi",
                 'matching_heroes'           => $matchingHeroes,
                 'is_win'                    => ($myStatus === 'W'),
+                'vod_url'                   => $dataset ? $game->resolveVodUrl($dataset) : null,
             ];
         }
 

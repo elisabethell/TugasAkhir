@@ -183,4 +183,16 @@ class MatchGame extends Model
     {
         return $this->details->where('type', 'ban')->where('team_position', 2)->values();
     }
+
+    /**
+     * Resolusi link YouTube VOD dari raw_payload dataset parent untuk nomor game ini.
+     */
+    public function resolveVodUrl(?MatchDataset $dataset = null): ?string
+    {
+        $ds = $dataset ?? ($this->relationLoaded('dataset') ? $this->getRelationValue('dataset') : null);
+        if (!$ds instanceof MatchDataset) {
+            return null;
+        }
+        return $ds->getGameVodUrl((int) ($this->game_number ?? 0));
+    }
 }

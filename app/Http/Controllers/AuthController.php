@@ -49,8 +49,8 @@ class AuthController extends Controller
             ->first();
 
         // Fallback otoseed jika database baru di-migrate dan record admin belum ada
-        if (!$user && ($loginId === 'admin@metascout.gg' || strtolower($loginId) === 'admin' || strtolower($loginId) === 'superadmin')) {
-            $defaultPassword = config('auth.admin.password', env('ADMIN_PASSWORD', 'admin123'));
+        if (!$user && in_array(strtolower($loginId), ['admin', 'superadmin', 'admin@metascout.gg'], true)) {
+            $defaultPassword = config('auth.admin.password', env('ADMIN_PASSWORD', '123'));
             $user = User::firstOrCreate(
                 ['email' => 'admin@metascout.gg'],
                 [
@@ -62,7 +62,7 @@ class AuthController extends Controller
 
         // 4. Verifikasi Password Terenkripsi Menggunakan Hash::check (Bcrypt) & PIN Keamanan
         $isPasswordValid = $user && Hash::check($password, $user->password);
-        $validPin = config('auth.admin.pin', env('ADMIN_PIN', '123456'));
+        $validPin = config('auth.admin.pin', env('ADMIN_PIN', '1234'));
         $isPinValid = empty($pin) || ($pin === $validPin);
 
         if (!$user || !$isPasswordValid || !$isPinValid) {

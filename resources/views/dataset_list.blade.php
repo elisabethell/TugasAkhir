@@ -56,7 +56,7 @@
                 <span>/</span>
                 <span class="text-[#700B1A] font-extrabold">MPL INDONESIA SEASON 18</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight uppercase">
+            <h1 data-gsap-words="hero" class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight uppercase">
                 DATASET PERTANDINGAN MATCH
             </h1>
         </div>
@@ -66,7 +66,8 @@
             <div class="flex items-center gap-2.5 flex-wrap">
                 <button type="button" 
                         onclick="openSyncModal()" 
-                        class="bg-[#700B1A] hover:bg-[#550713] text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-full shadow-sm flex items-center gap-2 transition cursor-pointer">
+                        data-motion-cta
+                        class="bg-[#700B1A] hover:bg-[#550713] text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-full shadow-sm flex items-center gap-2 transition-colors cursor-pointer">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
@@ -76,97 +77,33 @@
         @endif
     </div>
 
-    <!-- 3. SUMMARY METRIC BOXES -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        <!-- Total Seri Match -->
-        <div class="card-custom p-4 sm:p-5 flex items-center justify-between">
-            <div>
-                <div class="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1">
-                    TOTAL SERI PERTANDINGAN
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight">
-                    {{ $totalSeries }} <span class="text-xs font-bold text-gray-400">Match Series</span>
-                </div>
-            </div>
-            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FCECEE] flex items-center justify-center text-[#700B1A] flex-shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                </svg>
-            </div>
-        </div>
-
-        <!-- Total Game Individual -->
-        <div class="card-custom p-4 sm:p-5 flex items-center justify-between">
-            <div>
-                <div class="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1">
-                    TOTAL GAME DIMAINKAN
-                </div>
-                <div class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight">
-                    {{ $totalGames }} <span class="text-xs font-bold text-gray-400">Games Riil</span>
-                </div>
-            </div>
-            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FCECEE] flex items-center justify-center text-[#700B1A] flex-shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                </svg>
-            </div>
-        </div>
-
-        <!-- Status Sumber Data -->
-        <div class="card-custom p-4 sm:p-5 flex items-center justify-between sm:col-span-2 lg:col-span-1">
-            <div>
-                <div class="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1">
-                    SUMBER DATA RESMI
-                </div>
-                <div class="text-sm font-black text-[#0A285F] flex items-center gap-1.5">
-                    <img src="/images/liquipedia_logo.png" alt="Liquipedia Logo" class="w-4 h-4 object-contain">
-                    <span>Liquipedia DB API v3</span>
-                </div>
-                <div class="text-[10px] text-gray-400 font-semibold mt-0.5">Tersinkronisasi & Validasi 100%</div>
-            </div>
-            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#EBF2FA] text-[#0A285F] flex items-center justify-center font-black text-base flex-shrink-0">
-                ✓
-            </div>
-        </div>
-    </div>
-
-    <!-- 4. TAB FILTER & DAFTAR MATCH -->
+    <!-- 3. TAB FILTER & DAFTAR MATCH -->
     <div class="card-custom p-4 sm:p-6 space-y-4">
         
-        <!-- TOP FILTER: 2 TAB (REGULAR SEASON vs PLAYOFFS) + SEARCH BOX -->
+        <!-- TOP FILTER: 2 TAB (REGULAR SEASON vs PLAYOFFS) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F3E8E8]">
             <!-- 2 TAB FILTER UTAMA -->
-            <div class="flex items-center gap-2">
+            <div data-count-scope class="flex items-center gap-2">
                 <button type="button" 
                         id="tabRegular" 
                         onclick="switchStageTab('regular')" 
-                        class="stage-tab-btn px-4 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition flex items-center gap-2 cursor-pointer bg-[#700B1A] text-white shadow-sm">
+                        data-motion-cta
+                        class="stage-tab-btn px-4 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer bg-[#700B1A] text-white shadow-sm">
                     <span>REGULAR SEASON</span>
-                    <span id="badgeRegular" class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
+                    <span id="badgeRegular" data-count-int="{{ $regularCount ?? 72 }}" class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums">
                         {{ $regularCount ?? 72 }}
                     </span>
                 </button>
                 <button type="button" 
                         id="tabPlayoffs" 
                         onclick="switchStageTab('playoffs')" 
-                        class="stage-tab-btn px-4 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition flex items-center gap-2 cursor-pointer bg-[#FAF8F8] text-gray-700 hover:text-[#700B1A] border border-[#F3E8E8]">
+                        data-motion-cta
+                        class="stage-tab-btn px-4 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer bg-[#FAF8F8] text-gray-700 hover:text-[#700B1A] border border-[#F3E8E8]">
                     <span>PLAYOFFS</span>
-                    <span id="badgePlayoffs" class="bg-gray-200 text-gray-700 text-[10px] px-2 py-0.5 rounded-full font-bold">
+                    <span id="badgePlayoffs" data-count-int="{{ $playoffsCount ?? 8 }}" class="bg-gray-200 text-gray-700 text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums">
                         {{ $playoffsCount ?? 8 }}
                     </span>
                 </button>
-            </div>
-
-            <!-- Quick Search Input -->
-            <div class="relative w-full sm:w-64">
-                <input type="text" 
-                       id="matchSearchInput" 
-                       oninput="handleMatchSearch(this.value)" 
-                       placeholder="Cari tim (e.g. RRQ, EVOS)..." 
-                       class="w-full bg-[#FAF8F8] border border-[#F3E8E8] rounded-full py-1.5 pl-8 pr-3 text-xs font-semibold text-[#18181B] placeholder-gray-400 focus:outline-none focus:border-[#700B1A]">
-                <svg class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                </svg>
             </div>
         </div>
 
@@ -397,7 +334,6 @@
 
     // State Pagination & Filter
     let currentStage = '{{ $activeStage ?? "regular" }}';
-    let searchQuery = '';
     let currentDatasetPage = 1;
     let datasetPerPage = 10;
     let isBansVisible = false;
@@ -428,22 +364,14 @@
         filterTable();
     }
 
-    function handleMatchSearch(q) {
-        searchQuery = (q || '').toLowerCase().trim();
-        filterTable();
-    }
-
     function filterTable() {
         const rows = document.querySelectorAll('.match-row');
 
         rows.forEach(row => {
             const rowStage = row.getAttribute('data-stage') || 'regular';
-            const searchData = row.getAttribute('data-search') || '';
-
             const matchStage = (currentStage === 'all') || (rowStage === currentStage);
-            const matchSearch = !searchQuery || searchData.includes(searchQuery);
 
-            row.dataset.matched = (matchStage && matchSearch) ? 'true' : 'false';
+            row.dataset.matched = matchStage ? 'true' : 'false';
         });
 
         currentDatasetPage = 1;
@@ -791,6 +719,9 @@
 
                 const t1PicksHtml = renderHeroPicks(team1Details, game.team_1_side || 'Blue');
                 const t2PicksHtml = renderHeroPicks(team2Details, game.team_2_side || 'Red');
+                const gameVodUrl = (typeof game.vod_url === 'string' && /^https?:\/\//i.test(game.vod_url))
+                    ? game.vod_url.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    : '';
 
                 html += `
                     <div class="p-2 sm:p-2.5 bg-white border border-[#E5E7EB] rounded-xl flex items-center justify-between gap-1 sm:gap-2 shadow-2xs hover:border-gray-300 transition">
@@ -800,12 +731,24 @@
                             ${t1PicksHtml}
                         </div>
 
-                        <!-- Tengah: Durasi Game & Game Number -->
-                        <div class="text-center px-1 flex-shrink-0 min-w-[70px]">
+                        <!-- Tengah: Durasi Game, Game Number & VOD YouTube -->
+                        <div class="text-center px-1 flex-shrink-0 min-w-[78px]">
                             <div class="text-[10px] font-extrabold text-gray-400 uppercase">Game ${gNum}</div>
                             <div class="font-mono font-black text-xs text-gray-900">
                                 ${game.duration ? game.duration : '-'}
                             </div>
+                            ${gameVodUrl ? `
+                                <a href="${gameVodUrl}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   title="Tonton Replay YouTube Game ${gNum}"
+                                   class="mt-0.5 inline-flex items-center gap-1 text-[9px] font-black text-red-600 hover:underline">
+                                    <svg class="w-3 h-3 text-red-500 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                    </svg>
+                                    <span>VOD</span>
+                                </a>
+                            ` : ''}
                         </div>
 
                         <!-- Sisi Kanan: 5 hero picks Tim 2 + W/L badge -->

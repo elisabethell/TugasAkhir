@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\Hero;
 use App\Models\MatchDataset;
+use App\Models\MatchGame;
 use App\Services\CsvDataService;
 use App\Services\DraftRecommendationService;
 use App\Services\TeamDraftDnaService;
@@ -68,16 +69,16 @@ class DraftRecommendationServiceTest extends TestCase
             [
                 'match_id'      => 'm_saw_1',
                 'game_number'   => 1,
-                'team_1_picks'  => ['Tigreal', 'Harith', 'Paquito', 'Pharsa', 'Claude'],
-                'team_2_picks'  => ['Fanny', 'Ling', 'Belerick', 'Zhuxin', 'Moskov'],
+                'team_1_picks'  => ['Paquito', 'Harith', 'Pharsa', 'Claude', 'Tigreal'],
+                'team_2_picks'  => ['Belerick', 'Fanny', 'Zhuxin', 'Moskov', 'Ling'],
                 'team_1_status' => 'W',
                 'team_2_status' => 'L',
             ],
             [
                 'match_id'      => 'm_saw_1',
                 'game_number'   => 2,
-                'team_1_picks'  => ['Tigreal', 'Harith', 'Paquito', 'Pharsa', 'Claude'],
-                'team_2_picks'  => ['Fanny', 'Fredrinn', 'Belerick', 'Zhuxin', 'Moskov'],
+                'team_1_picks'  => ['Paquito', 'Harith', 'Pharsa', 'Claude', 'Tigreal'],
+                'team_2_picks'  => ['Belerick', 'Fanny', 'Zhuxin', 'Moskov', 'Fredrinn'],
                 'team_1_status' => 'W',
                 'team_2_status' => 'L',
             ],
@@ -250,5 +251,95 @@ class DraftRecommendationServiceTest extends TestCase
         // Khufra tetap bisa muncul sebagai fallback daripada array kosong
         $fiveRecNames = array_column($fiveAllyResult['recommendations'], 'hero');
         $this->assertContains('Khufra', $fiveRecNames);
+    }
+
+    public function test_secondary_lane_filter_excludes_pure_jungler_with_theoretical_lane_2_when_jungle_filled(): void
+    {
+        Hero::create(['hero_id' => 'h_hirara', 'hero_name' => 'Hirara', 'laning' => 'jungle', 'lane_1' => 'Jungle', 'lane_2' => null, 'sustainability' => 5, 'attack_power' => 7, 'crowd_control' => 3, 'mobility' => 5, 'lane_control' => 3]);
+        Hero::create(['hero_id' => 'h_suyou',  'hero_name' => 'Suyou',  'laning' => 'jungle', 'lane_1' => 'Jungle', 'lane_2' => 'EXP Lane', 'specialty' => 'Chase, Burst', 'sustainability' => 6, 'attack_power' => 7, 'crowd_control' => 5, 'mobility' => 7, 'lane_control' => 4]);
+        Hero::create(['hero_id' => 'h_khaleed','hero_name' => 'Khaleed','laning' => 'exp lane, roam', 'lane_1' => 'Roaming', 'lane_2' => 'EXP Lane', 'sustainability' => 8, 'attack_power' => 6, 'crowd_control' => 6, 'mobility' => 7, 'lane_control' => 7]);
+        Hero::create(['hero_id' => 'h_zhuxin', 'hero_name' => 'Zhuxin', 'laning' => 'mid lane', 'lane_1' => 'Mid Lane', 'lane_2' => null, 'sustainability' => 6, 'attack_power' => 7, 'crowd_control' => 8, 'mobility' => 3, 'lane_control' => 4]);
+        Hero::create(['hero_id' => 'h_kalea',  'hero_name' => 'Kalea',  'laning' => 'roam', 'lane_1' => 'Roaming', 'lane_2' => null, 'sustainability' => 7, 'attack_power' => 4, 'crowd_control' => 8, 'mobility' => 5, 'lane_control' => 4]);
+        Hero::create(['hero_id' => 'h_claude', 'hero_name' => 'Claude', 'laning' => 'gold lane', 'lane_1' => 'Gold Lane', 'lane_2' => null, 'role_1' => 'Marksman', 'role_2' => 'N/A', 'sustainability' => 3, 'attack_power' => 9, 'crowd_control' => 2, 'mobility' => 8, 'lane_control' => 8]);
+
+        // Hirara (JGL), Zhuxin (MID), Kalea (ROAM) sudah terisi -> sisa EXP Lane & Gold Lane
+        $res = $this->service->recommend(['Hirara', 'Zhuxin', 'Kalea'], [], [], 'Alter Ego', 10, ['JGL', 'MID', 'ROAM']);
+        $recNames = array_column($res['recommendations'], 'hero');
+
+        $this->assertNotContains('Suyou', $recNames, 'Suyou (laning murni jungle) tidak boleh direkomendasikan ketika Jungle sudah terisi oleh Hirara');
+        $this->assertContains('Khaleed', $recNames, 'Khaleed (true flex exp lane, roam) tetap direkomendasikan untuk EXP Lane');
+        $this->assertContains('Claude', $recNames);
+
+        // Pastikan N/A pada role_2 dibersihkan menjadi null
+        $claude = collect($res['recommendations'])->firstWhere('hero', 'Claude');
+        $this->assertNull($claude['role_2']);
+    }
+
+    public function test_team_dna_flex_lane_recommends_team_specific_picks(): void
+    {
+        Hero::create(['hero_id' => 'h_belerick', 'hero_name' => 'Belerick', 'laning' => 'exp lane', 'lane_1' => 'EXP Lane', 'lane_2' => null, 'sustainability' => 9, 'attack_power' => 4, 'crowd_control' => 8, 'mobility' => 3, 'lane_control' => 5]);
+        Hero::create(['hero_id' => 'h_suyou',    'hero_name' => 'Suyou',    'laning' => 'jungle',   'lane_1' => 'Jungle',   'lane_2' => null, 'sustainability' => 6, 'attack_power' => 8, 'crowd_control' => 5, 'mobility' => 8, 'lane_control' => 4]);
+        Hero::create(['hero_id' => 'h_kimmy',    'hero_name' => 'Kimmy',    'laning' => 'gold lane, mid lane', 'lane_1' => 'Mid Lane', 'lane_2' => 'Gold Lane', 'sustainability' => 4, 'attack_power' => 8, 'crowd_control' => 3, 'mobility' => 7, 'lane_control' => 7]);
+        Hero::create(['hero_id' => 'h_kalea',    'hero_name' => 'Kalea',    'laning' => 'roam',     'lane_1' => 'Roaming',  'lane_2' => null, 'sustainability' => 7, 'attack_power' => 4, 'crowd_control' => 8, 'mobility' => 5, 'lane_control' => 4]);
+        Hero::create(['hero_id' => 'h_estes',    'hero_name' => 'Estes',    'laning' => 'roam',     'lane_1' => 'Roaming',  'lane_2' => 'N/A', 'role_1' => 'Support', 'sustainability' => 7, 'attack_power' => 2, 'crowd_control' => 3, 'mobility' => 2, 'lane_control' => 3]);
+        Hero::create(['hero_id' => 'h_freya',    'hero_name' => 'Freya',    'laning' => 'exp lane, jungle', 'lane_1' => 'EXP Lane', 'lane_2' => 'Jungle', 'role_1' => 'Fighter', 'sustainability' => 7, 'attack_power' => 8, 'crowd_control' => 5, 'mobility' => 5, 'lane_control' => 6]);
+        Hero::create(['hero_id' => 'h_zhuxin',   'hero_name' => 'Zhuxin',   'laning' => 'mid lane', 'lane_1' => 'Mid Lane', 'lane_2' => null, 'role_1' => 'Mage', 'sustainability' => 5, 'attack_power' => 8, 'crowd_control' => 8, 'mobility' => 4, 'lane_control' => 6]);
+
+        $ds1 = MatchDataset::create([
+            'match_id' => 'm_dna_flex_1', 'team_1_name' => 'Team Liquid ID', 'team_2_name' => 'ONIC',
+            'team_1_score' => 2, 'team_2_score' => 0, 'stage_name' => 'Regular Season',
+        ]);
+        // Slot order: [0: EXP, 1: Jungle, 2: Mid, 3: Gold, 4: Roam]
+        MatchGame::create([
+            'match_dataset_id' => $ds1->id, 'match_id' => 'm_dna_flex_1', 'game_number' => 1,
+            'team_1_picks' => ['Belerick', 'Suyou', 'Estes', 'Kimmy', 'Kalea'], // TLID main Estes di Mid (slot 2)
+            'team_2_picks' => ['Freya', 'Suyou', 'Zhuxin', 'Kimmy', 'Kalea'],   // ONIC main Freya di EXP (slot 0)
+            'team_1_status' => 'W', 'team_2_status' => 'L',
+        ]);
+
+        $ds2 = MatchDataset::create([
+            'match_id' => 'm_dna_flex_2', 'team_1_name' => 'Team Liquid ID', 'team_2_name' => 'RRQ',
+            'team_1_score' => 2, 'team_2_score' => 0, 'stage_name' => 'Regular Season',
+        ]);
+        MatchGame::create([
+            'match_dataset_id' => $ds2->id, 'match_id' => 'm_dna_flex_2', 'game_number' => 1,
+            'team_1_picks' => ['Belerick', 'Suyou', 'Zhuxin', 'Freya', 'Kalea'], // TLID main Freya di Gold (slot 3)
+            'team_2_picks' => ['Belerick', 'Suyou', 'Zhuxin', 'Kimmy', 'Kalea'],
+            'team_1_status' => 'W', 'team_2_status' => 'L',
+        ]);
+
+        // 1. TLID sisa Mid Lane (EXP, JGL, GOLD, ROAM terisi): Estes HARUS lolos dengan matched_lane = Mid Lane
+        $tlidMid = $this->service->recommend(
+            ['Belerick', 'Suyou', 'Kimmy', 'Kalea'], [], [], 'Team Liquid ID', 10,
+            ['EXP Lane', 'Jungle', 'Gold Lane', 'Roaming']
+        );
+        $estesTlid = collect($tlidMid['recommendations'])->firstWhere('hero', 'Estes');
+        $this->assertNotNull($estesTlid, 'Estes harus direkomendasikan ke Mid Lane untuk TLID karena histori DNA Mid');
+        $this->assertSame('Mid Lane', $estesTlid['matched_lane']);
+        $this->assertTrue($estesTlid['s_dna']['is_team_flex_lane']);
+        $this->assertSame(1, $estesTlid['s_dna']['n_team_matched_lane']);
+
+        // 2. ONIC sisa Mid Lane (EXP, JGL, GOLD, ROAM terisi): Estes TIDAK BOLEH lolos karena ONIC tidak pernah pakai Estes Mid
+        $onicMid = $this->service->recommend(
+            ['Belerick', 'Suyou', 'Kimmy', 'Kalea'], [], [], 'ONIC', 10,
+            ['EXP Lane', 'Jungle', 'Gold Lane', 'Roaming']
+        );
+        $this->assertNull(collect($onicMid['recommendations'])->firstWhere('hero', 'Estes'));
+
+        // 3. TLID sisa Gold Lane: Freya HARUS lolos sebagai Gold Lane karena TLID pernah main Freya di Gold (slot 3)
+        $tlidGold = $this->service->recommend(
+            ['Belerick', 'Suyou', 'Zhuxin', 'Kalea'], [], [], 'Team Liquid ID', 10,
+            ['EXP Lane', 'Jungle', 'Mid Lane', 'Roaming']
+        );
+        $freyaTlid = collect($tlidGold['recommendations'])->firstWhere('hero', 'Freya');
+        $this->assertNotNull($freyaTlid);
+        $this->assertSame('Gold Lane', $freyaTlid['matched_lane']);
+
+        // 4. ONIC sisa Gold Lane: Freya TIDAK BOLEH lolos sebagai Gold Lane karena ONIC hanya main Freya di EXP (slot 0)
+        $onicGold = $this->service->recommend(
+            ['Belerick', 'Suyou', 'Zhuxin', 'Kalea'], [], [], 'ONIC', 10,
+            ['EXP Lane', 'Jungle', 'Mid Lane', 'Roaming']
+        );
+        $this->assertNull(collect($onicGold['recommendations'])->firstWhere('hero', 'Freya'));
     }
 }

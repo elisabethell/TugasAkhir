@@ -5,41 +5,36 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- 1. BREADCRUMBS & REGISTERED BADGE -->
+    <!-- 1. BREADCRUMBS -->
     <div class="flex items-center justify-between flex-wrap gap-3 pt-2">
         <div class="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
             <a href="{{ route('home') }}" class="hover:text-[#700B1A] transition">HOME</a>
             <span>/</span>
             <span class="text-[#700B1A] font-extrabold">STATISTIK HERO</span>
         </div>
-
-        <div class="flex items-center gap-2 text-xs font-bold text-gray-700 bg-white border border-[#F3E8E8] rounded-full px-4 py-1.5 shadow-sm">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span class="uppercase tracking-wider text-[11px] font-extrabold text-[#18181B]">133 HEROES REGISTERED</span>
-        </div>
     </div>
 
     <!-- 1.5. STAGE TABS (SESUAI LIQUIPEDIA OVERALL / REGULAR / PLAYOFFS) -->
-    <div class="flex items-center gap-2 flex-wrap border-b border-[#F3E8E8] pb-2">
-        <a href="{{ route('hero.statistics', ['stage' => 'overall']) }}" 
-           class="px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'overall' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
+    <div data-count-scope class="flex items-center gap-2 flex-wrap border-b border-[#F3E8E8] pb-2">
+        <a href="{{ route('hero.statistics', ['stage' => 'overall']) }}" data-motion-cta
+           class="px-4 py-2 text-xs font-black rounded-xl transition-colors flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'overall' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
             <span>Overall</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ ($activeStage ?? 'overall') === 'overall' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
-                {{ $totalOverallGames ?? 215 }} Games
+            <span class="px-2 py-0.5 rounded-full text-[10px] tabular-nums {{ ($activeStage ?? 'overall') === 'overall' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
+                <span data-count-int="{{ $totalOverallGames ?? 215 }}">{{ $totalOverallGames ?? 215 }}</span> Games
             </span>
         </a>
-        <a href="{{ route('hero.statistics', ['stage' => 'regular']) }}" 
-           class="px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'regular' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
+        <a href="{{ route('hero.statistics', ['stage' => 'regular']) }}" data-motion-cta
+           class="px-4 py-2 text-xs font-black rounded-xl transition-colors flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'regular' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
             <span>Regular Season</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ ($activeStage ?? 'overall') === 'regular' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
-                {{ $totalRegularGames ?? 174 }} Games
+            <span class="px-2 py-0.5 rounded-full text-[10px] tabular-nums {{ ($activeStage ?? 'overall') === 'regular' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
+                <span data-count-int="{{ $totalRegularGames ?? 174 }}">{{ $totalRegularGames ?? 174 }}</span> Games
             </span>
         </a>
-        <a href="{{ route('hero.statistics', ['stage' => 'playoffs']) }}" 
-           class="px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'playoffs' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
+        <a href="{{ route('hero.statistics', ['stage' => 'playoffs']) }}" data-motion-cta
+           class="px-4 py-2 text-xs font-black rounded-xl transition-colors flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'playoffs' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
             <span>Playoffs</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ ($activeStage ?? 'overall') === 'playoffs' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
-                {{ $totalPlayoffGames ?? 41 }} Games
+            <span class="px-2 py-0.5 rounded-full text-[10px] tabular-nums {{ ($activeStage ?? 'overall') === 'playoffs' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
+                <span data-count-int="{{ $totalPlayoffGames ?? 41 }}">{{ $totalPlayoffGames ?? 41 }}</span> Games
             </span>
         </a>
     </div>
@@ -184,7 +179,7 @@
                 </thead>
                 <tbody class="divide-y divide-[#F3E8E8]" id="statsTbody">
                     @foreach($heroRows as $idx => $row)
-                        <tr class="hover:bg-[#FAF8F8]/90 transition stat-table-row {{ $idx % 2 === 1 ? 'bg-[#FCFAFA]/40' : 'bg-white' }}"
+                        <tr data-count-scope data-count-duration="0.75" class="hover:bg-[#FAF8F8]/90 transition stat-table-row {{ $idx % 2 === 1 ? 'bg-[#FCFAFA]/40' : 'bg-white' }}"
                             data-name="{{ strtolower($row['name']) }}"
                             data-role="{{ strtolower($row['role']) }}"
                             data-lane="{{ strtolower(implode(' ', (array)$row['lane'])) }}"
@@ -228,63 +223,63 @@
                             </td>
 
                             <!-- Picks: Σ, W, L, WR, %T -->
-                            <td class="py-1.5 px-2.5 text-center font-extrabold text-[#18181B] bg-amber-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['picks'] }}" class="py-1.5 px-2.5 text-center font-extrabold text-[#18181B] bg-amber-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['picks'] }}
                             </td>
-                            <td class="py-1.5 px-2 text-center text-emerald-700 font-bold bg-amber-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['wins'] }}" class="py-1.5 px-2 text-center text-emerald-700 font-bold bg-amber-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['wins'] }}
                             </td>
-                            <td class="py-1.5 px-2 text-center text-red-600 font-bold bg-amber-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['losses'] }}" class="py-1.5 px-2 text-center text-red-600 font-bold bg-amber-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['losses'] }}
                             </td>
-                            <td class="py-1.5 px-2.5 text-center font-mono font-extrabold bg-amber-50/20 text-xs {{ $row['wr'] >= 58 ? 'text-emerald-700' : ($row['wr'] >= 50 ? 'text-gray-700' : 'text-red-600') }}">
+                            <td data-count-pct="{{ number_format($row['wr'], 2, '.', '') }}" data-count-decimals="2" class="py-1.5 px-2.5 text-center font-mono font-extrabold bg-amber-50/20 text-xs tabular-nums {{ $row['wr'] >= 58 ? 'text-emerald-700' : ($row['wr'] >= 50 ? 'text-gray-700' : 'text-red-600') }}">
                                 {{ number_format($row['wr'], 2) }}%
                             </td>
-                            <td class="py-1.5 px-2.5 text-center font-mono font-bold text-gray-700 bg-amber-50/20 border-r border-[#F3E8E8] text-xs">
+                            <td data-count-pct="{{ number_format($row['pick_rate'], 2, '.', '') }}" data-count-decimals="2" class="py-1.5 px-2.5 text-center font-mono font-bold text-gray-700 bg-amber-50/20 border-r border-[#F3E8E8] text-xs tabular-nums">
                                 {{ number_format($row['pick_rate'], 2) }}%
                             </td>
 
                             <!-- Blue Side: Σ, W, L, WR -->
-                            <td class="py-1.5 px-2 text-center font-bold text-blue-800 bg-blue-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['blue_picks'] }}" class="py-1.5 px-2 text-center font-bold text-blue-800 bg-blue-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['blue_picks'] }}
                             </td>
-                            <td class="py-1.5 px-2 text-center text-emerald-700 bg-blue-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['blue_wins'] }}" class="py-1.5 px-2 text-center text-emerald-700 bg-blue-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['blue_wins'] }}
                             </td>
-                            <td class="py-1.5 px-2 text-center text-red-600 bg-blue-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['blue_losses'] }}" class="py-1.5 px-2 text-center text-red-600 bg-blue-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['blue_losses'] }}
                             </td>
-                            <td class="py-1.5 px-2.5 text-center font-mono font-extrabold bg-blue-50/20 border-r border-[#F3E8E8] text-xs {{ $row['blue_wr'] >= 58 ? 'text-emerald-700' : ($row['blue_wr'] >= 50 ? 'text-gray-700' : 'text-red-600') }}">
+                            <td data-count-pct="{{ number_format($row['blue_wr'], 2, '.', '') }}" data-count-decimals="2" class="py-1.5 px-2.5 text-center font-mono font-extrabold bg-blue-50/20 border-r border-[#F3E8E8] text-xs tabular-nums {{ $row['blue_wr'] >= 58 ? 'text-emerald-700' : ($row['blue_wr'] >= 50 ? 'text-gray-700' : 'text-red-600') }}">
                                 {{ number_format($row['blue_wr'], 2) }}%
                             </td>
 
                             <!-- Red Side: Σ, W, L, WR -->
-                            <td class="py-1.5 px-2 text-center font-bold text-red-800 bg-red-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['red_picks'] }}" class="py-1.5 px-2 text-center font-bold text-red-800 bg-red-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['red_picks'] }}
                             </td>
-                            <td class="py-1.5 px-2 text-center text-emerald-700 bg-red-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['red_wins'] }}" class="py-1.5 px-2 text-center text-emerald-700 bg-red-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['red_wins'] }}
                             </td>
-                            <td class="py-1.5 px-2 text-center text-red-600 bg-red-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['red_losses'] }}" class="py-1.5 px-2 text-center text-red-600 bg-red-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['red_losses'] }}
                             </td>
-                            <td class="py-1.5 px-2.5 text-center font-mono font-extrabold bg-red-50/20 border-r border-[#F3E8E8] text-xs {{ $row['red_wr'] >= 58 ? 'text-emerald-700' : ($row['red_wr'] >= 50 ? 'text-gray-700' : 'text-red-600') }}">
+                            <td data-count-pct="{{ number_format($row['red_wr'], 2, '.', '') }}" data-count-decimals="2" class="py-1.5 px-2.5 text-center font-mono font-extrabold bg-red-50/20 border-r border-[#F3E8E8] text-xs tabular-nums {{ $row['red_wr'] >= 58 ? 'text-emerald-700' : ($row['red_wr'] >= 50 ? 'text-gray-700' : 'text-red-600') }}">
                                 {{ number_format($row['red_wr'], 2) }}%
                             </td>
 
                             <!-- Bans: Σ, %T -->
-                            <td class="py-1.5 px-2.5 text-center font-extrabold text-rose-800 bg-rose-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['bans'] }}" class="py-1.5 px-2.5 text-center font-extrabold text-rose-800 bg-rose-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['bans'] }}
                             </td>
-                            <td class="py-1.5 px-2.5 text-center font-mono font-bold text-gray-700 bg-rose-50/20 border-r border-[#F3E8E8] text-xs">
+                            <td data-count-pct="{{ number_format($row['ban_rate'], 2, '.', '') }}" data-count-decimals="2" class="py-1.5 px-2.5 text-center font-mono font-bold text-gray-700 bg-rose-50/20 border-r border-[#F3E8E8] text-xs tabular-nums">
                                 {{ number_format($row['ban_rate'], 2) }}%
                             </td>
 
                             <!-- Picks & Bans: Σ, %T -->
-                            <td class="py-1.5 px-2.5 text-center font-extrabold text-purple-900 bg-purple-50/20 font-mono text-xs">
+                            <td data-count-int="{{ $row['picks_bans'] }}" class="py-1.5 px-2.5 text-center font-extrabold text-purple-900 bg-purple-50/20 font-mono text-xs tabular-nums">
                                 {{ $row['picks_bans'] }}
                             </td>
-                            <td class="py-1.5 px-2.5 text-center font-mono font-bold text-gray-700 bg-purple-50/20 border-r border-[#F3E8E8] text-xs">
+                            <td data-count-pct="{{ number_format($row['picks_bans_rate'], 2, '.', '') }}" data-count-decimals="2" class="py-1.5 px-2.5 text-center font-mono font-bold text-gray-700 bg-purple-50/20 border-r border-[#F3E8E8] text-xs tabular-nums">
                                 {{ number_format($row['picks_bans_rate'], 2) }}%
                             </td>
 
@@ -334,80 +329,6 @@
                 <!-- Dynamically generated via JS -->
             </div>
         </div>
-    </div>
-
-    <!-- 4. THREE BOTTOM INSIGHT CARDS (COMPACT & PROPORTIONAL) -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-        
-        <!-- Insight Card 1: Dominant Win Rate -->
-        <div class="card-custom p-3.5 sm:p-4 flex flex-col justify-between hover:shadow-md transition">
-            <div>
-                <div class="flex items-center gap-2 mb-1.5">
-                    <span class="w-5 h-5 rounded-md bg-[#FCECEE] text-[#700B1A] flex items-center justify-center font-black text-xs">!</span>
-                    <h4 class="font-extrabold text-xs sm:text-sm text-[#18181B]">Power Spike & Win Rate</h4>
-                </div>
-                <p class="text-[11px] text-gray-600 leading-snug">
-                    @if(!empty($topWrHero))
-                        {{ $topWrHero['name'] }} memimpin performa dengan Win Rate {{ number_format($topWrHero['wr'], 1) }}% ({{ $topWrHero['wins'] }} menang dari {{ $topWrHero['picks'] }} game) pada data turnamen MPL ID S18.
-                    @else
-                        Statistik performa win rate turnamen dihitung secara dinamis dari database.
-                    @endif
-                </p>
-            </div>
-            <div class="flex items-center justify-between text-[10px] font-bold text-gray-400 pt-2.5 mt-2 border-t border-[#FAF0F1]">
-                <span class="uppercase tracking-wider">WIN RATE TERTINGGI</span>
-                <a href="{{ route('draft.analyzer') }}" class="text-[#700B1A] hover:underline flex items-center gap-1 font-extrabold">
-                    <span>SIMULASI DRAFT &gt;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Insight Card 2: Priority Permabans -->
-        <div class="card-custom p-3.5 sm:p-4 flex flex-col justify-between hover:shadow-md transition">
-            <div>
-                <div class="flex items-center gap-2 mb-1.5">
-                    <span class="w-5 h-5 rounded-md bg-[#FCECEE] text-[#700B1A] flex items-center justify-center font-black text-xs">X</span>
-                    <h4 class="font-extrabold text-xs sm:text-sm text-[#18181B]">Priority Permabans</h4>
-                </div>
-                <p class="text-[11px] text-gray-600 leading-snug">
-                    @if(!empty($topBanHero))
-                        Ban rate {{ number_format($topBanHero['ban_rate'], 1) }}% {{ $topBanHero['name'] }} ({{ $topBanHero['bans'] }} ban dari {{ $totalGames }} game) menjadikannya prioritas ban utama pada turnamen MPL ID S18.
-                    @else
-                        Data prioritas ban dihitung secara dinamis dari pertandingan turnamen.
-                    @endif
-                </p>
-            </div>
-            <div class="flex items-center justify-between text-[10px] font-bold text-gray-400 pt-2.5 mt-2 border-t border-[#FAF0F1]">
-                <span class="uppercase tracking-wider">BAN RATE TINGGI</span>
-                <a href="{{ route('draft.analyzer') }}" class="text-[#700B1A] hover:underline flex items-center gap-1 font-extrabold">
-                    <span>SIMULASI DRAFT &gt;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Insight Card 3: Most Picked Hero -->
-        <div class="card-custom p-3.5 sm:p-4 flex flex-col justify-between hover:shadow-md transition">
-            <div>
-                <div class="flex items-center gap-2 mb-1.5">
-                    <span class="w-5 h-5 rounded-md bg-[#ECFDF5] text-emerald-700 flex items-center justify-center font-black text-xs">+</span>
-                    <h4 class="font-extrabold text-xs sm:text-sm text-[#18181B]">Most Picked Hero</h4>
-                </div>
-                <p class="text-[11px] text-gray-600 leading-snug">
-                    @if(!empty($topPickHero))
-                        {{ $topPickHero['name'] }} menjadi hero paling banyak dipilih dengan {{ $topPickHero['picks'] }} kali pick (Pick Rate {{ number_format($topPickHero['pick_rate'], 1) }}%).
-                    @else
-                        Menghitung hero dengan pick rate tertinggi dari database turnamen.
-                    @endif
-                </p>
-            </div>
-            <div class="flex items-center justify-between text-[10px] font-bold text-gray-400 pt-2.5 mt-2 border-t border-[#FAF0F1]">
-                <span class="uppercase tracking-wider">PICK RATE TERTINGGI</span>
-                <a href="{{ route('matches') }}" class="text-[#700B1A] hover:underline flex items-center gap-1 font-extrabold">
-                    <span>ANALISIS SERI &gt;</span>
-                </a>
-            </div>
-        </div>
-
     </div>
 
 </div>

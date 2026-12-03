@@ -70,8 +70,8 @@ class DraftInferenceServiceTest extends TestCase
 
     /**
      * Test 3: Draft dengan damage 100% physical
-     * - Harus menyalakan rule keseimbangan damage (RBR-COMP-01).
-     * - Prioritas rekomendasi teratas harus merupakan hero ber-damage Magic / Mage.
+     * - Tidak lagi memicu aturan usang RBR-COMP-01 (Mage Wajib).
+     * - Menghasilkan composition alert RBR-DMG-01 (Damage 100% Physical) dan tetap merekomendasikan hero relevan.
      */
     public function test_draft_monotype_physical_menyalakan_rule_keseimbangan_damage(): void
     {
@@ -83,20 +83,24 @@ class DraftInferenceServiceTest extends TestCase
             bannedHeroes: []
         );
 
-        // Rule RBR-COMP-01 (Mage Wajib) harus fired
-        $this->assertTrue(
-            $result['rule_evaluations']['RBR-COMP-01']['fired'],
-            'RBR-COMP-01 harus menyala saat draft 100% physical'
+        // Rule usang RBR-COMP-01 tidak boleh lagi ada di evaluasi rule
+        $this->assertArrayNotHasKey(
+            'RBR-COMP-01',
+            $result['rule_evaluations'],
+            'RBR-COMP-01 harus sudah dihapus dari daftar rule evaluasi'
         );
 
-        // Rekomendasi teratas (#1) harus bertipe damage Magic atau role Mage
-        $topRec = $result['recommendations'][0];
-        $isMagic = ($topRec['damage_type'] === 'Magic' || strcasecmp($topRec['role'], 'Mage') === 0);
-        $this->assertTrue(
-            $isMagic,
-            "Rekomendasi teratas ({$topRec['nama']}) harus bertipe Magic saat terjadi defisit magical damage."
-        );
-        $this->assertStringContainsString('Aturan Komposisi Mutlak', $topRec['alasan_ringkas']);
+        // Composition alert RBR-DMG-01 tetap mendeteksi komposisi 100% Physical
+        $dmg01 = null;
+        foreach ($result['composition_alerts']['ally'] as $alert) {
+            if ($alert['rule_id'] === 'RBR-DMG-01') {
+                $dmg01 = $alert;
+                break;
+            }
+        }
+        $this->assertNotNull($dmg01, 'Alert RBR-DMG-01 harus aktif saat tim sekutu 100% Physical');
+        $this->assertEquals('warning', $dmg01['severity']);
+        $this->assertNotEmpty($result['recommendations']);
     }
 
     /**
@@ -167,17 +171,21 @@ class DraftInferenceServiceTest extends TestCase
         $allyAlerts = $result['composition_alerts']['ally'];
         $this->assertNotEmpty($allyAlerts);
 
-        // Cari alert defisit Magic (RBR-COMP-01)
+        // Pastikan rule usang RBR-COMP-01 tidak muncul sebagai alert
         $comp01 = null;
+        $dmg01 = null;
         foreach ($allyAlerts as $a) {
             if ($a['rule_id'] === 'RBR-COMP-01') {
                 $comp01 = $a;
-                break;
+            }
+            if ($a['rule_id'] === 'RBR-DMG-01') {
+                $dmg01 = $a;
             }
         }
-        $this->assertNotNull($comp01, 'Alert RBR-COMP-01 harus dihasilkan saat tim tidak memiliki Mage.');
-        $this->assertEquals('critical', $comp01['severity']);
-        $this->assertStringContainsString('Belum ada Mage', $comp01['message']);
+        $this->assertNull($comp01, 'Alert RBR-COMP-01 harus sudah dihapus.');
+        $this->assertNotNull($dmg01, 'Alert RBR-DMG-01 harus dihasilkan saat seluruh hero tim sekutu bertipe Physical.');
+        $this->assertEquals('warning', $dmg01['severity']);
+        $this->assertStringContainsString('Physical', $dmg01['message']);
 
         // Cari alert defisit Frontline (RBR-COMP-02)
         $comp02 = null;

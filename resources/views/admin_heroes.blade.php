@@ -1,49 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen Atribut Hero - MetaScout Admin')
-@section('hide_navbar', true)
+@section('title', 'Manajemen Hero - MetaScout Admin')
 @section('hide_footer', true)
 
 @section('content')
 <div class="space-y-6">
 
-    <!-- 1. ADMIN TOP NAVIGATION BAR -->
-    <header class="bg-white border border-[#F3E8E8] rounded-full px-4 lg:px-5 py-2 flex items-center justify-between shadow-sm flex-nowrap gap-3 w-full">
-        <!-- Brand Logo -->
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5 flex-shrink-0">
-            <span class="w-3 h-3 rounded-full bg-[#700B1A] inline-block shadow-[0_0_8px_rgba(112,11,26,0.5)]"></span>
-            <span class="font-black text-sm tracking-widest text-[#18181B] uppercase">METASCOUT</span>
-        </a>
-
-        <!-- Admin Links -->
-        <nav class="flex items-center gap-1.5 sm:gap-2 flex-nowrap text-xs font-bold uppercase tracking-wider flex-shrink-0">
-            <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE] px-3.5 py-1.5 rounded-full transition whitespace-nowrap">
-                DASHBOARD
-            </a>
-            <a href="{{ route('matches') }}" class="text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE] px-3.5 py-1.5 rounded-full transition whitespace-nowrap">
-                DATASET MATCH
-            </a>
-            <a href="{{ route('admin.heroes') }}" class="bg-[#700B1A] text-white px-4 py-1.5 rounded-full transition shadow-sm whitespace-nowrap">
-                MANAJEMEN HERO
-            </a>
-        </nav>
-
-        <!-- Superadmin Info & Logout -->
-        <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-[#700B1A] uppercase tracking-wider">
-                <span class="w-2 h-2 rounded-full bg-[#700B1A]"></span>
-                <span>SUPERADMIN</span>
-            </div>
-            <a href="{{ route('admin.logout') }}" class="bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-800 hover:text-[#700B1A] border border-[#E5E7EB] text-[11px] font-extrabold uppercase px-3.5 py-1.5 rounded-full transition">
-                LOGOUT
-            </a>
-            <div class="w-7 h-7 rounded-full bg-[#700B1A] text-white flex items-center justify-center font-black text-xs shadow-sm">
-                A
-            </div>
-        </div>
-    </header>
-
-    <!-- 2. FLASH NOTIFICATIONS -->
+    <!-- 1. FLASH NOTIFICATIONS -->
     @if(session('success'))
         <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-2xl flex items-center justify-between text-xs font-bold shadow-sm">
             <div class="flex items-center gap-2">
@@ -69,7 +32,7 @@
         <div class="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
             <span>ADMIN</span>
             <span>/</span>
-            <span class="text-[#700B1A] font-extrabold">MANAJEMEN ATRIBUT HERO (RU)</span>
+            <span class="text-[#700B1A] font-extrabold">MANAJEMEN HERO</span>
         </div>
 
         <div class="flex items-center gap-2 text-[11px] font-extrabold text-[#700B1A] bg-[#FCECEE] border border-[#F8B4BD] rounded-full px-3.5 py-1 shadow-sm">
@@ -82,15 +45,12 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight uppercase">
-                ATRIBUT HERO (READ & UPDATE)
+                HERO
             </h1>
-            <p class="text-xs text-gray-500 font-medium mt-1">
-                Katalog data hero ditarik otomatis dari Liquipedia API. Anda dapat membaca daftar hero dan memperbarui atribut (Role, Lane, Specialty) bila terjadi perubahan patch meta.
-            </p>
         </div>
         <div class="flex items-center gap-2">
             <span class="bg-[#FAF8F8] border border-[#F3E8E8] text-gray-600 text-xs font-bold px-3 py-1.5 rounded-full">
-                Total: <strong class="text-[#700B1A]">{{ $heroes->count() }}</strong> Hero Terdaftar
+                Total: <strong class="text-[#700B1A]">{{ $heroes->count() }}</strong> Hero
             </span>
         </div>
     </div>
@@ -284,7 +244,7 @@
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#700B1A]"></span>
                 <h3 class="text-sm font-black uppercase tracking-wider text-[#18181B]">
-                    EDIT ATRIBUT HERO
+                    EDIT HERO
                 </h3>
             </div>
             <button type="button" onclick="closeEditHeroModal()" class="text-gray-400 hover:text-gray-600 font-bold text-base">&times;</button>

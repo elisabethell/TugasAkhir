@@ -31,6 +31,7 @@ Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
 
 // Rekomendasi Draft (Pick & Ban Sinergi Tim & Counter Ancaman)
 Route::get('/rekomendasi-draft', [DraftController::class, 'draftRecommendation'])->name('draft.recommendation');
+Route::get('/rekomendasi-draft-preview', [DraftController::class, 'draftRecommendationPreview'])->name('draft.recommendation.preview');
 Route::get('/draft-recommendation', [DraftController::class, 'draftRecommendation'])->name('draft.analyzer');
 Route::post('/api/analyze-draft', [DraftController::class, 'analyze'])->name('draft.analyze.api');
 

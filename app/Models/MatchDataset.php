@@ -14,6 +14,9 @@ class MatchDataset extends Model
     protected $table = 'match_datasets';
     protected $guarded = ['id'];
 
+    /** @var array<int, string>|null */
+    protected ?array $cachedGameVodMap = null;
+
     protected $casts = [
         'match_date'   => 'datetime',
         'team_1_score' => 'integer',
@@ -207,5 +210,59 @@ class MatchDataset extends Model
             return $this->team_2_name;
         }
         return null;
+    }
+
+    /**
+     * Ekstrak peta link VOD (YouTube) per nomor game dari raw_payload Liquipedia.
+     *
+     * @return array<int, string>
+     */
+    public function getGameVodMap(): array
+    {
+        if ($this->cachedGameVodMap !== null) {
+            return $this->cachedGameVodMap;
+        }
+
+        $map = [];
+        $raw = $this->raw_payload ?? null;
+        if (is_string($raw)) {
+            $raw = json_decode($raw, true);
+        }
+
+        $rawGames = is_array($raw) ? ($raw['match2games'] ?? $raw['games'] ?? []) : [];
+        if (is_string($rawGames)) {
+            $rawGames = json_decode($rawGames, true);
+        }
+
+        if (is_array($rawGames)) {
+            foreach ($rawGames as $idx => $rg) {
+                if (!is_array($rg)) {
+                    continue;
+                }
+                $candidate = trim((string) ($rg['vod'] ?? $rg['extradata']['vod'] ?? ''));
+                if ($candidate === '' || !preg_match('#^https?://#i', $candidate) || !filter_var($candidate, FILTER_VALIDATE_URL)) {
+                    continue;
+                }
+
+                $gameNum = (int) ($rg['subgroup'] ?? $rg['match2gameid'] ?? ($idx + 1));
+                if ($gameNum > 0 && !isset($map[$gameNum])) {
+                    $map[$gameNum] = $candidate;
+                }
+            }
+        }
+
+        return $this->cachedGameVodMap = $map;
+    }
+
+    /**
+     * Ambil URL YouTube VOD untuk game tertentu dalam seri ini.
+     */
+    public function getGameVodUrl(int $gameNumber): ?string
+    {
+        if ($gameNumber <= 0) {
+            return null;
+        }
+        $map = $this->getGameVodMap();
+        return $map[$gameNumber] ?? null;
     }
 }

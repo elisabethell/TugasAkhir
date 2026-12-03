@@ -12,7 +12,7 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>PANEL VERIFIKASI SIDANG SKRIPSI • RULE INSPECTOR DOSEN</span>
             </div>
-            <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+            <h1 data-gsap-words="hero" class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
                 Pangkalan Pengetahuan Aturan (RBR Rule Inspector)
             </h1>
             <p class="text-gray-200 text-xs sm:text-sm mt-2.5 leading-relaxed font-medium">
@@ -93,7 +93,7 @@
                 };
                 $displayCode = $rule->rule_code ?: 'RULE-' . str_pad($loop->iteration, 3, '0', STR_PAD_LEFT);
             @endphp
-            <div class="rule-card card-custom relative p-5 space-y-3.5 hover:border-[#700B1A]/40 transition shadow-sm bg-white"
+            <div data-motion-item="card" class="rule-card card-custom relative p-5 space-y-3.5 hover:border-[#700B1A]/40 transition-colors shadow-sm bg-white"
                  data-category="{{ $cat }}"
                  data-search="{{ strtolower($displayCode . ' ' . ($rule->category ?? '') . ' ' . $rule->if_condition . ' ' . $rule->then_recommendation . ' ' . ($rule->description ?? '')) }}">
                 
