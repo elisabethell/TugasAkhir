@@ -816,11 +816,8 @@
     });
 
     function initPreviewTheme() {
-        const isDark = document.documentElement.classList.contains('theme-dark');
-        document.body.classList.toggle('preview-dark', isDark);
-        window.addEventListener('metascout:theme-change', (e) => {
-            document.body.classList.toggle('preview-dark', e.detail?.theme === 'dark');
-        });
+        document.documentElement.classList.add('theme-dark');
+        document.body.classList.add('preview-dark');
     }
 
     // =========================================================================
@@ -1187,15 +1184,18 @@
         renderSimilarMatches(latestInferenceData?.similar_matches || []);
     }
 
-    function resolveDefaultLane(heroObj) {
-        if (!heroObj || !heroObj.lane) return 'EXP';
-        const str = heroObj.lane.toLowerCase();
+    function resolveSlotLaneCode(laneStr, fallbackHeroObj = null) {
+        const str = String(laneStr || '').toLowerCase();
         if (str.includes('roam')) return 'ROAM';
         if (str.includes('mid')) return 'MID';
-        if (str.includes('jungle')) return 'JGL';
+        if (str.includes('jungle') || str.includes('jgl')) return 'JGL';
         if (str.includes('gold')) return 'GOLD';
         if (str.includes('exp')) return 'EXP';
-        return 'EXP';
+        return fallbackHeroObj ? resolveSlotLaneCode(fallbackHeroObj.lane, null) : 'EXP';
+    }
+
+    function resolveDefaultLane(heroObj) {
+        return resolveSlotLaneCode(heroObj?.lane || '', null);
     }
 
     function selectSpecificSlot(team, index, type) {
@@ -1342,7 +1342,7 @@
         updateSide('enemy', enemyTeam);
     }
 
-    function draftHeroAction(heroName, forceTeam = null) {
+    function draftHeroAction(heroName, forceTeam = null, forceType = 'pick', preferredLane = null) {
         const targetTeam = forceTeam || activeTarget.team;
         const heroObj = pickerHeroes.find(h => h.name.toLowerCase() === heroName.toLowerCase());
         const low = heroName.toLowerCase();
@@ -1359,8 +1359,13 @@
             showToast(`Slot ${targetTeam === 'ally' ? 'Tim Sekutu' : 'Tim Musuh'} sudah penuh (5/5)!`);
             return;
         }
+        const chosenLane = preferredLane
+            ? resolveSlotLaneCode(preferredLane, heroObj)
+            : (pickerLaneFilter !== 'all' && heroObj && (heroObj.lane || '').toLowerCase().includes(pickerLaneFilter)
+                ? resolveSlotLaneCode(pickerLaneFilter, heroObj)
+                : resolveDefaultLane(heroObj));
         arr.push(heroName);
-        laneArr.push(resolveDefaultLane(heroObj));
+        laneArr.push(chosenLane);
         activeTarget.index = Math.min(4, arr.length);
 
         renderArena();
@@ -1458,7 +1463,13 @@
             const key = p.hero_id || name;
             const isExpanded = (expandedRecHeroId === key);
             const totalScore = (p.total_score != null) ? Number(p.total_score) : (Number(p.saw_score || 0.5) * 100);
-            const laneLabel = (p.matched_lane || p.lane_1 || (p.lane_flex && p.lane_flex[0]) || p.lane || 'Flex');
+            const recMatchedLanes = [p.matched_lane, p.lane_1, p.lane_2, ...(p.lane_flex || []), p.lane].filter(Boolean);
+            const filteredLaneLabel = recLaneFilter !== 'all'
+                ? recMatchedLanes.find(l => String(l).toLowerCase().includes(recLaneFilter.toLowerCase()))
+                : null;
+            const laneLabel = (filteredLaneLabel || p.matched_lane || p.lane_1 || (p.lane_flex && p.lane_flex[0]) || p.lane || 'Flex');
+            const heroMetaObj = pickerHeroes.find(h => h.name.toLowerCase() === name.toLowerCase()) || null;
+            const slotLaneCode = resolveSlotLaneCode(laneLabel, heroMetaObj);
             const sDna = p.s_dna || { norm: 0.5, n_team: 0, weight: sawWeights.alpha };
             const sComp = p.s_comp || { active: false, norm: null, weight: sawWeights.beta };
             const sCounter = p.s_counter || { active: false, norm: null, weight: sawWeights.gamma };
@@ -1493,7 +1504,7 @@
 
                         <div class="flex items-center gap-2 flex-shrink-0">
                             <button type="button"
-                                    onclick="event.stopPropagation(); draftHeroAction('${escJs(name)}', 'ally', 'pick')"
+                                    onclick="event.stopPropagation(); draftHeroAction('${escJs(name)}', 'ally', 'pick', '${escJs(slotLaneCode)}')"
                                     class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#700B1A] text-[#700B1A] hover:text-white border border-[#F8B4BD] hover:border-[#700B1A] text-xs font-black transition cursor-pointer shadow-2xs">
                                 Pilih
                             </button>

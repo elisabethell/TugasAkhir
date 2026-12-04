@@ -1,11 +1,9 @@
 {{-- resources/views/components/theme-styles.blade.php --}}
 <script>
 (function () {
+    document.documentElement.classList.add('theme-dark');
     try {
-        var savedTheme = localStorage.getItem('metascout_theme') || 'light';
-        if (savedTheme === 'dark') {
-            document.documentElement.classList.add('theme-dark');
-        }
+        localStorage.setItem('metascout_theme', 'dark');
     } catch (e) {}
 })();
 </script>

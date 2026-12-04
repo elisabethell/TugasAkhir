@@ -64,36 +64,6 @@
     html.theme-dark #metaSidebar[data-collapsed="true"] .sidebar-item:hover {
         box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.85), 0 0 16px -2px rgba(225, 29, 72, 0.38);
     }
-
-    /* Toggle pill switch styling */
-    #metaSidebar[data-collapsed="true"] .theme-switch-track {
-        display: none;
-    }
-    .theme-switch-track {
-        width: 34px;
-        height: 19px;
-        border-radius: 9999px;
-        background-color: #E5E7EB;
-        padding: 2px;
-        display: inline-flex;
-        align-items: center;
-        transition: background-color 220ms ease;
-        flex-shrink: 0;
-    }
-    html.theme-dark .theme-switch-track {
-        background-color: #9F1239;
-    }
-    .theme-switch-thumb {
-        width: 15px;
-        height: 15px;
-        border-radius: 9999px;
-        background-color: #FFFFFF;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.22);
-        transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    html.theme-dark .theme-switch-thumb {
-        transform: translateX(15px);
-    }
 </style>
 
 @php
@@ -265,36 +235,8 @@
         </nav>
     </div>
 
-    <!-- Bottom Theme Toggle + Admin Action -->
+    <!-- Bottom Admin Action -->
     <div class="pt-3 border-t border-[#F3E8E8] space-y-2">
-
-        <!-- Light / Dark Mode Toggle (Diatas Login Admin) -->
-        <button type="button"
-                id="sidebarThemeToggle"
-                onclick="toggleMetaTheme()"
-                role="switch"
-                aria-checked="false"
-                title="Ganti Dark / Light Mode"
-                class="sidebar-item relative w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-700 hover:text-[#700B1A] border border-[#F3E8E8] text-[11px] font-extrabold uppercase tracking-wider cursor-pointer">
-            <span class="flex items-center gap-2.5 min-w-0">
-                <!-- Sun icon (shown in dark mode) -->
-                <svg id="sidebarIconSun" class="w-4 h-4 flex-shrink-0 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
-                </svg>
-                <!-- Moon icon (shown in light mode) -->
-                <svg id="sidebarIconMoon" class="w-4 h-4 flex-shrink-0 text-[#700B1A]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
-                </svg>
-                <span id="sidebarThemeLabel" class="sidebar-text">DARK MODE</span>
-            </span>
-            <span class="theme-switch-track">
-                <span class="theme-switch-thumb"></span>
-            </span>
-            <span id="sidebarThemeTooltip" class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-2.5 py-1 rounded-lg bg-[#18181B] text-white text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shadow-md pointer-events-none">
-                Dark Mode
-            </span>
-        </button>
-
         @if(session('admin_logged_in'))
             @if(!$isAdminSidebar)
                 <a href="{{ route('admin.dashboard') }}"
@@ -339,7 +281,6 @@
     if (!sidebar) return;
 
     const STORAGE_KEY = 'metascout_sidebar_manual';
-    const THEME_KEY = 'metascout_theme';
 
     function applySidebarState() {
         const isSmallViewport = window.innerWidth < 1024;
@@ -350,21 +291,6 @@
             shouldCollapse = manualChoice === 'collapsed';
         }
         sidebar.dataset.collapsed = shouldCollapse ? 'true' : 'false';
-    }
-
-    function syncThemeUI() {
-        const isDark = document.documentElement.classList.contains('theme-dark');
-        const toggleBtn = document.getElementById('sidebarThemeToggle');
-        const sun = document.getElementById('sidebarIconSun');
-        const moon = document.getElementById('sidebarIconMoon');
-        const label = document.getElementById('sidebarThemeLabel');
-        const tooltip = document.getElementById('sidebarThemeTooltip');
-
-        if (toggleBtn) toggleBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
-        if (sun) sun.classList.toggle('hidden', !isDark);
-        if (moon) moon.classList.toggle('hidden', isDark);
-        if (label) label.textContent = isDark ? 'LIGHT MODE' : 'DARK MODE';
-        if (tooltip) tooltip.textContent = isDark ? 'Light Mode' : 'Dark Mode';
     }
 
     window.toggleMetaSidebar = function () {
@@ -378,23 +304,7 @@
         }
     };
 
-    window.setMetaTheme = function (theme) {
-        const isDark = theme === 'dark';
-        document.documentElement.classList.toggle('theme-dark', isDark);
-        try {
-            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-        } catch (e) {}
-        syncThemeUI();
-        window.dispatchEvent(new CustomEvent('metascout:theme-change', { detail: { theme: isDark ? 'dark' : 'light' } }));
-    };
-
-    window.toggleMetaTheme = function () {
-        const isDark = document.documentElement.classList.contains('theme-dark');
-        window.setMetaTheme(isDark ? 'light' : 'dark');
-    };
-
     applySidebarState();
-    syncThemeUI();
     window.addEventListener('resize', applySidebarState);
 })();
 </script>

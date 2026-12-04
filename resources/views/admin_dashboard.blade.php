@@ -599,12 +599,14 @@
         html += `<div class="space-y-3.5">`;
 
         const rawGames = match.games || [];
-        const games = [...rawGames].sort((a, b) => (parseInt(a.game_number) || 0) - (parseInt(b.game_number) || 0));
-        const seenPickGameNums = new Set();
+        const games = rawGames.filter(g => {
+            const t1 = Array.isArray(g.team_1_picks) ? g.team_1_picks : [];
+            const t2 = Array.isArray(g.team_2_picks) ? g.team_2_picks : [];
+            const details = Array.isArray(g.details) ? g.details : [];
+            const hasPickDetails = details.some(d => d.type === 'pick');
+            return t1.length > 0 || t2.length > 0 || hasPickDetails;
+        }).sort((a, b) => (parseInt(a.game_number) || 0) - (parseInt(b.game_number) || 0));
 
-        games.forEach((game, gIdx) => {
-            let team1Details = (game.details || []).filter(d => d.team_position === 1 && d.type === 'pick');
-            let team2Details = (game.details || []).filter(d => d.team_position === 2 && d.type === 'pick');
         if (games.length === 0) {
             html += `
                 <div class="py-8 px-4 text-center bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl text-xs font-semibold text-gray-500">
@@ -615,17 +617,10 @@
             html += `<div class="space-y-3.5">`;
             const seenPickGameNums = new Set();
 
-            if (team1Details.length === 0 && Array.isArray(game.team_1_picks) && game.team_1_picks.length > 0) {
-                team1Details = game.team_1_picks.map(h => ({ hero_name: h, hero_portrait: resolveHeroImg(h, '') }));
-            }
-            if (team2Details.length === 0 && Array.isArray(game.team_2_picks) && game.team_2_picks.length > 0) {
-                team2Details = game.team_2_picks.map(h => ({ hero_name: h, hero_portrait: resolveHeroImg(h, '') }));
-            }
             games.forEach((game, gIdx) => {
                 let team1Details = (game.details || []).filter(d => d.team_position === 1 && d.type === 'pick');
                 let team2Details = (game.details || []).filter(d => d.team_position === 2 && d.type === 'pick');
 
-            if (team1Details.length === 0 && team2Details.length === 0) return;
                 if (team1Details.length === 0 && Array.isArray(game.team_1_picks) && game.team_1_picks.length > 0) {
                     team1Details = game.team_1_picks.map(h => ({ hero_name: h, hero_portrait: resolveHeroImg(h, '') }));
                 }
@@ -633,46 +628,23 @@
                     team2Details = game.team_2_picks.map(h => ({ hero_name: h, hero_portrait: resolveHeroImg(h, '') }));
                 }
 
-            const gNum = game.game_number || (gIdx + 1);
-            if (seenPickGameNums.has(gNum)) return;
-            seenPickGameNums.add(gNum);
                 if (team1Details.length === 0 && team2Details.length === 0) return;
 
-            const team1Won = (game.team_1_status === 'W');
-            const team2Won = (game.team_2_status === 'W');
                 const gNum = game.game_number || (gIdx + 1);
                 if (seenPickGameNums.has(gNum)) return;
                 seenPickGameNums.add(gNum);
 
-            const t1Badge = team1Won 
-                ? `<span class="w-6 h-6 rounded bg-[#dcfce7] text-[#16a34a] border border-[#bbf7d0] font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">W</span>`
-                : `<span class="w-6 h-6 rounded bg-[#fee2e2] text-[#dc2626] border border-[#fecaca] font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">L</span>`;
                 const team1Won = (game.team_1_status === 'W');
                 const team2Won = (game.team_2_status === 'W');
 
-            const t2Badge = team2Won 
-                ? `<span class="w-6 h-6 rounded bg-[#dcfce7] text-[#16a34a] border border-[#bbf7d0] font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">W</span>`
-                : `<span class="w-6 h-6 rounded bg-[#fee2e2] text-[#dc2626] border border-[#fecaca] font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">L</span>`;
-                const t1Badge = team1Won 
-                    ? `<span class="w-6 h-6 rounded bg-[#dcfce7] text-[#16a34a] border border-[#bbf7d0] font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">W</span>`
-                    : `<span class="w-6 h-6 rounded bg-[#fee2e2] text-[#dc2626] border border-[#fecaca] font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">L</span>`;
+                const t1Badge = team1Won
+                    ? `<span class="w-6 h-6 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">W</span>`
+                    : `<span class="w-6 h-6 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40 font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">L</span>`;
 
-            const renderHeroPicks = (details, sideColor) => {
-                let hHtml = `<div class="flex items-center gap-1">`;
-                details.forEach(d => {
-                    const portrait = resolveHeroImg(d.hero_name, d.hero_portrait);
-                    const borderColor = sideColor === 'Red' ? 'border-[#ef4444]' : 'border-[#3b82f6]';
-                const t2Badge = team2Won 
-                    ? `<span class="w-6 h-6 rounded bg-[#dcfce7] text-[#16a34a] border border-[#bbf7d0] font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">W</span>`
-                    : `<span class="w-6 h-6 rounded bg-[#fee2e2] text-[#dc2626] border border-[#fecaca] font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">L</span>`;
+                const t2Badge = team2Won
+                    ? `<span class="w-6 h-6 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">W</span>`
+                    : `<span class="w-6 h-6 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40 font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">L</span>`;
 
-                    hHtml += `
-                        <div class="relative group/h flex-shrink-0">
-                            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-md border-2 ${borderColor} overflow-hidden bg-gray-100 shadow-2xs">
-                                <img src="${portrait}" 
-                                     alt="${d.hero_name}" 
-                                     class="w-full h-full object-cover"
-                                     onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name)}&background=700B1A&color=fff'; }">
                 const renderHeroPicks = (details, sideColor) => {
                     let hHtml = `<div class="flex items-center gap-1">`;
                     details.forEach(d => {
@@ -680,62 +652,56 @@
                         const borderColor = sideColor === 'Red' ? 'border-[#ef4444]' : 'border-[#3b82f6]';
 
                         hHtml += `
-                            <div class="relative group/h flex-shrink-0">
+                            <div class="relative group/h flex-shrink-0" title="${d.hero_name}">
                                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-md border-2 ${borderColor} overflow-hidden bg-gray-100 shadow-2xs">
-                                    <img src="${portrait}" 
-                                         alt="${d.hero_name}" 
+                                    <img src="${portrait}"
+                                         alt="${d.hero_name}"
                                          class="w-full h-full object-cover"
-                                         onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name)}&background=700B1A&color=fff'; }">
+                                         onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name).replace(/'/g, '%27')}&background=700B1A&color=fff'; }">
                                 </div>
                                 <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 hidden group-hover/h:block bg-gray-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-40 pointer-events-none">
                                     ${d.hero_name}
                                 </div>
                             </div>
-                            <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 hidden group-hover/h:block bg-gray-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-40 pointer-events-none">
-                                ${d.hero_name}
-                            </div>
-                        </div>
-                    `;
-                });
-                hHtml += `</div>`;
-                return hHtml;
-            };
                         `;
                     });
                     hHtml += `</div>`;
                     return hHtml;
                 };
 
-            const t1PicksHtml = renderHeroPicks(team1Details, game.team_1_side || 'Red');
-            const t2PicksHtml = renderHeroPicks(team2Details, game.team_2_side || 'Blue');
-                const t1PicksHtml = renderHeroPicks(team1Details, game.team_1_side || 'Red');
-                const t2PicksHtml = renderHeroPicks(team2Details, game.team_2_side || 'Blue');
+                const t1PicksHtml = renderHeroPicks(team1Details, game.team_1_side || 'Blue');
+                const t2PicksHtml = renderHeroPicks(team2Details, game.team_2_side || 'Red');
+                const gameVodUrl = (typeof game.vod_url === 'string' && /^https?:\/\//i.test(game.vod_url))
+                    ? game.vod_url.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    : '';
 
-            html += `
-                <div class="flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-b-0">
-                    <div class="flex items-center gap-2">
-                        ${t1Badge}
-                        ${t1PicksHtml}
-                    </div>
                 html += `
-                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-gray-100 last:border-b-0">
-                        <div class="flex items-center gap-2">
+                    <div class="p-2 sm:p-2.5 bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl flex items-center justify-between gap-1 sm:gap-2 shadow-2xs">
+                        <div class="flex items-center gap-1.5 sm:gap-2 flex-1 justify-start">
                             ${t1Badge}
                             ${t1PicksHtml}
                         </div>
 
-                    <div class="text-center px-1 flex-shrink-0">
-                        <div class="font-mono font-black text-xs sm:text-sm text-gray-900">
-                            ${game.duration || '14:40'}
-                        <div class="text-center px-1 flex-shrink-0">
-                            <div class="font-mono font-black text-xs sm:text-sm text-gray-900">
-                                ${game.duration ? game.duration : '<span class="text-[10px] text-gray-400 font-sans">Data tidak tersedia</span>'}
+                        <div class="text-center px-1 flex-shrink-0 min-w-[78px]">
+                            <div class="text-[10px] font-extrabold text-gray-400 uppercase">Game ${gNum}</div>
+                            <div class="font-mono font-black text-xs text-[#18181B]">
+                                ${game.duration ? game.duration : '-'}
                             </div>
-                            ${renderMapBadge(game.map_type, game.map_icon)}
+                            ${gameVodUrl ? `
+                                <a href="${gameVodUrl}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   title="Tonton Replay YouTube Game ${gNum}"
+                                   class="mt-0.5 inline-flex items-center gap-1 text-[9px] font-black text-red-600 hover:underline">
+                                    <svg class="w-3 h-3 text-red-500 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                    </svg>
+                                    <span>VOD</span>
+                                </a>
+                            ` : ''}
                         </div>
-                        ${renderMapBadge(game.map_type, game.map_icon)}
 
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 flex-1 justify-end">
                             ${t2PicksHtml}
                             ${t2Badge}
                         </div>
@@ -743,50 +709,29 @@
                 `;
             });
 
-                    <div class="flex items-center gap-2">
-                        ${t2PicksHtml}
-                        ${t2Badge}
-                    </div>
             html += `</div>`;
         }
 
-        if (match.series_mvp && match.series_mvp.trim()) {
-            html += `
-                <div class="bg-[#fef9c3] border border-[#fef08a] rounded-lg py-2 px-4 text-center shadow-2xs mt-3">
-                    <span class="font-black text-gray-900 text-xs sm:text-sm">MVP:</span>
-                    <span class="font-black text-[#0260a8] text-xs sm:text-sm ml-1 hover:underline cursor-pointer">${match.series_mvp}</span>
-                </div>
-            `;
-        });
-        }
-
-        html += `</div>`;
-
-        const mvpName = match.series_mvp || 'Shogun';
         html += `
-            <div class="bg-[#fef9c3] border border-[#fef08a] rounded-lg py-2 px-4 text-center shadow-2xs mt-3">
-                <span class="font-black text-gray-900 text-xs sm:text-sm">MVP:</span>
-                <span class="font-black text-[#0260a8] text-xs sm:text-sm ml-1 hover:underline cursor-pointer">${mvpName}</span>
-            </div>
-        `;
-
-        html += `
-            <div class="bg-[#fafafa] border border-gray-200 rounded-xl p-3 sm:p-4 mt-3">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-200">
-                    <span class="w-14"></span>
-                    <span class="font-black text-xs uppercase tracking-wider text-gray-800">Bans</span>
-                    <button type="button" 
-                            onclick="toggleBansVisibility()" 
-                            class="bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1 transition shadow-2xs cursor-pointer">
+            <div class="bg-[#FAF8F8] border border-[#E5E7EB] rounded-xl p-3 sm:p-4 mt-3">
+                <div class="flex items-center justify-between pb-2 border-b border-gray-200">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#700B1A]"></span>
+                        <span class="font-black text-xs uppercase tracking-wider text-gray-800">BANS HERO</span>
+                    </div>
+                    <button type="button"
+                            onclick="toggleBansVisibility()"
+                            class="bg-white hover:bg-gray-100 border border-gray-200 text-gray-700 text-[10px] font-extrabold px-3 py-1 rounded-full flex items-center gap-1.5 transition shadow-2xs cursor-pointer">
                         <span id="btnToggleBansIcon">🙈</span>
                         <span id="btnToggleBansText">Hide</span>
                     </button>
                 </div>
 
-                <div id="modalBansContainer" class="space-y-3">
+                <div id="modalBansContainer" class="space-y-2.5 pt-3">
         `;
 
         const seenBanGameNumbers = new Set();
+        let banRowCount = 0;
 
         games.forEach((game, gIdx) => {
             let team1Bans = (game.details || []).filter(d => d.team_position === 1 && d.type === 'ban');
@@ -804,18 +749,19 @@
             const gNum = game.game_number || (gIdx + 1);
             if (seenBanGameNumbers.has(gNum)) return;
             seenBanGameNumbers.add(gNum);
+            banRowCount++;
 
             const renderHeroBans = (details, alignEnd = false) => {
                 let bHtml = `<div class="flex items-center gap-1 ${alignEnd ? 'justify-end' : 'justify-start'} min-w-[125px] sm:min-w-[155px]">`;
                 details.forEach(d => {
                     const portrait = resolveHeroImg(d.hero_name, d.hero_portrait);
                     bHtml += `
-                        <div class="relative group/b flex-shrink-0">
-                            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-md border border-gray-300 overflow-hidden bg-gray-100 shadow-2xs">
-                                <img src="${portrait}" 
-                                     alt="${d.hero_name}" 
+                        <div class="relative group/b flex-shrink-0" title="${d.hero_name}">
+                            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-md border border-gray-300 overflow-hidden bg-gray-100 shadow-2xs grayscale hover:grayscale-0 transition">
+                                <img src="${portrait}"
+                                     alt="${d.hero_name}"
                                      class="w-full h-full object-cover"
-                                     onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name)}&background=700B1A&color=fff'; }">
+                                     onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name).replace(/'/g, '%27')}&background=700B1A&color=fff'; }">
                             </div>
                             <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 hidden group-hover/b:block bg-gray-900/90 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-50 pointer-events-none">
                                 ${d.hero_name}
@@ -828,15 +774,23 @@
             };
 
             html += `
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-2 p-2 bg-white rounded-lg border border-gray-100">
                     ${renderHeroBans(team1Bans, false)}
-                    <span class="text-[11px] font-semibold text-gray-600 px-2 flex-shrink-0 text-center min-w-[50px]">
+                    <span class="text-[10px] font-bold text-gray-500 px-2 flex-shrink-0 text-center min-w-[50px]">
                         Game ${gNum}
                     </span>
                     ${renderHeroBans(team2Bans, true)}
                 </div>
             `;
         });
+
+        if (banRowCount === 0) {
+            html += `
+                <div class="py-3 text-center text-xs text-gray-400 font-semibold">
+                    Tidak ada data hero bans untuk seri ini.
+                </div>
+            `;
+        }
 
         html += `
                 </div>

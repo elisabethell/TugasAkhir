@@ -49,6 +49,14 @@ class AdminController extends Controller
                             ->where('team_2_picks', '!=', '');
                     });
                 }, 'games.details'])->orderBy('match_date', 'desc')->get();
+
+                $seriesMatches->each(function ($match) {
+                    if ($match->games) {
+                        $match->games->each(function ($game) use ($match) {
+                            $game->setAttribute('vod_url', $game->resolveVodUrl($match));
+                        });
+                    }
+                });
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::warning('AdminController DB error: ' . $e->getMessage());
             }
