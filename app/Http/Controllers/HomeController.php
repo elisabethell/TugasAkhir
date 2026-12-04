@@ -95,9 +95,9 @@ class HomeController extends Controller
         // 4. Versi Patch Aktif Turnamen (Patch 1.9.14)
         $patchVersion = '1.9.14';
 
-        // 5. 6 Hero Terkontes Teratas (Pick + Ban)
+        // 5. 8 Hero Terkontes Teratas (Pick + Ban) agar sejajar dengan panel Varian Map Aktif
         $topStats = $this->csvService->getTournamentStatistics();
-        $topHeroesRaw = array_slice($topStats, 0, 6);
+        $topHeroesRaw = array_slice($topStats, 0, 8);
 
         $topHeroes = array_map(function($h, $idx) {
             $highlight = match($idx) {

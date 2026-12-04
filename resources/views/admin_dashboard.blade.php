@@ -15,18 +15,12 @@
         </div>
     </div>
 
-    <!-- 3. PAGE HEADING & TOP ACTION BUTTONS -->
+    <!-- 3. PAGE HEADING -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-[#18181B] tracking-tight uppercase">
                 METASCOUT: ADMIN CONSOLE
             </h1>
-        </div>
-
-        <div class="flex items-center gap-2.5 flex-wrap">
-            <a href="{{ route('matches') }}" class="bg-[#700B1A] hover:bg-[#550713] text-white text-xs font-extrabold uppercase tracking-wider px-4 py-2.5 rounded-full shadow-sm flex items-center gap-1.5 transition">
-                <span>+ KELOLA DATASET PERTANDINGAN</span>
-            </a>
         </div>
     </div>
 

@@ -112,13 +112,12 @@
             <!-- Three KPI Metric Cards (Compact, Equal Width, Count-Up Animation) -->
             <div data-motion-group="hero-metrics" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
 
-                <!-- Game Dianalisis -->
+                <!-- Total Game -->
                 <div data-motion-card="kpi" class="min-w-0 bg-[#FAF8F8] border border-subtle hover:border-[#F8B4BD] transition-colors rounded-xl p-3.5 flex flex-col justify-between">
                     <div>
-                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1.5">GAME DIANALISIS</span>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1.5">TOTAL GAME</span>
                         <div class="flex items-baseline">
                             <span data-count-int="{{ $totalGames }}" class="text-2xl sm:text-[26px] font-black text-[#18181B] tracking-tight tabular-nums leading-none">{{ $totalGames }}</span>
-                            <span class="text-[11px] font-bold text-gray-500 ml-1.5 tracking-wider uppercase">MATCH</span>
                         </div>
                     </div>
                     <!-- Bottom Solid Bar -->
@@ -179,10 +178,7 @@
                 <div data-motion-card="bento-hero" class="lg:col-span-7 bg-[#700B1A] text-white rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden group">
                     <div class="absolute -bottom-20 -right-16 w-60 h-60 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                     <div class="relative z-10 space-y-4">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center text-[10px] font-black uppercase tracking-wider bg-white/15 text-white px-3 py-1 rounded-full">
-                                DRAFT ENGINE
-                            </span>
+                        <div class="flex items-center justify-end gap-2">
                             <div data-motion-icon class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white">
                                 <!-- Sliders / Draft Strategy Icon -->
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -209,9 +205,6 @@
                             <span>BUKA REKOMENDASI DRAFT</span>
                             <span data-motion-arrow>&rarr;</span>
                         </a>
-                        <span class="text-[11px] font-bold text-rose-100/75 hidden sm:inline uppercase tracking-wider">
-                            MPL Indonesia
-                        </span>
                     </div>
                 </div>
 
@@ -349,7 +342,7 @@
                     </div>
 
                     <!-- Scrollable Map Variant List (Vision diperpanjang ke bawah agar sejajar presisi dengan tabel hero) -->
-                    <div data-lenis-prevent class="map-scroll-container flex-1 overflow-y-auto space-y-2.5 pr-1.5 pt-1 pb-1 max-h-[425px]">
+                    <div data-lenis-prevent class="map-scroll-container flex-1 overflow-y-auto space-y-2.5 pr-1.5 pt-1 pb-1 max-h-[455px]">
                         @foreach($mapVariants as $map)
                             <div class="bg-[#FAF8F8] border border-subtle rounded-xl p-3 flex items-center gap-3.5 hover:border-maroon/30 transition">
                                 <img src="{{ $map['image'] }}" 
@@ -369,11 +362,6 @@
                         @endforeach
                     </div>
                 </div>
-
-                <div class="border-t border-gray-100 pt-3.5 mt-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                    <span>GULIR UNTUK MELIHAT SELURUH VARIAN MAP</span>
-                    <span class="text-maroon font-extrabold">↓ SCROLL</span>
-                </div>
             </div>
 
         </section>
@@ -389,12 +377,9 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 data-gsap-words="scroll" class="text-xs font-black text-[#18181B] uppercase tracking-wide">
-                            INGIN BERKONTRIBUSI MENGELOLA DATA TURNAMEN MPL ID?
+                        <h3 class="text-sm font-black text-[#18181B] tracking-wide">
+                            Ingin bergabung menjadi admin?
                         </h3>
-                        <p data-gsap-fade class="text-[11px] text-gray-500 mt-0.5">
-                            Akses panel admin dibatasi melalui pengajuan verifikasi resmi. Tim kami akan mengirimkan kredensial via email.
-                        </p>
                     </div>
                 </div>
 

@@ -39,25 +39,11 @@
         </a>
     </div>
 
-    <!-- 2. SEARCH & FILTER TOOLBAR -->
+    <!-- 2. FILTER TOOLBAR -->
     <div class="card-custom p-4 flex flex-col md:flex-row items-center justify-between gap-3 flex-wrap">
         
-        <!-- Search Input -->
-        <div class="relative w-full md:w-72 flex-shrink-0">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                </svg>
-            </span>
-            <input type="text" 
-                   id="statSearchInput" 
-                   oninput="filterStatsTable()" 
-                   placeholder="Search hero name..." 
-                   class="w-full bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl py-2 pl-9 pr-3 text-xs font-medium text-[#18181B] placeholder-gray-400 focus:outline-none focus:border-[#700B1A] transition">
-        </div>
-
         <!-- Dropdowns & Actions -->
-        <div class="flex items-center gap-2 flex-wrap w-full md:w-auto justify-start md:justify-end">
+        <div class="flex items-center gap-2 flex-wrap w-full justify-start">
             <!-- Role Dropdown -->
             <select id="roleSelect" onchange="filterStatsTable()" class="bg-[#FAF8F8] border border-[#F3E8E8] text-gray-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-[#700B1A] cursor-pointer">
                 <option value="">ROLE (ALL)</option>
@@ -339,21 +325,18 @@
     let statsPerPage = 25;
 
     function filterStatsTable() {
-        const query = (document.getElementById('statSearchInput').value || '').toLowerCase().trim();
         const role = (document.getElementById('roleSelect').value || '').toLowerCase().trim();
         const lane = (document.getElementById('laneSelect').value || '').toLowerCase().trim();
 
         const rows = document.querySelectorAll('.stat-table-row');
         rows.forEach(row => {
-            const nameText = row.dataset.name || '';
             const roleText = row.dataset.role || '';
             const laneText = row.dataset.lane || '';
 
-            const matchQuery = !query || nameText.includes(query);
             const matchRole = !role || roleText.includes(role);
             const matchLane = !lane || laneText.includes(lane);
 
-            row.dataset.matched = (matchQuery && matchRole && matchLane) ? 'true' : 'false';
+            row.dataset.matched = (matchRole && matchLane) ? 'true' : 'false';
         });
 
         currentStatsPage = 1;
@@ -455,7 +438,6 @@
     }
 
     function resetStatsFilters() {
-        document.getElementById('statSearchInput').value = '';
         document.getElementById('roleSelect').value = '';
         document.getElementById('laneSelect').value = '';
         filterStatsTable();
