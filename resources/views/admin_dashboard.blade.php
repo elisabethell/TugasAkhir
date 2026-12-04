@@ -275,10 +275,13 @@
 <!-- 7. MODAL POPUP LIQUIPEDIA MATCH DETAIL (IDENTIK DENGAN DATASET LIST)       -->
 <!-- ========================================================================= -->
 <div id="liquipediaMatchModal" 
+     data-lenis-prevent
      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs hidden transition-opacity"
      onclick="closeMatchModalOnBackdrop(event)">
     
-    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto border border-[#E5E7EB] relative animate-in fade-in zoom-in-95 duration-150">
+    <div id="liquipediaMatchModalCard"
+         data-lenis-prevent
+         class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto overscroll-contain border border-[#E5E7EB] relative animate-in fade-in zoom-in-95 duration-150">
         
         <!-- Close Button Top Right -->
         <button type="button" 
@@ -442,6 +445,8 @@
 
     function closeMatchModal() {
         document.getElementById('liquipediaMatchModal').classList.add('hidden');
+        document.body.style.overflow = '';
+        if (window.__metaScoutLenis) window.__metaScoutLenis.start();
     }
 
     let isBansVisible = true;
@@ -827,7 +832,12 @@
 
         container.innerHTML = html;
         isBansVisible = true;
-        document.getElementById('liquipediaMatchModal').classList.remove('hidden');
+        const modal = document.getElementById('liquipediaMatchModal');
+        const modalCard = document.getElementById('liquipediaMatchModalCard');
+        modal.classList.remove('hidden');
+        if (modalCard) modalCard.scrollTop = 0;
+        document.body.style.overflow = 'hidden';
+        if (window.__metaScoutLenis) window.__metaScoutLenis.stop();
     }
 
     document.addEventListener('DOMContentLoaded', function() {

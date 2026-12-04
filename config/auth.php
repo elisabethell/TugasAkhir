@@ -112,4 +112,8 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    'admin' => [
+        'recovery_key' => env('ADMIN_RECOVERY_KEY', 'METASCOUT-2026'),
+    ],
+
 ];

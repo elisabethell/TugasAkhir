@@ -204,6 +204,61 @@
             0 4px 12px -2px rgba(24, 24, 27, 0.05);
     }
 
+    /* Portal Curtain Intro (Opsi 2) + Arena Step Transitions */
+    @keyframes portalCurtainTopOpen {
+        0%, 42% { transform: translateY(0%); }
+        100%    { transform: translateY(-104%); }
+    }
+    @keyframes portalCurtainBottomOpen {
+        0%, 42% { transform: translateY(0%); }
+        100%    { transform: translateY(104%); }
+    }
+    @keyframes portalBadgePulse {
+        0%   { opacity: 0; transform: scale(0.9); }
+        22%  { opacity: 1; transform: scale(1); }
+        62%  { opacity: 1; transform: scale(1.03); }
+        100% { opacity: 0; transform: scale(1.1); }
+    }
+    @keyframes portalBgSettle {
+        0%   { opacity: 0.45; transform: scale(1.09); filter: blur(6px) brightness(0.55); }
+        100% { opacity: 0.85; transform: scale(1); filter: blur(0px) brightness(0.82); }
+    }
+    @keyframes stepStaggerRise {
+        0%   { opacity: 0; transform: translateY(18px) scale(0.97); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #draftPortalCurtain .portal-top {
+        animation: portalCurtainTopOpen 780ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+    #draftPortalCurtain .portal-bottom {
+        animation: portalCurtainBottomOpen 780ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+    #draftPortalCurtain .portal-badge {
+        animation: portalBadgePulse 720ms ease-out forwards;
+    }
+    #draftDarkBackdropImg.is-entering {
+        animation: portalBgSettle 920ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .step1-rise-1 {
+        opacity: 0;
+        animation: stepStaggerRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 260ms forwards;
+    }
+    .step1-rise-2 {
+        opacity: 0;
+        animation: stepStaggerRise 580ms cubic-bezier(0.16, 1, 0.3, 1) 360ms forwards;
+    }
+    .step1-rise-3 {
+        opacity: 0;
+        animation: stepStaggerRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 460ms forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #draftPortalCurtain { display: none !important; }
+        .step1-rise-1, .step1-rise-2, .step1-rise-3 {
+            opacity: 1 !important;
+            animation: none !important;
+        }
+    }
+
     /* Step View Transition */
     @keyframes fadeSlideUp {
         from { opacity: 0; transform: translateY(12px) scale(0.99); }
@@ -449,15 +504,28 @@
 @endpush
 
 @section('content')
-<!-- DARK MODE ONLY: ARENA STAGE BACKDROP (GELAPKAN AGAR FOKUS TETAP KE CARD & DRAFT ARENA) -->
+<!-- PORTAL CURTAIN INTRO OVERLAY (OPSI 2) -->
+<div id="draftPortalCurtain" class="fixed inset-0 z-50 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+    <div class="portal-top absolute top-0 left-0 right-0 h-1/2 bg-[#090B10] border-b border-rose-500/40 shadow-[0_8px_32px_rgba(225,29,72,0.25)]"></div>
+    <div class="portal-bottom absolute bottom-0 left-0 right-0 h-1/2 bg-[#090B10] border-t border-rose-500/40 shadow-[0_-8px_32px_rgba(225,29,72,0.25)]"></div>
+    <div class="portal-badge absolute inset-0 flex items-center justify-center px-4">
+        <div class="px-5 py-2 rounded-full bg-[#131620]/95 border border-rose-500/50 text-white text-xs sm:text-sm font-black tracking-[0.2em] uppercase shadow-[0_0_30px_rgba(225,29,72,0.35)] flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_#F43F5E]"></span>
+            <span>METASCOUT • DRAFT ARENA</span>
+        </div>
+    </div>
+</div>
+
+<!-- DARK MODE ONLY: ARENA STAGE BACKDROP (GELAPKAN SECUKUPNYA AGAR FOKUS TETAP KE CARD & DRAFT ARENA) -->
 <div id="draftDarkBackdrop" class="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#0B0D13]" aria-hidden="true">
-    <img src="/images/backgrounds/draft-arena-bg.jpg"
+    <img id="draftDarkBackdropImg"
+         src="/images/backgrounds/draft-arena-bg.jpg?v=2"
          alt=""
-         class="w-full h-full object-cover object-center"
-         style="opacity: 0.72; filter: brightness(0.62) contrast(1.06) saturate(0.92); transform: scale(1.02);">
-    <!-- Dark Focus Vignette (biar arena terlihat atmosferik tapi fokus tetap ke card) -->
-    <div class="absolute inset-0" style="background: radial-gradient(ellipse at 50% 44%, rgba(11, 13, 19, 0.18) 0%, rgba(11, 13, 19, 0.54) 62%, rgba(11, 13, 19, 0.88) 100%);"></div>
-    <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(11, 13, 19, 0.55) 0%, rgba(11, 13, 19, 0.05) 30%, rgba(11, 13, 19, 0.12) 72%, rgba(11, 13, 19, 0.70) 100%);"></div>
+         class="w-full h-full object-cover object-center is-entering"
+         style="opacity: 0.85; filter: brightness(0.82) contrast(1.05) saturate(0.95);">
+    <!-- Soft Focus Vignette (arena lebih terang namun fokus tetap ke card) -->
+    <div class="absolute inset-0" style="background: radial-gradient(ellipse at 50% 44%, rgba(11, 13, 19, 0.06) 0%, rgba(11, 13, 19, 0.34) 62%, rgba(11, 13, 19, 0.68) 100%);"></div>
+    <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(11, 13, 19, 0.34) 0%, rgba(11, 13, 19, 0.02) 30%, rgba(11, 13, 19, 0.06) 72%, rgba(11, 13, 19, 0.48) 100%);"></div>
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[420px] rounded-full blur-[120px]" style="background: rgba(159, 18, 57, 0.14);"></div>
 </div>
 
@@ -468,16 +536,16 @@
     <!-- ========================================================================= -->
     <section id="stepSelectDnaView" class="min-h-[calc(100vh-3rem)] flex flex-col justify-center space-y-3 sm:space-y-4 py-2 transition-all duration-300">
         <!-- Header Bar: Judul di Tengah -->
-        <div class="relative flex items-center justify-center">
+        <div class="relative flex items-center justify-center step1-rise-1">
             <div class="text-center">
-                <h1 data-gsap-words="hero" class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight">
+                <h1 class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight">
                     Pilih DNA Tim
                 </h1>
             </div>
         </div>
 
         <!-- CAROUSEL 3D COVERFLOW STAGE (overflow-x: clip agar bayangan & border atas-bawah tidak terpotong) -->
-        <div class="relative flex items-center justify-center px-1 sm:px-6 py-2" style="overflow-x: clip; overflow-y: visible;">
+        <div class="relative flex items-center justify-center px-1 sm:px-6 py-2 step1-rise-2" style="overflow-x: clip; overflow-y: visible;">
             <!-- Tombol Panah Kiri -->
             <button type="button"
                     onclick="shiftCarousel(-1)"
@@ -505,7 +573,7 @@
         </div>
 
         <!-- Dot Indicators + CTA Button -->
-        <div class="flex flex-col items-center gap-3">
+        <div class="flex flex-col items-center gap-3 step1-rise-3">
             <div id="carouselDots" class="flex items-center justify-center gap-2">
                 <!-- Populated via JS -->
             </div>
@@ -528,7 +596,7 @@
     <section id="stepDraftArenaView" class="hidden space-y-2.5">
 
         <!-- 1. TOP ARENA HEADER BAR (DNA AKTIF + MINI STATS + GANTI DNA + RESET + RUMUS) -->
-        <div class="card-custom preview-card-elevated px-4 py-2 flex items-center justify-between flex-wrap gap-2.5">
+        <div id="arenaTopBar" class="card-custom preview-card-elevated px-4 py-2 flex items-center justify-between flex-wrap gap-2.5">
             <div class="flex items-center gap-2.5 flex-wrap">
                 <h2 class="text-sm sm:text-base font-black text-[#18181B] tracking-tight">
                     Rekomendasi Draft
@@ -625,7 +693,7 @@
             </div>
 
             <!-- KOLOM TENGAH (6 cols): REKOMENDASI PICK BERIKUTNYA + PICKER MANUAL / BAN / MATCH MIRIP -->
-            <div class="lg:col-span-6 card-custom preview-card-elevated p-4 sm:p-5 space-y-3.5">
+            <div id="centerPanelCard" class="lg:col-span-6 card-custom preview-card-elevated p-4 sm:p-5 space-y-3.5">
                 <!-- Header + Mode Tab -->
                 <div class="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-[#FAF0F1]">
                     <div>
@@ -813,6 +881,13 @@
         renderCarousel();
         initCarouselInteractions();
         renderArena();
+
+        const curtain = document.getElementById('draftPortalCurtain');
+        if (curtain) {
+            setTimeout(() => {
+                curtain.style.display = 'none';
+            }, 900);
+        }
     });
 
     function initPreviewTheme() {
@@ -1121,20 +1196,63 @@
 
         const step1 = document.getElementById('stepSelectDnaView');
         const step2 = document.getElementById('stepDraftArenaView');
-        step1.classList.add('hidden');
-        step2.classList.remove('hidden', 'animate-view-enter');
-        void step2.offsetWidth;
-        step2.classList.add('animate-view-enter');
+        const bgImg = document.getElementById('draftDarkBackdropImg');
 
-        const logoEl = document.getElementById('arenaDnaLogo');
-        const nameEl = document.getElementById('arenaDnaName');
-        if (logoEl) logoEl.src = currTeam.team_logo || '/images/teams/default.png';
-        if (nameEl) nameEl.textContent = currTeam.team_name;
+        const revealStep2 = () => {
+            step1.classList.add('hidden');
+            step2.classList.remove('hidden', 'animate-view-enter');
 
-        updateArenaHeaderDnaSummary(currTeam);
+            const logoEl = document.getElementById('arenaDnaLogo');
+            const nameEl = document.getElementById('arenaDnaName');
+            if (logoEl) logoEl.src = currTeam.team_logo || '/images/teams/default.png';
+            if (nameEl) nameEl.textContent = currTeam.team_name;
 
-        renderArena();
-        syncServerDraft();
+            updateArenaHeaderDnaSummary(currTeam);
+            renderArena();
+            syncServerDraft();
+
+            if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                if (bgImg) {
+                    bgImg.classList.remove('is-entering');
+                    window.gsap.to(bgImg, { scale: 1.045, duration: 0.7, ease: 'power2.out' });
+                }
+                window.gsap.fromTo('#arenaTopBar',
+                    { opacity: 0, y: -14 },
+                    { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' }
+                );
+                window.gsap.fromTo('#allyTeamCard',
+                    { opacity: 0, x: -24 },
+                    { opacity: 1, x: 0, duration: 0.48, delay: 0.08, ease: 'power3.out', clearProps: 'transform' }
+                );
+                window.gsap.fromTo('#centerPanelCard',
+                    { opacity: 0, y: 20, scale: 0.98 },
+                    { opacity: 1, y: 0, scale: 1, duration: 0.5, delay: 0.14, ease: 'power3.out', clearProps: 'transform' }
+                );
+                window.gsap.fromTo('#enemyTeamCard',
+                    { opacity: 0, x: 24 },
+                    { opacity: 1, x: 0, duration: 0.48, delay: 0.08, ease: 'power3.out', clearProps: 'transform' }
+                );
+            } else {
+                void step2.offsetWidth;
+                step2.classList.add('animate-view-enter');
+            }
+        };
+
+        if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            window.gsap.to(step1, {
+                opacity: 0,
+                scale: 0.97,
+                y: -10,
+                duration: 0.22,
+                ease: 'power2.in',
+                onComplete: () => {
+                    window.gsap.set(step1, { clearProps: 'opacity,transform' });
+                    revealStep2();
+                }
+            });
+        } else {
+            revealStep2();
+        }
     }
 
     function updateArenaHeaderDnaSummary(team) {
@@ -1181,10 +1299,23 @@
     function backToDnaSelector() {
         const step1 = document.getElementById('stepSelectDnaView');
         const step2 = document.getElementById('stepDraftArenaView');
+        const bgImg = document.getElementById('draftDarkBackdropImg');
+
         step2.classList.add('hidden');
         step1.classList.remove('hidden', 'animate-view-enter');
-        void step1.offsetWidth;
-        step1.classList.add('animate-view-enter');
+
+        if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (bgImg) {
+                window.gsap.to(bgImg, { scale: 1, duration: 0.65, ease: 'power2.out' });
+            }
+            window.gsap.fromTo(step1,
+                { opacity: 0, y: 12, scale: 0.985 },
+                { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: 'power3.out', clearProps: 'transform,opacity' }
+            );
+        } else {
+            void step1.offsetWidth;
+            step1.classList.add('animate-view-enter');
+        }
     }
 
     // =========================================================================

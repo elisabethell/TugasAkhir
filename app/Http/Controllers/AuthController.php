@@ -149,4 +149,60 @@ class AuthController extends Controller
 
         return redirect()->route('home')->with('success_request', "Terima kasih, {$name}! Pengajuan akses Anda telah diterima. Tim verifikator MetaScout akan meninjau dan mengirimkan kredensial akses ke email {$email}.");
     }
+
+    /**
+     * Tampilkan formulir lupa password (Recovery Key offline)
+     */
+    public function showForgotPasswordForm()
+    {
+        if (session('admin_logged_in')) {
+            return redirect()->route('admin.dashboard');
+        }
+        return view('auth.forgot-password');
+    }
+
+    /**
+     * Reset password admin menggunakan Recovery Key dari config/.env
+     */
+    public function resetPasswordWithRecoveryKey(Request $request)
+    {
+        $validated = $request->validate([
+            'login_id'     => 'required|string|max:150',
+            'recovery_key' => 'required|string|max:150',
+            'password'     => 'required|string|min:8|confirmed',
+        ], [
+            'password.min'       => 'Password baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        $loginId = trim($validated['login_id']);
+        $recoveryKey = trim($validated['recovery_key']);
+
+        $throttleKey = 'admin_reset_throttle:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withInput(['login_id' => $loginId])->with('error', "Terlalu banyak percobaan reset gagal. Silakan tunggu {$seconds} detik.");
+        }
+
+        $expectedKey = (string) config('auth.admin.recovery_key', 'METASCOUT-2026');
+        $isKeyValid = $expectedKey !== '' && hash_equals($expectedKey, $recoveryKey);
+
+        $lowerLogin = strtolower($loginId);
+        $user = User::whereRaw('LOWER(email) = ?', [$lowerLogin])
+            ->orWhereRaw('LOWER(name) = ?', [$lowerLogin])
+            ->first();
+
+        if (!$user || !$isKeyValid) {
+            RateLimiter::hit($throttleKey, 300);
+            return back()->withInput(['login_id' => $loginId])->with('error', 'ID/Email akun atau Recovery Key Admin tidak cocok.');
+        }
+
+        $user->password = Hash::make($validated['password']);
+        $user->save();
+
+        RateLimiter::clear($throttleKey);
+        RateLimiter::clear('admin_login_throttle:' . $request->ip());
+
+        return redirect()->route('login')->with('success', 'Password berhasil diperbarui. Silakan login menggunakan password baru Anda.');
+    }
 }

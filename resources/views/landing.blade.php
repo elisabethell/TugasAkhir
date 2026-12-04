@@ -23,6 +23,21 @@
     svg.rough-annotation {
         mix-blend-mode: multiply;
     }
+    @keyframes landingHeroDrift {
+        0%   { transform: scale(1.06) translate3d(0px, 0px, 0px); }
+        50%  { transform: scale(1.11) translate3d(-10px, -6px, 0px); }
+        100% { transform: scale(1.06) translate3d(0px, 0px, 0px); }
+    }
+    .landing-hero-drift {
+        animation: landingHeroDrift 15s ease-in-out infinite;
+        will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .landing-hero-drift {
+            animation: none;
+            transform: scale(1.04);
+        }
+    }
 </style>
 @endpush
 
@@ -30,11 +45,19 @@
 <div class="space-y-16 sm:space-y-20 py-2">
 
     <!-- 1. HERO SECTION BANNER -->
-    <section class="card-custom landing-hero-surface min-h-[calc(100vh-3rem)] p-6 sm:p-10 md:px-14 md:py-16 relative overflow-hidden bg-gradient-to-br from-white via-[#FAF8F8] to-[#FCECEE]/40 border border-[#F3E8E8] flex flex-col justify-center">
-        <!-- Vanta.js Systematic Network Background -->
-        <div id="vanta-hero-bg" class="absolute inset-0 z-0 pointer-events-none opacity-45"></div>
-        <!-- Soft Left Readability Veil -->
-        <div class="landing-hero-veil absolute inset-0 z-[1] bg-gradient-to-r from-white/90 via-[#FAF8F8]/60 to-transparent pointer-events-none"></div>
+    <section id="landingHeroSection" class="card-custom landing-hero-surface min-h-[calc(100vh-3rem)] p-6 sm:p-10 md:px-14 md:py-16 relative overflow-hidden bg-[#0B0D13] border border-[#F3E8E8] flex flex-col justify-center">
+        <!-- Hero Stage Background Image + Parallax & Ken Burns Drift -->
+        <div id="landingHeroParallaxLayer" class="absolute inset-0 z-0 pointer-events-none transition-transform duration-300 ease-out" style="transform: scale(1.06);">
+            <img src="/images/backgrounds/landing-hero-bg.jpg"
+                 alt=""
+                 class="w-full h-full object-cover object-center landing-hero-drift"
+                 style="filter: brightness(0.62) contrast(1.08) saturate(1.05);">
+        </div>
+        <!-- Readability Gradient Veil (Left dark for text contrast, right preserves city & crystal glow) -->
+        <div class="landing-hero-veil absolute inset-0 z-[1] bg-gradient-to-r from-[#0B0D13]/92 via-[#0B0D13]/68 to-[#0B0D13]/25 pointer-events-none"></div>
+        <div class="absolute inset-0 z-[1] pointer-events-none" style="background: radial-gradient(circle at 76% 68%, rgba(168, 85, 247, 0.16), transparent 55%);"></div>
+        <!-- Floating Crystal Embers Canvas -->
+        <canvas id="landingEmberCanvas" class="absolute inset-0 w-full h-full z-[2] pointer-events-none"></canvas>
         <!-- Subtle Ambient Glow -->
         <div data-gsap-parallax="1" class="absolute -top-24 -right-24 w-96 h-96 bg-[#700B1A]/5 rounded-full blur-3xl pointer-events-none z-[1]"></div>
         <div data-gsap-parallax="-1" class="absolute -bottom-24 -left-24 w-80 h-80 bg-[#700B1A]/5 rounded-full blur-3xl pointer-events-none z-[1]"></div>
@@ -374,9 +397,6 @@
 @endsection
 
 @push('scripts')
-<!-- Three.js (r134) & Vanta.js NET -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
 <!-- Rough Notation -->
 <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
 <!-- Lenis Smooth Scroll + GSAP & ScrollTrigger -->
@@ -389,39 +409,68 @@ document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
-    // 0. VANTA.NET SYSTEMATIC BRAND BACKGROUND (HERO)
-    const vantaContainer = document.getElementById('vanta-hero-bg');
-    let vantaEffect = null;
-    if (vantaContainer && typeof VANTA !== 'undefined' && typeof VANTA.NET === 'function') {
-        try {
-            const isInitiallyDark = document.documentElement.classList.contains('theme-dark');
-            vantaEffect = VANTA.NET({
-                el: vantaContainer,
-                mouseControls: true,
-                touchControls: true,
-                gyroControls: false,
-                minHeight: 200.00,
-                minWidth: 200.00,
-                scale: 1.00,
-                scaleMobile: 1.00,
-                color: isInitiallyDark ? 0xe11d48 : 0x700b1a,
-                backgroundColor: isInitiallyDark ? 0x10131c : 0xfaf8f8,
-                points: 10.00,
-                maxDistance: 21.00,
-                spacing: 17.00,
-                showDots: true,
-            });
-            window.addEventListener('metascout:theme-change', (e) => {
-                if (!vantaEffect || typeof vantaEffect.setOptions !== 'function') return;
-                const dark = e.detail?.theme === 'dark';
-                vantaEffect.setOptions({
-                    color: dark ? 0xe11d48 : 0x700b1a,
-                    backgroundColor: dark ? 0x10131c : 0xfaf8f8,
-                });
-            });
-            window.addEventListener('beforeunload', () => vantaEffect && vantaEffect.destroy(), { once: true });
-        } catch (err) {
-            // Fallback diam-diam ke gradient hero statis jika WebGL tidak tersedia
+    // 0. HERO PARALLAX & FLOATING CRYSTAL EMBERS
+    const heroSection = document.getElementById('landingHeroSection');
+    const heroParallaxLayer = document.getElementById('landingHeroParallaxLayer');
+    const emberCanvas = document.getElementById('landingEmberCanvas');
+
+    if (heroSection && heroParallaxLayer) {
+        heroSection.addEventListener('mousemove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
+            const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
+            heroParallaxLayer.style.transform = `translate3d(${(-nx * 16).toFixed(1)}px, ${(-ny * 10).toFixed(1)}px, 0) scale(1.06)`;
+        }, { passive: true });
+        heroSection.addEventListener('mouseleave', () => {
+            heroParallaxLayer.style.transform = 'translate3d(0px, 0px, 0) scale(1.06)';
+        });
+    }
+
+    if (emberCanvas) {
+        const ctx = emberCanvas.getContext('2d');
+        if (ctx) {
+            let sparks = [];
+            const resizeCanvas = () => {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = emberCanvas.clientWidth;
+                const h = emberCanvas.clientHeight;
+                emberCanvas.width = w * dpr;
+                emberCanvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                sparks = Array.from({ length: 30 }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 1 + Math.random() * 2,
+                    vy: -(0.22 + Math.random() * 0.52),
+                    vx: (Math.random() - 0.5) * 0.35,
+                    alpha: 0.28 + Math.random() * 0.52,
+                    hue: Math.random() > 0.42 ? '192, 132, 252' : '251, 113, 133',
+                }));
+            };
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas, { passive: true });
+
+            const drawEmbers = () => {
+                const w = emberCanvas.clientWidth;
+                const h = emberCanvas.clientHeight;
+                ctx.clearRect(0, 0, w, h);
+                for (const s of sparks) {
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    if (s.y < -8) {
+                        s.y = h + 6;
+                        s.x = Math.random() * w;
+                    }
+                    if (s.x < -8) s.x = w + 6;
+                    if (s.x > w + 8) s.x = -6;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${s.hue}, ${s.alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(drawEmbers);
+            };
+            requestAnimationFrame(drawEmbers);
         }
     }
 

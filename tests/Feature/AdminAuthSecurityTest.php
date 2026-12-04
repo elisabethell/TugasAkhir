@@ -22,6 +22,11 @@ test('login page renders clean inputs without autofill or hardcoded credentials'
     expect($content)->not->toContain('value="1234"');
     expect($content)->not->toContain('value="{{ old(\'login_id\', \'admin@metascout.gg\') }}"');
 
+    // Verify clean placeholders & removed Security PIN field
+    expect($content)->toContain('placeholder="Masukkan ID"')
+        ->and($content)->toContain('placeholder="Masukkan Password"')
+        ->and($content)->not->toContain('Security PIN');
+
     // Verify autocomplete protection exists
     expect($content)->toContain('autocomplete="off"');
     expect($content)->toContain('autocomplete="new-password"');
@@ -130,4 +135,44 @@ test('admin logout properly invalidates session and redirects to home', function
     $response->assertRedirect('/home');
     $response->assertSessionMissing('admin_logged_in');
     $response->assertSessionMissing('admin_user');
+});
+
+test('admin cannot reset password with wrong recovery key', function () {
+    $user = User::create([
+        'name' => 'pocaqt',
+        'email' => 'pocaqt@gmail.com',
+        'password' => Hash::make('OldPassword123!'),
+    ]);
+
+    $response = $this->from('/forgot-password')->post('/forgot-password', [
+        'login_id' => 'pocaqt@gmail.com',
+        'recovery_key' => 'WRONG-KEY',
+        'password' => 'NewStrongPass123!',
+        'password_confirmation' => 'NewStrongPass123!',
+    ]);
+
+    $response->assertRedirect('/forgot-password')->assertSessionHas('error');
+    $user->refresh();
+    expect(Hash::check('OldPassword123!', $user->password))->toBeTrue();
+});
+
+test('admin can reset password directly with valid recovery key', function () {
+    $user = User::create([
+        'name' => 'pocaqt',
+        'email' => 'pocaqt@gmail.com',
+        'password' => Hash::make('12345678'),
+    ]);
+
+    config()->set('auth.admin.recovery_key', 'METASCOUT-2026');
+
+    $response = $this->post('/forgot-password', [
+        'login_id' => 'pocaqt@gmail.com',
+        'recovery_key' => 'METASCOUT-2026',
+        'password' => 'NewResetPass123!',
+        'password_confirmation' => 'NewResetPass123!',
+    ]);
+
+    $response->assertRedirect('/login')->assertSessionHas('success');
+    $user->refresh();
+    expect(Hash::check('NewResetPass123!', $user->password))->toBeTrue();
 });

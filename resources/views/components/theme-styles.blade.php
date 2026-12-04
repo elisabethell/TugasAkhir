@@ -204,10 +204,10 @@
     }
     /* Landing hero veil & ambient blend in dark mode */
     html.theme-dark .landing-hero-surface {
-        background: linear-gradient(135deg, #131620 0%, #10131C 60%, rgba(159, 18, 57, 0.16) 100%) !important;
+        background: #0B0D13 !important;
     }
     html.theme-dark .landing-hero-veil {
-        background: linear-gradient(to right, rgba(19, 22, 32, 0.90), rgba(16, 19, 28, 0.60), transparent) !important;
+        background: linear-gradient(95deg, rgba(11, 13, 19, 0.92) 0%, rgba(11, 13, 19, 0.68) 48%, rgba(11, 13, 19, 0.24) 100%) !important;
     }
     html.theme-dark #rough-draft-pick {
         color: #FFFFFF !important;

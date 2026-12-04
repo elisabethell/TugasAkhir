@@ -105,9 +105,9 @@
                 </div>
             @endif
 
-            @if(session('info'))
-                <div class="bg-gray-100 border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl px-3.5 py-2.5">
-                    {{ session('info') }}
+            @if(session('info') || session('status') || session('success'))
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl px-3.5 py-2.5">
+                    {{ session('success') ?? session('status') ?? session('info') }}
                 </div>
             @endif
 
@@ -115,9 +115,9 @@
             <form action="{{ route('login.post') }}" method="POST" autocomplete="off" class="space-y-4">
                 @csrf
 
-                <!-- ID Akun / Email -->
+                <!-- ID Akun -->
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1.5">ID Akun / Email Terdaftar</label>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">ID Akun</label>
                     <div class="relative flex items-center">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -129,14 +129,14 @@
                                value="{{ old('login_id') }}" 
                                autocomplete="off"
                                required
-                               placeholder="admin atau admin@metascout.gg" 
+                               placeholder="Masukkan ID" 
                                class="w-full bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl py-2.5 pl-10 pr-3 text-xs font-medium text-[#18181B] placeholder-gray-400 focus:outline-none focus:border-[#700B1A] transition">
                     </div>
                 </div>
 
                 <!-- Password -->
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Kata Sandi (Password)</label>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Password</label>
                     <div class="relative flex items-center">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -148,7 +148,7 @@
                                name="password" 
                                autocomplete="new-password"
                                required
-                               placeholder="••••••••••••" 
+                               placeholder="Masukkan Password" 
                                class="w-full bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl py-2.5 pl-10 pr-10 text-xs font-medium text-[#18181B] placeholder-gray-400 focus:outline-none focus:border-[#700B1A] transition">
                         <button type="button" 
                                 onclick="togglePasswordVisibility()" 
@@ -161,32 +161,14 @@
                     </div>
                 </div>
 
-                <!-- Security PIN -->
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Security PIN</label>
-                    <div class="relative flex items-center">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                            </svg>
-                        </span>
-                        <input type="password" 
-                               name="pin" 
-                               autocomplete="off"
-                               maxlength="6"
-                               placeholder="Opsional: kode authenticator (PIN)" 
-                               class="w-full bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl py-2.5 pl-10 pr-3 text-xs font-medium text-[#18181B] placeholder-gray-400 focus:outline-none focus:border-[#700B1A] transition">
-                    </div>
-                </div>
-
                 <!-- Remember & Forgot -->
                 <div class="flex items-center justify-between text-[11px] pt-1">
                     <label class="flex items-center gap-2 cursor-pointer font-medium text-gray-600">
                         <input type="checkbox" name="remember" checked class="accent-[#700B1A] rounded">
                         <span>Ingat sesi perangkat ini (30 hari)</span>
                     </label>
-                    <a href="#" class="font-extrabold text-[#700B1A] hover:underline">
-                        Lupa Kredensial?
+                    <a href="{{ route('password.request') }}" class="font-extrabold text-[#700B1A] hover:underline">
+                        Lupa Password?
                     </a>
                 </div>
 

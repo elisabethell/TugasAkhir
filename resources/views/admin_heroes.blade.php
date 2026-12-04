@@ -27,17 +27,12 @@
         </div>
     @endif
 
-    <!-- 3. BREADCRUMBS & STATUS -->
+    <!-- 3. BREADCRUMBS -->
     <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
         <div class="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
             <span>ADMIN</span>
             <span>/</span>
             <span class="text-[#700B1A] font-extrabold">MANAJEMEN HERO</span>
-        </div>
-
-        <div class="flex items-center gap-2 text-[11px] font-extrabold text-[#700B1A] bg-[#FCECEE] border border-[#F8B4BD] rounded-full px-3.5 py-1 shadow-sm">
-            <span class="w-2 h-2 rounded-full bg-[#700B1A]"></span>
-            <span>DATA HERO: LIQUIPEDIA API SYNCHRONIZED</span>
         </div>
     </div>
 

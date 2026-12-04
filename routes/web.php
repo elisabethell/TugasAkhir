@@ -60,6 +60,9 @@ Route::get('/matches', [DatasetController::class, 'index'])->name('matches');
 // ==========================================
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
+Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'resetPasswordWithRecoveryKey'])->middleware('throttle:5,1')->name('password.recovery');
+Route::redirect('/reset-password', '/forgot-password');
 Route::post('/admin/request-access', [AuthController::class, 'requestAccess'])->middleware('throttle:5,1')->name('admin.request.access');
 Route::get('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout.post');
