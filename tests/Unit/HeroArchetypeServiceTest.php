@@ -145,7 +145,7 @@ class HeroArchetypeServiceTest extends TestCase
         $this->assertArrayHasKey('archetype_label', $dna['top_heroes'][0]);
     }
 
-    public function test_rbr_enemy_identity_alerts_and_power_spikes_use_coach_archetype_rules(): void
+    public function test_power_spikes_are_purely_empirical_without_hardcoded_baseline(): void
     {
         \App\Services\CsvDataService::clearCache();
         HeroArchetypeService::clearCache();
@@ -153,40 +153,36 @@ class HeroArchetypeServiceTest extends TestCase
         Hero::create(['hero_id' => 'u1', 'hero_name' => 'Uranus', 'class' => 'Tank', 'role_1' => 'Tank', 'laning' => 'EXP Lane', 'lane_1' => 'EXP Lane', 'specialty' => ['Regen'], 'sustainability' => 10, 'attack_power' => 3, 'crowd_control' => 1, 'mobility' => 5, 'lane_control' => 5]);
         Hero::create(['hero_id' => 'n1', 'hero_name' => 'Nolan', 'class' => 'Assassin', 'role_1' => 'Assassin', 'laning' => 'Jungle', 'lane_1' => 'Jungle', 'specialty' => ['Chase', 'Burst'], 'sustainability' => 4, 'attack_power' => 8, 'crowd_control' => 2, 'mobility' => 8, 'lane_control' => 2]);
         Hero::create(['hero_id' => 'v1', 'hero_name' => 'Valir', 'class' => 'Mage', 'role_1' => 'Mage', 'laning' => 'Mid Lane', 'lane_1' => 'Mid Lane', 'specialty' => ['Damage', 'Guard'], 'sustainability' => 3, 'attack_power' => 6, 'crowd_control' => 6, 'mobility' => 1, 'lane_control' => 4]);
-        Hero::create(['hero_id' => 'p1', 'hero_name' => 'Paquito', 'class' => 'Fighter / Assassin', 'role_1' => 'Fighter', 'role_2' => 'Assassin', 'laning' => 'EXP Lane', 'lane_1' => 'EXP Lane', 'specialty' => ['Chase', 'Damage'], 'sustainability' => 5, 'attack_power' => 7, 'crowd_control' => 4, 'mobility' => 6, 'lane_control' => 6]);
-        Hero::create(['hero_id' => 'm1', 'hero_name' => 'Marcel', 'class' => 'Support', 'role_1' => 'Support', 'laning' => 'Roam', 'lane_1' => 'Roam', 'specialty' => ['Crowd Control', 'Support'], 'sustainability' => 6, 'attack_power' => 2, 'crowd_control' => 9, 'mobility' => 3, 'lane_control' => 1]);
 
+        // 1. Ketika 0 match di database, empirical_spike harus null (tidak dikarang dari list hardcode)
         $csv = app(\App\Services\CsvDataService::class);
+        $emptySpikes = $csv->getEmpiricalPowerSpikes();
+        $this->assertNull($emptySpikes['Nolan']['empirical_spike']);
+        $this->assertEquals(0, $emptySpikes['Nolan']['total_samples']);
+
+        // 2. Setelah ada >= 2 match nyata dengan durasi early (<13m) yang dimenangkan Nolan, empirical_spike terhitung dari data
+        $dataset = MatchDataset::create([
+            'match_id' => 'm_spike_1', 'team_1_name' => 'Alter Ego', 'team_2_name' => 'ONIC',
+            'team_1_score' => 2, 'team_2_score' => 0, 'stage_name' => 'Regular Season',
+        ]);
+        MatchGame::create([
+            'match_dataset_id' => $dataset->id, 'match_id' => 'm_spike_1', 'game_number' => 1,
+            'duration' => '11:20', 'team_1_picks' => ['Nolan', 'Valir'], 'team_2_picks' => ['Uranus'],
+            'team_1_status' => 'W', 'team_2_status' => 'L', 'team_1_side' => 'Blue', 'team_2_side' => 'Red',
+        ]);
+        MatchGame::create([
+            'match_dataset_id' => $dataset->id, 'match_id' => 'm_spike_1', 'game_number' => 2,
+            'duration' => '12:05', 'team_1_picks' => ['Nolan', 'Valir'], 'team_2_picks' => ['Uranus'],
+            'team_1_status' => 'W', 'team_2_status' => 'L', 'team_1_side' => 'Blue', 'team_2_side' => 'Red',
+        ]);
+
+        \App\Services\CsvDataService::clearCache();
         $spikes = $csv->getEmpiricalPowerSpikes();
         $this->assertEquals('Early Game', $spikes['Nolan']['empirical_spike']);
-        $this->assertEquals('Early Game', $spikes['Valir']['empirical_spike']);
-        $this->assertEquals('Early Game', $spikes['Paquito']['empirical_spike']);
-        $this->assertEquals('Mid Game', $spikes['Uranus']['empirical_spike']);
+        $this->assertEquals(2, $spikes['Nolan']['early_games']);
+        $this->assertEquals(100.0, $spikes['Nolan']['early_wr']);
 
-        $inference = app(\App\Services\DraftInferenceService::class);
-        $res = $inference->evaluateDraft(
-            allyTeam: [],
-            enemyTeam: ['Uranus', 'Nolan', 'Valir', 'Paquito', 'Marcel'],
-            bannedHeroes: [],
-            allyLanes: [],
-            enemyLanes: ['EXP', 'JGL', 'MID', 'EXP', 'ROAM'],
-            teamName: ''
-        );
-
-        // Gaya main harus terbaca Burst / Nuker & Pick-Off Ambush, bukan Flex & Balanced
-        $this->assertEquals('Burst / Nuker & Pick-Off Ambush', $res['draft_identity']['enemy']['archetype']);
-
-        // Alert komposisi lawan harus mendeteksi Tanpa DPS, Duplikasi Lane EXP, & Lane Control rendah
-        $alertIds = array_column($res['composition_alerts']['enemy'], 'rule_id');
-        $this->assertContains('RBR-COMP-03', $alertIds);
-        $this->assertContains('RBR-LANE-01', $alertIds);
-        $this->assertContains('RBR-ATTR-LOW', $alertIds);
-
-        // Power spike dominan Early
-        $this->assertEquals('Early', $res['power_spikes']['enemy']['dominant']);
-
-        // Rule RBR-CTR-01 (Nolan mob=8) & RBR-CTR-02 (Uranus sus=10) menyala otomatis
-        $this->assertTrue($res['rule_evaluations']['RBR-CTR-01']['fired']);
-        $this->assertTrue($res['rule_evaluations']['RBR-CTR-02']['fired']);
+        \App\Services\CsvDataService::clearCache();
+        HeroArchetypeService::clearCache();
     }
 }

@@ -558,6 +558,31 @@
      * 2. Daftar Game: Badge W (hijau) / L (merah), 5 hero pick Tim 1, durasi di tengah, 5 hero pick Tim 2
      * 3. Bagian Bans collapsible dengan tombol Show / Hide Bans
      */
+    function escHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function safeModalImgSrc(url, fallback = '') {
+        const s = String(url ?? '').trim();
+        return /^(https?:\/\/|\/images\/)/i.test(s) ? escHtml(s) : escHtml(fallback);
+    }
+
+    function onModalHeroImgError(imgEl) {
+        imgEl.onerror = null;
+        const heroName = imgEl.getAttribute('data-hero-name') || imgEl.alt || 'Hero';
+        const cl = heroName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (heroPortraitsMap[cl]) {
+            imgEl.src = heroPortraitsMap[cl];
+        } else {
+            imgEl.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(heroName)}&background=700B1A&color=fff`;
+        }
+    }
+
     function showMatchModal(matchId) {
         const match = matchesData.find(m => m.id === matchId);
         if (!match) return;
@@ -569,18 +594,21 @@
             ? `${match.simple_date} • ${match.simple_time}` 
             : (match.formatted_date_time || 'MPL Indonesia Season 18');
 
-        const team1Logo = match.team_1_logo || getTeamLogoJS(match.team_1_name);
-        const team2Logo = match.team_2_logo || getTeamLogoJS(match.team_2_name);
+        const team1Logo = safeModalImgSrc(match.team_1_logo || getTeamLogoJS(match.team_1_name), '');
+        const team2Logo = safeModalImgSrc(match.team_2_logo || getTeamLogoJS(match.team_2_name), '');
+        const team1Safe = escHtml(match.team_1_name);
+        const team2Safe = escHtml(match.team_2_name);
+        const stageSafe = escHtml(match.formatted_stage_name || 'Match Series');
 
         let html = `
             <!-- 1. HEADER MODAL: Tanggal/Jam, Logo & Nama Tim 1 vs Tim 2, Skor Akhir -->
             <div class="space-y-3">
                 <div class="flex items-center justify-between">
                     <div class="bg-[#F4F4F5] text-gray-800 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-2xs">
-                        ${dateHeader}
+                        ${escHtml(dateHeader)}
                     </div>
                     <div class="text-[11px] font-extrabold uppercase text-[#700B1A] bg-[#FCECEE] border border-[#F8B4BD] px-2.5 py-0.5 rounded-full mr-10 sm:mr-12">
-                        ${match.formatted_stage_name || 'Match Series'}
+                        ${stageSafe}
                     </div>
                 </div>
 
@@ -590,13 +618,13 @@
                     <div class="flex items-center gap-2.5 flex-1 justify-start min-w-0">
                         ${team1Logo ? `
                             <img src="${team1Logo}" 
-                                 alt="${match.team_1_name}" 
+                                 alt="${team1Safe}" 
                                  class="w-8 h-8 sm:w-10 sm:h-10 object-contain flex-shrink-0" 
                                  onerror="this.style.display='none';">
                         ` : ''}
                         <div class="min-w-0">
                             <span class="font-black text-sm sm:text-base text-gray-900 block truncate">
-                                ${match.team_1_name}
+                                ${team1Safe}
                             </span>
                             ${team1IsWinner ? '<span class="text-[9px] font-black uppercase text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">WINNER</span>' : ''}
                         </div>
@@ -605,12 +633,12 @@
                     <!-- Skor & Format (Bo3 / Bo5 / Bo7) -->
                     <div class="text-center px-2 flex-shrink-0">
                         <div class="flex items-center justify-center gap-2 text-xl sm:text-2xl font-mono font-black text-[#18181B]">
-                            <span>${match.team_1_score}</span>
+                            <span>${Number(match.team_1_score ?? 0)}</span>
                             <span class="text-gray-400 font-light">:</span>
-                            <span>${match.team_2_score}</span>
+                            <span>${Number(match.team_2_score ?? 0)}</span>
                         </div>
                         <div class="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider mt-0.5">
-                            ${strtoupper(match.best_of || 'Bo3')}
+                            ${escHtml(strtoupper(match.best_of || 'Bo3'))}
                         </div>
                     </div>
 
@@ -618,13 +646,13 @@
                     <div class="flex items-center gap-2.5 flex-1 justify-end min-w-0 text-right">
                         <div class="min-w-0">
                             <span class="font-black text-sm sm:text-base text-gray-900 block truncate">
-                                ${match.team_2_name}
+                                ${team2Safe}
                             </span>
                             ${!team1IsWinner && match.team_2_score > match.team_1_score ? '<span class="text-[9px] font-black uppercase text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">WINNER</span>' : ''}
                         </div>
                         ${team2Logo ? `
                             <img src="${team2Logo}" 
-                                 alt="${match.team_2_name}" 
+                                 alt="${team2Safe}" 
                                  class="w-8 h-8 sm:w-10 sm:h-10 object-contain flex-shrink-0" 
                                  onerror="this.style.display='none';">
                         ` : ''}
@@ -696,19 +724,21 @@
                 const renderHeroPicks = (details, sideColor) => {
                     let hHtml = `<div class="flex items-center gap-1">`;
                     details.forEach(d => {
-                        const portrait = resolveHeroImg(d.hero_name, d.hero_portrait);
+                        const portrait = safeModalImgSrc(resolveHeroImg(d.hero_name, d.hero_portrait), '');
+                        const heroSafe = escHtml(d.hero_name);
                         const borderColor = sideColor === 'Red' ? 'border-red-400' : 'border-blue-400';
 
                         hHtml += `
-                            <div class="relative group/h flex-shrink-0" title="${d.hero_name}">
+                            <div class="relative group/h flex-shrink-0" title="${heroSafe}">
                                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-md border-2 ${borderColor} overflow-hidden bg-gray-100 shadow-2xs">
                                     <img src="${portrait}" 
-                                         alt="${d.hero_name}" 
+                                         alt="${heroSafe}" 
+                                         data-hero-name="${heroSafe}"
                                          class="w-full h-full object-cover"
-                                         onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name)}&background=700B1A&color=fff'; }">
+                                         onerror="onModalHeroImgError(this)">
                                 </div>
                                 <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 hidden group-hover/h:block bg-gray-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-40 pointer-events-none">
-                                    ${d.hero_name}
+                                    ${heroSafe}
                                 </div>
                             </div>
                         `;
@@ -735,7 +765,7 @@
                         <div class="text-center px-1 flex-shrink-0 min-w-[78px]">
                             <div class="text-[10px] font-extrabold text-gray-400 uppercase">Game ${gNum}</div>
                             <div class="font-mono font-black text-xs text-gray-900">
-                                ${game.duration ? game.duration : '-'}
+                                ${escHtml(game.duration ? game.duration : '-')}
                             </div>
                             ${gameVodUrl ? `
                                 <a href="${gameVodUrl}"
@@ -811,17 +841,19 @@
             const renderHeroBans = (details, alignEnd = false) => {
                 let bHtml = `<div class="flex items-center gap-1 ${alignEnd ? 'justify-end' : 'justify-start'} min-w-[125px] sm:min-w-[155px]">`;
                 details.forEach(d => {
-                    const portrait = resolveHeroImg(d.hero_name, d.hero_portrait);
+                    const portrait = safeModalImgSrc(resolveHeroImg(d.hero_name, d.hero_portrait), '');
+                    const heroSafe = escHtml(d.hero_name);
                     bHtml += `
-                        <div class="relative group/b flex-shrink-0" title="${d.hero_name}">
+                        <div class="relative group/b flex-shrink-0" title="${heroSafe}">
                             <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-md border border-gray-300 overflow-hidden bg-gray-100 shadow-2xs grayscale hover:grayscale-0 transition">
                                 <img src="${portrait}" 
-                                     alt="${d.hero_name}" 
+                                     alt="${heroSafe}" 
+                                     data-hero-name="${heroSafe}"
                                      class="w-full h-full object-cover"
-                                     onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name)}&background=700B1A&color=fff'; }">
+                                     onerror="onModalHeroImgError(this)">
                             </div>
                             <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 hidden group-hover/b:block bg-gray-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-50 pointer-events-none">
-                                ${d.hero_name}
+                                ${heroSafe}
                             </div>
                         </div>
                     `;

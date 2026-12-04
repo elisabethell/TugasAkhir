@@ -4,25 +4,21 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Services\CsvDataService;
-use App\Services\RbrInferenceEngine;
 use App\Services\DraftRecommendationService;
 use App\Services\TeamDraftDnaService;
 
 class DraftController extends Controller
 {
     protected CsvDataService $csvService;
-    protected RbrInferenceEngine $engine;
     protected DraftRecommendationService $inferenceService;
     protected TeamDraftDnaService $teamDnaService;
 
     public function __construct(
         CsvDataService $csvService,
-        RbrInferenceEngine $engine,
         DraftRecommendationService $inferenceService,
         TeamDraftDnaService $teamDnaService
     ) {
         $this->csvService = $csvService;
-        $this->engine = $engine;
         $this->inferenceService = $inferenceService;
         $this->teamDnaService = $teamDnaService;
     }
@@ -61,42 +57,14 @@ class DraftController extends Controller
             $heroPortraits[$h->clean_key] = $h->portrait;
         }
 
-        // Ambil kalkulasi Power Spike empiris langsung dari dataset turnamen resmi MPL ID Season 18 (Liquipedia API)
+        // Ambil kalkulasi Power Spike empiris langsung dari dataset turnamen resmi MPL ID Season 18 (match_games)
         $powerSpikesMap = $this->csvService->getEmpiricalPowerSpikes();
 
-        // Membaca aturan hasil olahan Python engine (rbr_rules_generated.json)
-        $rbrGenerated = [];
-        $rbrJsonPath = database_path('data/rbr_rules_generated.json');
-        if (file_exists($rbrJsonPath)) {
-            $jsonDecoded = json_decode(file_get_contents($rbrJsonPath), true);
-            $rbrGenerated = $jsonDecoded['rbr_rules'] ?? [];
-        }
-
-        $knownMagic = [
-            'harith', 'yve', 'valentina', 'pharsa', 'xavier', 'alice', 'cecilion',
-            'kagura', 'kadita', 'lylia', 'zhuxin', 'zetian', 'lunox', 'esmeralda',
-            'gusion', 'aamon', 'karina', 'joy', 'julian', 'guinevere', 'silvanna',
-            'phoveus', 'baxia', 'gloo', 'hylos', 'belerick', 'mathilda', 'angela',
-            'diggie', 'estes', 'floryn', 'rafaela', 'carmilla', 'kaja', 'faramis',
-            'cyclops', 'eudora', 'gord', 'harley', 'vale', 'vexana', 'novaria'
-        ];
-        $knownMixed = ['karrie', 'edith', 'natan', 'kimmy', 'lesley', 'bane', 'paquito', 'alpha'];
-
-        // Data JSON picker hero untuk frontend JS dengan damage type, power spike, atribut Coach & archetype RBR
-        $archetypeCatalog = app(\App\Services\HeroArchetypeService::class)->classifyAll();
-        $pickerHeroes = $heroes->map(function($h) use ($knownMagic, $knownMixed, $powerSpikesMap, $archetypeCatalog) {
-            $nameLower = strtolower($h->hero_name);
-            $classLower = strtolower($h->class ?: $h->primary_class);
-            $dmgType = 'Physical';
-            if (in_array($nameLower, $knownMagic) || str_contains($classLower, 'mage') || str_contains($classLower, 'support')) {
-                $dmgType = 'Magic';
-            } elseif (in_array($nameLower, $knownMixed)) {
-                $dmgType = 'Mixed';
-            }
-
+        // Data JSON picker hero untuk frontend JS murni dari atribut database & statistik turnamen
+        $pickerHeroes = $heroes->map(function($h) use ($powerSpikesMap) {
+            $dmgType = $this->csvService->resolveHeroDamageType($h) ?? 'Physical';
             $spikeInfo = $powerSpikesMap[$h->hero_name] ?? null;
-            $spike = $spikeInfo['empirical_spike'] ?? (str_contains($classLower, 'marksman') ? 'Late Game Scaler' : (str_contains($classLower, 'tank') ? 'Early Game' : 'Mid Game'));
-            $arch = $archetypeCatalog[$nameLower] ?? null;
+            $spike = $spikeInfo['empirical_spike'] ?? null;
             $specialties = array_values(array_filter(is_array($h->specialties ?? null) ? $h->specialties : []));
 
             return [
@@ -114,12 +82,6 @@ class DraftController extends Controller
                     'crowd_control'  => (int) ($h->crowd_control ?? 5),
                     'mobility'       => (int) ($h->mobility ?? 5),
                     'lane_control'   => (int) ($h->lane_control ?? 5),
-                ],
-                'archetype' => [
-                    'primary'    => $arch['primary_archetype'] ?? ($h->primary_class ?? 'Hero'),
-                    'coach_label'=> $arch['coach_label'] ?? ($h->primary_class ?? 'Hero'),
-                    'combat'     => $arch['combat_archetypes'] ?? [],
-                    'tactical'   => $arch['tactical_functions'] ?? [],
                 ],
             ];
         });
@@ -187,7 +149,7 @@ class DraftController extends Controller
             ];
         }
 
-        // 3. Evaluasi Forward Chaining RBR Dinamis untuk Draft Awal (SAW + Bayesian Shrinkage)
+        // 3. Evaluasi SAW + Bayesian Shrinkage untuk Draft Awal
         $initialInference = $this->inferenceService->evaluateDraft(teamName: '');
         $recSource = $initialInference['saw_recommendations'] ?? $initialInference['recommendations'];
         $defaultPicks = array_map(function($rec) {
@@ -199,146 +161,47 @@ class DraftController extends Controller
                 'priority'      => $totalScore >= 75.0 ? 'P1' : ($totalScore >= 50.0 ? 'P2' : 'P3'),
                 'progress'      => (int) min(98, max(25, round($totalScore))),
                 'subtitle_type' => 'META',
-                'subtitle_hero' => 'Prioritas Awal Meta S18 (Hybrid SAW)',
+                'subtitle_hero' => 'Hybrid SAW + Bayesian Shrinkage',
                 'win_rate'      => ($rec['breakdown']['data']['win_rate'] ?? 50) . '%',
-                'rbr_id'        => 'RBR-GEN-01',
-                'rbr_confidence'=> $rec['confidence'] ?? (number_format($totalScore, 1) . '%'),
-                'rbr_rationale' => $rec['alasan_ringkas'] ?? 'Rekomendasi Hybrid SAW + Bayesian Shrinkage Turnamen MPL ID S18',
+                'rationale'     => $rec['alasan_ringkas'] ?? '',
             ]);
         }, $recSource);
 
-        // 4. Default Rekomendasi Ban (Hero prioritas ban turnamen tertinggi)
-        $defaultBans = [
-            [
-                'hero'          => 'Gloo',
-                'role'          => 'Tank',
-                'score'         => '8.7',
-                'priority'      => 'P1',
-                'progress'      => 87,
-                'portrait'      => $this->csvService->resolveHeroPortrait('Gloo'),
-                'subtitle_type' => 'THR',
-                'subtitle_hero' => 'High Tournament Ban (84.1%)',
-                'ban_rate'      => '84.1%',
-                'rbr_rationale' => 'Prioritas ban #1 turnamen MPL ID S18 karena disrupsi split formasi yang mematikan.',
-            ],
-            [
-                'hero'          => 'Hayabusa',
-                'role'          => 'Assassin',
-                'score'         => '6.2',
-                'priority'      => 'P2',
-                'progress'      => 62,
-                'portrait'      => $this->csvService->resolveHeroPortrait('Hayabusa'),
-                'subtitle_type' => 'THR',
-                'subtitle_hero' => 'High Tournament Ban (72.5%)',
-                'ban_rate'      => '72.5%',
-                'rbr_rationale' => 'Assassin single-target burst dengan keunggulan isolasi pick-off instan.',
-            ],
-            [
-                'hero'          => 'Harith',
-                'role'          => 'Mage / Marksman',
-                'score'         => '9.1',
-                'priority'      => 'P1',
-                'progress'      => 91,
-                'portrait'      => $this->csvService->resolveHeroPortrait('Harith'),
-                'subtitle_type' => 'THR',
-                'subtitle_hero' => 'High Tournament Ban (91.3%)',
-                'ban_rate'      => '91.3%',
-                'rbr_rationale' => 'Hero tier S kontestasi ban mutlak di fase reguler dan playoff MPL.',
-            ],
-            [
-                'hero'          => 'Fanny',
-                'role'          => 'Assassin',
-                'score'         => '6.5',
-                'priority'      => 'P2',
-                'progress'      => 65,
-                'portrait'      => $this->csvService->resolveHeroPortrait('Fanny'),
-                'subtitle_type' => 'THR',
-                'subtitle_hero' => 'High Tournament Ban (65.2%)',
-                'ban_rate'      => '65.2%',
-                'rbr_rationale' => 'Mobilitas kabel baja lintas lane yang sangat menekan tempo rotasi tim.',
-            ],
-            [
-                'hero'          => 'Ling',
-                'role'          => 'Assassin',
-                'score'         => '5.9',
-                'priority'      => 'P2',
-                'progress'      => 59,
-                'portrait'      => $this->csvService->resolveHeroPortrait('Ling'),
-                'subtitle_type' => 'THR',
-                'subtitle_hero' => 'High Tournament Ban (59.4%)',
-                'ban_rate'      => '59.4%',
-                'rbr_rationale' => 'Penguasaan wall walk dan invasi objektif retribution berkecepatan tinggi.',
-            ],
-            [
-                'hero'          => 'Nolan',
-                'role'          => 'Assassin',
-                'score'         => '5.5',
-                'priority'      => 'P2',
-                'progress'      => 55,
-                'portrait'      => $this->csvService->resolveHeroPortrait('Nolan'),
-                'subtitle_type' => 'THR',
-                'subtitle_hero' => 'High Tournament Ban (55.1%)',
-                'ban_rate'      => '55.1%',
-                'rbr_rationale' => 'Fast jungler rift burst dengan cooldown ultimate cepat pembalik momentum.',
-            ],
-            [
-                'hero'          => 'Mathilda',
-                'role'          => 'Support / Assassin',
-                'score'         => '5.2',
-                'priority'      => 'P2',
-                'progress'      => 52,
-                'portrait'      => $this->csvService->resolveHeroPortrait('Mathilda'),
-                'subtitle_type' => 'THR',
-                'subtitle_hero' => 'High Tournament Ban (52.2%)',
-                'ban_rate'      => '52.2%',
-                'rbr_rationale' => 'Guiding Wind mobilitas tim dan inisiasi Circling Eagle yang sulit dihentikan.',
-            ],
-            [
-                'hero'          => 'Valentina',
-                'role'          => 'Mage',
-                'score'         => '5.0',
-                'priority'      => 'P2',
-                'progress'      => 50,
-                'portrait'      => $this->csvService->resolveHeroPortrait('Valentina'),
-                'subtitle_type' => 'THR',
-                'subtitle_hero' => 'High Tournament Ban (50.7%)',
-                'ban_rate'      => '50.7%',
-                'rbr_rationale' => 'Pencuri ultimate fleksibel yang merusak rencana strategi kombo lawan.',
-            ],
-        ];
+        // 4. Default Bans murni dihitung dari statistik ban nyata turnamen di match_games (kosong bila tidak ada data)
+        $bannedStats = array_values(array_filter($tournamentStats, fn($s) => ($s['bans'] ?? 0) > 0));
+        usort($bannedStats, fn($a, $b) => ($b['bans'] ?? 0) <=> ($a['bans'] ?? 0));
+        $defaultBans = array_map(function($s) {
+            $banRate = round((float) ($s['ban_rate'] ?? 0), 1);
+            return [
+                'hero'          => $s['name'],
+                'role'          => $s['role'] ?? 'Hero',
+                'score'         => number_format(min(10.0, max(1.0, $banRate / 10.0)), 1),
+                'priority'      => $banRate >= 50.0 ? 'P1' : 'P2',
+                'progress'      => (int) min(100, round($banRate)),
+                'portrait'      => $s['portrait'],
+                'subtitle_type' => 'BAN',
+                'subtitle_hero' => "Ban Turnamen ({$banRate}%)",
+                'ban_rate'      => $banRate . '%',
+            ];
+        }, array_slice($bannedStats, 0, 8));
 
-        // Normalisasi Default Bans
-        $defaultBans = array_map(function($b) use ($heroStatsLookup) {
-            $stat = $heroStatsLookup[$b['hero']] ?? null;
-            $b['ban_rate'] = $b['ban_rate'] ?? ($stat['ban_rate'] ?? '50.0%');
-            $b['rbr_rationale'] = $b['rbr_rationale'] ?? 'High Priority Ban berdasarkan kontestasi pro player turnamen MPL ID S18.';
-            return $b;
-        }, $defaultBans);
-
-        $specificRules = $this->getSpecificRules();
-
-        // Dataset metadata nyata untuk verifikasi sidang
-        $datasetTotalGames = 304;
-        $datasetLastUpdated = '13 November 2026';
+        // Dataset metadata nyata dari database
+        $datasetTotalGames = 0;
+        $datasetLastUpdated = null;
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('match_games')) {
-                $dbCount = \App\Models\MatchGame::whereNotNull('team_1_picks')
+                $datasetTotalGames = \App\Models\MatchGame::whereNotNull('team_1_picks')
                     ->where('team_1_picks', '!=', '[]')
                     ->where('team_1_picks', '!=', '')
                     ->count();
-                if ($dbCount > 0) {
-                    $datasetTotalGames = $dbCount;
-                }
                 $latestDateVal = \App\Models\MatchGame::latest('updated_at')->value('updated_at');
                 if ($latestDateVal) {
                     $datasetLastUpdated = \Carbon\Carbon::parse($latestDateVal)->translatedFormat('d F Y');
                 }
-            } else {
-                $datasetTotalGames = $this->csvService->getMatches()->count() ?: 215;
             }
         } catch (\Throwable $e) {
-            $datasetTotalGames = 215;
-            $datasetLastUpdated = '13 November 2026';
+            $datasetTotalGames = 0;
+            $datasetLastUpdated = null;
         }
 
         $allTeamsDna = $this->teamDnaService->getAllTeamsDna();
@@ -352,8 +215,6 @@ class DraftController extends Controller
             'heroStatsLookup',
             'defaultPicks',
             'defaultBans',
-            'specificRules',
-            'rbrGenerated',
             'powerSpikesMap',
             'datasetTotalGames',
             'datasetLastUpdated',
@@ -369,16 +230,31 @@ class DraftController extends Controller
 
     public function analyze(Request $request)
     {
-        $myTeam = (array) $request->input('my_team', $request->input('ally_team', $request->input('ally_heroes', [])));
-        $enemyTeam = (array) $request->input('enemy_team', $request->input('enemy_heroes', []));
-        $banned = (array) $request->input('banned', $request->input('bans', $request->input('banned_heroes', [])));
-        $map = $request->input('map', null);
-        $myLanes = (array) $request->input('my_lanes', $request->input('ally_lanes', []));
-        $enemyLanes = (array) $request->input('enemy_lanes', []);
+        $filterScalars = static fn ($items): array => array_values(array_filter(
+            (array) $items,
+            static fn ($v): bool => is_string($v) || is_int($v) || is_float($v)
+        ));
+        $filterScalarMap = static function ($items): array {
+            $out = [];
+            foreach ((array) $items as $k => $v) {
+                if ((is_string($k) || is_int($k)) && (is_string($v) || is_int($v) || is_float($v))) {
+                    $out[$k] = $v;
+                }
+            }
+            return $out;
+        };
+
+        $myTeam = $filterScalars($request->input('my_team', $request->input('ally_team', $request->input('ally_heroes', []))));
+        $enemyTeam = $filterScalars($request->input('enemy_team', $request->input('enemy_heroes', [])));
+        $banned = $filterScalars($request->input('banned', $request->input('bans', $request->input('banned_heroes', []))));
+        $rawMap = $request->input('map', null);
+        $map = is_string($rawMap) && trim($rawMap) !== '' ? trim($rawMap) : null;
+        $myLanes = $filterScalarMap($request->input('my_lanes', $request->input('ally_lanes', [])));
+        $enemyLanes = $filterScalarMap($request->input('enemy_lanes', []));
         $teamInput = $request->input('team_name', $request->input('team', ''));
         $teamName = is_string($teamInput) ? trim($teamInput) : '';
 
-        // Evaluasi Forward Chaining melalui DraftInferenceService (didukung Draft DNA spesifik tim & RBR Ringan)
+        // Evaluasi murni berbasis data via DraftRecommendationService (SAW + Bayesian Shrinkage + Jaccard)
         $inference = $this->inferenceService->evaluateDraft(
             allyTeam: $myTeam,
             enemyTeam: $enemyTeam,
@@ -389,26 +265,17 @@ class DraftController extends Controller
             teamName: $teamName
         );
 
-        // Pertahankan backward compatibility dengan RbrInferenceEngine
-        $legacy = $this->engine->analyze($myTeam, $enemyTeam, $map, $myLanes, $enemyLanes);
-
-        return response()->json(array_merge($legacy, [
+        return response()->json([
             'inference'           => $inference,
-            'working_memory'      => $inference['working_memory'],
-            'rule_evaluations'    => $inference['rule_evaluations'],
-            'recommendations'     => $inference['recommendations'],
+            'recommendations'     => $inference['recommendations'] ?? [],
             'saw_recommendations' => $inference['saw_recommendations'] ?? [],
             'saw_meta'            => $inference['saw_meta'] ?? null,
             'needed_lanes'        => $inference['needed_lanes'] ?? ($inference['saw_meta']['needed_lanes'] ?? []),
             'filled_lanes'        => $inference['filled_lanes'] ?? ($inference['saw_meta']['filled_lanes'] ?? []),
             'rbr_explanation'     => $inference['rbr_explanation'] ?? null,
-            'composition_alerts'  => $inference['composition_alerts'] ?? [],
-            'power_spikes'        => $inference['power_spikes'] ?? [],
-            'draft_identity'      => $inference['draft_identity'] ?? [],
-            'draft_strategy'      => $inference['draft_strategy'] ?? [],
             'similar_matches'     => $inference['similar_matches'] ?? [],
             'team_dna'            => $inference['team_dna'] ?? null,
-        ]));
+        ]);
     }
 
     /**
@@ -416,9 +283,10 @@ class DraftController extends Controller
      */
     public function getTeamDraftDna(Request $request, ?string $team = null)
     {
-        $teamName = $team ?: $request->query('team_name', $request->query('team', ''));
+        $rawTeam = $team ?? $request->query('team_name', $request->query('team', ''));
+        $teamName = is_string($rawTeam) ? trim($rawTeam) : '';
 
-        if (empty($teamName)) {
+        if ($teamName === '') {
             return response()->json([
                 'status' => 'success',
                 'teams'  => $this->teamDnaService->getAllTeamsDna(),
@@ -446,8 +314,13 @@ class DraftController extends Controller
     {
         $teamInput = $team ?? $request->query('team_name', $request->query('team', ''));
         $teamName = is_string($teamInput) ? trim($teamInput) : '';
-        $currentPicks = (array) $request->query('picks', $request->input('picks', []));
-        $limit = (int) $request->query('limit', 3);
+        $rawPicks = $request->query('picks', $request->input('picks', []));
+        $currentPicks = array_values(array_filter(
+            (array) $rawPicks,
+            static fn ($v): bool => is_string($v) || is_int($v) || is_float($v)
+        ));
+        $rawLimit = $request->query('limit', 3);
+        $limit = max(1, min(20, is_scalar($rawLimit) ? (int) $rawLimit : 3));
 
         $matches = $this->teamDnaService->getSimilarMatches($currentPicks, $teamName, $limit);
 
@@ -456,47 +329,5 @@ class DraftController extends Controller
             'team_name'       => $this->teamDnaService->normalizeTeamName($teamName),
             'similar_matches' => $matches,
         ]);
-    }
-
-    /**
-     * Knowledge base aturan counter dan sinergi RBR
-     */
-    private function getSpecificRules(): array
-    {
-        return [
-            'Beatrix' => [
-                'Granger' => ['rule' => 'counters Beatrix (out-ranges sniper, high burst mobility)', 'icon' => 'check', 'tier' => 'TIER S', 'impact' => 4.7],
-                'Kaja'    => ['rule' => 'counters Beatrix (suppression halts ultimate channeling)', 'icon' => 'lock', 'tier' => null, 'impact' => 3.8],
-                'Irithel' => ['rule' => 'counters Beatrix (continuous kite while shooting, evades rocket skill)', 'icon' => 'arrow', 'tier' => null, 'impact' => 3.2],
-                'Khufra'  => ['rule' => 'counters Beatrix (cancels dash with bouncing ball cc)', 'icon' => 'ban', 'tier' => null, 'impact' => 2.9],
-                'Natalia' => ['rule' => 'counters Beatrix (silence and burst eliminates sniper positioning)', 'icon' => 'check', 'tier' => null, 'impact' => 4.0],
-                'Lolita'  => ['rule' => 'counters Beatrix (shield blocks all sniper and rocket bullets)', 'icon' => 'check', 'tier' => 'TIER A', 'impact' => 4.5],
-            ],
-            'Fanny' => [
-                'Khufra'  => ['rule' => 'counters Fanny (bouncing ball membatalkan lintasan kabel baja)', 'icon' => 'ban', 'tier' => 'TIER S', 'impact' => 4.9],
-                'Franco'  => ['rule' => 'counters Fanny (suppression iron hook menghentikan rotasi terbang)', 'icon' => 'lock', 'tier' => 'TIER A', 'impact' => 4.4],
-                'Kaja'    => ['rule' => 'counters Fanny (suppression pick-off instan saat mendekat)', 'icon' => 'lock', 'tier' => 'TIER A', 'impact' => 4.3],
-                'Saber'   => ['rule' => 'counters Fanny (airborne lock & burst combo instan)', 'icon' => 'check', 'tier' => null, 'impact' => 4.1],
-            ],
-            'Ling' => [
-                'Khufra'  => ['rule' => 'counters Ling (bouncing ball menjatuhkan ling saat melompat dinding)', 'icon' => 'ban', 'tier' => 'TIER S', 'impact' => 4.8],
-                'Kaja'    => ['rule' => 'counters Ling (suppression instan sebelum tempest of blades)', 'icon' => 'lock', 'tier' => 'TIER A', 'impact' => 4.5],
-                'Ruby'    => ['rule' => 'counters Ling (stun dan hook konstan membatalkan mobilitas pedang)', 'icon' => 'check', 'tier' => null, 'impact' => 4.2],
-            ],
-            'Wanwan' => [
-                'Phoveus' => ['rule' => 'counters Wanwan (dash konstan memicu lompatan ultimate tiada henti)', 'icon' => 'check', 'tier' => 'TIER S', 'impact' => 4.8],
-                'Khufra'  => ['rule' => 'counters Wanwan (bouncing ball mengunci lompatan pasif)', 'icon' => 'ban', 'tier' => 'TIER A', 'impact' => 4.4],
-                'Lolita'  => ['rule' => 'counters Wanwan (shield memblokir proyektil jarum dan ultimate)', 'icon' => 'check', 'tier' => 'TIER A', 'impact' => 4.6],
-            ],
-            'Claude' => [
-                'Belerick' => ['rule' => 'counters Claude (blazing duet memicu deadly thorns bertubi-tubi)', 'icon' => 'check', 'tier' => 'TIER S', 'impact' => 4.9],
-                'Lolita'   => ['rule' => 'counters Claude (shield menahan semburan tembakan blazing duet)', 'icon' => 'check', 'tier' => 'TIER S', 'impact' => 4.7],
-                'Khufra'   => ['rule' => 'counters Claude (bouncing ball membatalkan teleportasi battle mirror image)', 'icon' => 'ban', 'tier' => 'TIER A', 'impact' => 4.4],
-            ],
-            'Tigreal' => [
-                'Diggie'   => ['rule' => 'counters Tigreal (time journey menghapus seluruh efek implosion)', 'icon' => 'check', 'tier' => 'TIER S', 'impact' => 5.0],
-                'Valir'    => ['rule' => 'counters Tigreal (burst fireball & knockback menggagalkan inisiasi)', 'icon' => 'ban', 'tier' => 'TIER A', 'impact' => 4.3],
-            ],
-        ];
     }
 }

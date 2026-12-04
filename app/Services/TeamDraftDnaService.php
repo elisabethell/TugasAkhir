@@ -27,14 +27,6 @@ class TeamDraftDnaService
     protected static ?array $leagueAveragesCache = null;
     protected static ?array $leagueSynergiesAndCountersCache = null;
 
-    protected static array $baselineLeagueAverages = [
-        'Double Fighter'    => 37.9,
-        'Tank Jungler'      => 30.7,
-        'Assassin Snowball' => 33.0,
-        'Late Game Scaling' => 4.7,
-        'Healer / Sustain'  => 39.5,
-    ];
-
     public function __construct(CsvDataService $csvService, ?HeroArchetypeService $archetypeService = null)
     {
         $this->csvService = $csvService;
@@ -117,10 +109,10 @@ class TeamDraftDnaService
 
         try {
             if (!\Illuminate\Support\Facades\Schema::hasTable('match_datasets') || !\Illuminate\Support\Facades\Schema::hasTable('match_games')) {
-                return $this->getBaselineTeamDna($teamName);
+                return null;
             }
         } catch (\Throwable $e) {
-            return $this->getBaselineTeamDna($teamName);
+            return null;
         }
 
         // Ambil data pertandingan yang melibatkan tim ini
@@ -142,7 +134,7 @@ class TeamDraftDnaService
         ->get();
 
         if ($matches->isEmpty()) {
-            return $this->getBaselineTeamDna($teamName);
+            return null;
         }
 
         $allHeroes = $this->csvService->getHeroes()->keyBy(fn($h) => strtolower($h->hero_name));
@@ -173,17 +165,12 @@ class TeamDraftDnaService
             'Healer / Sustain'  => 0,
         ];
 
-        // Counter untuk Profil Combat Archetype & Tactical Function (Coach Taxonomy - Rule-Based)
+        // Counter untuk Profil Combat Archetype & Tactical Function
         $combatArchetypeGames = [];
         $combatArchetypePicks = [];
         $combatArchetypeWins = [];
         $tacticalFunctionGames = [];
         $tacticalFunctionPicks = [];
-
-        $knownHeavyTanks = ['fredrinn', 'baxia', 'akai', 'barats', 'hylos', 'gloo', 'belerick', 'uranus', 'grock', 'tigreal'];
-        $knownAssassins = ['ling', 'fanny', 'hayabusa', 'nolan', 'joy', 'lancelot', 'suyou', 'helcurt', 'gusion', 'aamon', 'karina', 'benedetta', 'hirara'];
-        $knownLateScalers = ['claude', 'moskov', 'karrie', 'harith', 'cecilion', 'xavier', 'lesley', 'bruno', 'natan', 'irithel', 'miya', 'layla', 'hanabi', 'aldous'];
-        $knownHealers = ['estes', 'floryn', 'angela', 'rafaela', 'mathilda', 'diggie', 'carmilla'];
 
         foreach ($matches as $match) {
             $isTeam1 = (strcasecmp($match->team_1_name, $teamName) === 0 || stripos($match->team_1_name, $teamName) !== false);
@@ -299,14 +286,15 @@ class TeamDraftDnaService
 
                 foreach ($cleanPicks as $hName) {
                     $hObj = $allHeroes[strtolower($hName)] ?? null;
-                    $cls = $hObj ? strtolower($hObj->primary_class ?: $hObj->class) : '';
-                    $hLower = strtolower($hName);
+                    $cls = $hObj
+                        ? strtolower(trim(($hObj->role_1 ?? '') . ' ' . ($hObj->role_2 ?? '') . ' ' . ($hObj->class ?? '') . ' ' . ($hObj->primary_class ?? '')))
+                        : '';
 
                     if (str_contains($cls, 'fighter')) $fighterCount++;
-                    if (str_contains($cls, 'tank') || in_array($hLower, $knownHeavyTanks)) $tankCount++;
-                    if (in_array($hLower, $knownAssassins) || str_contains($cls, 'assassin')) $assassinCount++;
-                    if (in_array($hLower, $knownLateScalers) || str_contains($cls, 'marksman')) $scalerCount++;
-                    if (in_array($hLower, $knownHealers) || str_contains($cls, 'support')) $healerCount++;
+                    if (str_contains($cls, 'tank')) $tankCount++;
+                    if (str_contains($cls, 'assassin')) $assassinCount++;
+                    if (str_contains($cls, 'marksman')) $scalerCount++;
+                    if (str_contains($cls, 'support')) $healerCount++;
 
                     // Akumulasi Combat Archetype & Tactical Function per hero
                     $archInfo = $this->archetypeService->classifyByName($hName);
@@ -600,7 +588,7 @@ class TeamDraftDnaService
 
         try {
             if (!\Illuminate\Support\Facades\Schema::hasTable('match_games')) {
-                return self::$baselineLeagueAverages;
+                return [];
             }
 
             $games = MatchGame::whereNotNull('team_1_picks')
@@ -609,14 +597,10 @@ class TeamDraftDnaService
                 ->get();
 
             if ($games->isEmpty()) {
-                return self::$baselineLeagueAverages;
+                return [];
             }
 
             $allHeroes = $this->csvService->getHeroes()->keyBy(fn($h) => strtolower($h->hero_name));
-            $knownHeavyTanks = ['fredrinn', 'baxia', 'akai', 'barats', 'hylos', 'gloo', 'belerick', 'uranus', 'grock', 'tigreal'];
-            $knownAssassins = ['ling', 'fanny', 'hayabusa', 'nolan', 'joy', 'lancelot', 'suyou', 'helcurt', 'gusion', 'aamon', 'karina', 'benedetta', 'hirara'];
-            $knownLateScalers = ['claude', 'moskov', 'karrie', 'harith', 'cecilion', 'xavier', 'lesley', 'bruno', 'natan', 'irithel', 'miya', 'layla', 'hanabi', 'aldous'];
-            $knownHealers = ['estes', 'floryn', 'angela', 'rafaela', 'mathilda', 'diggie', 'carmilla'];
 
             $leagueCounts = [
                 'Double Fighter'    => 0,
@@ -640,13 +624,15 @@ class TeamDraftDnaService
                     foreach ($picks as $pName) {
                         $pLower = strtolower(trim((string)$pName));
                         $hObj = $allHeroes[$pLower] ?? null;
-                        $cls = $hObj ? strtolower($hObj->primary_class ?: $hObj->class) : '';
+                        $cls = $hObj
+                            ? strtolower(trim(($hObj->role_1 ?? '') . ' ' . ($hObj->role_2 ?? '') . ' ' . ($hObj->class ?? '') . ' ' . ($hObj->primary_class ?? '')))
+                            : '';
 
                         if (str_contains($cls, 'fighter')) $fCount++;
-                        if (str_contains($cls, 'tank') || in_array($pLower, $knownHeavyTanks)) $tCount++;
-                        if (in_array($pLower, $knownAssassins) || str_contains($cls, 'assassin')) $aCount++;
-                        if (in_array($pLower, $knownLateScalers) || str_contains($cls, 'marksman')) $sCount++;
-                        if (in_array($pLower, $knownHealers) || str_contains($cls, 'support')) $hCount++;
+                        if (str_contains($cls, 'tank')) $tCount++;
+                        if (str_contains($cls, 'assassin')) $aCount++;
+                        if (str_contains($cls, 'marksman')) $sCount++;
+                        if (str_contains($cls, 'support')) $hCount++;
                     }
 
                     if ($fCount >= 2) $leagueCounts['Double Fighter']++;
@@ -665,7 +651,7 @@ class TeamDraftDnaService
             self::$leagueAveragesCache = $averages;
             return $averages;
         } catch (\Throwable $e) {
-            return self::$baselineLeagueAverages;
+            return [];
         }
     }
 
@@ -820,39 +806,6 @@ class TeamDraftDnaService
     }
 
     /**
-     * Profil dasar / fallback Draft DNA untuk 9 tim MPL ID Season 18
-     */
-    public function getBaselineTeamDna(string $teamName): array
-    {
-        $tag = match($teamName) {
-            'RRQ' => 'Double Fighter',
-            'Dewa United' => 'Assassin Snowball',
-            'Geek Fam' => 'Late Game Scaling',
-            default => 'Flexible / Adaptive Meta',
-        };
-
-        return [
-            'team_name'             => $teamName,
-            'team_logo'             => getTeamLogo($teamName),
-            'total_games'           => 0,
-            'wins'                  => 0,
-            'losses'                => 0,
-            'win_rate'              => 50.0,
-            'win_rate_formatted'    => '50.0%',
-            'top_heroes'            => [],
-            'top_bans'              => [],
-            'hero_pool_keys'        => [],
-            'hero_stats'            => [],
-            'playstyle_tag'         => $tag,
-            'playstyle_frequency'   => 0,
-            'playstyle_description' => "Draft DNA untuk {$teamName} (fokus playstyle turnamen {$tag}).",
-            'composition_breakdown' => [],
-            'synergies'             => [],
-            'counters'              => [],
-        ];
-    }
-
-    /**
      * Mencari 2-3 pertandingan asli turnamen MPL ID S18 yang paling mirip dengan draft saat ini.
      * Prioritas: match milik tim yang dipilih (team_name) dengan irisan hero pick terbanyak.
      * Jika hero pick belum ada di simulator, kembalikan 3 pertandingan terbaik / terbaru tim tersebut.
@@ -879,9 +832,18 @@ class TeamDraftDnaService
             return [];
         }
 
-        $cleanCurrentPicks = array_values(array_filter(array_map(function($p) {
-            return strtolower(trim((string)$p));
-        }, $currentPicks)));
+        $cleanCurrentPicks = [];
+        foreach ($currentPicks as $p) {
+            if (!is_scalar($p)) {
+                continue;
+            }
+            $trimmed = strtolower(trim((string) $p));
+            if ($trimmed !== '') {
+                $cleanCurrentPicks[] = $trimmed;
+            }
+        }
+
+        $limit = max(1, min(20, $limit));
 
         if ($teamName === null && empty($cleanCurrentPicks)) {
             return [];
@@ -892,10 +854,11 @@ class TeamDraftDnaService
             ->where('team_1_picks', '!=', '[]')
             ->where('team_1_picks', '!=', '');
 
-        if ($teamName !== null) {
-            $query->whereHas('dataset', function($sub) use ($teamName) {
-                $sub->where('team_1_name', 'like', "%{$teamName}%")
-                    ->orWhere('team_2_name', 'like', "%{$teamName}%");
+        if ($teamName !== null && $teamName !== '') {
+            $escapedTeamName = addcslashes($teamName, '%_\\');
+            $query->whereHas('dataset', function($sub) use ($escapedTeamName) {
+                $sub->where('team_1_name', 'like', "%{$escapedTeamName}%")
+                    ->orWhere('team_2_name', 'like', "%{$escapedTeamName}%");
             });
         }
 
@@ -949,7 +912,7 @@ class TeamDraftDnaService
             $score = ($dataset && $dataset->team_1_score !== null && $dataset->team_2_score !== null)
                 ? "{$dataset->team_1_score} : {$dataset->team_2_score}"
                 : "Game {$game->game_number}";
-            $duration = !empty($game->duration) ? $game->duration : '15:20';
+            $duration = !empty($game->duration) ? $game->duration : '-';
 
             $teamPicksWithPortraits = array_map(function($p) use ($csv) {
                 return [

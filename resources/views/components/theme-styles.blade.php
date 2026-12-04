@@ -215,9 +215,17 @@
     html.theme-dark svg.rough-annotation {
         mix-blend-mode: lighten !important;
     }
-    /* Fix white CTA button contrast inside maroon bento hero card in dark mode */
+    /* Fix white CTA button contrast inside maroon bento hero card & dark callout banner */
     html.theme-dark [data-motion-card="bento-hero"] [data-motion-cta] {
         background-color: #FFFFFF !important;
         color: #881337 !important;
+    }
+    html.theme-dark [data-motion-card="callout"] [data-motion-cta].bg-white {
+        background-color: #FFFFFF !important;
+        color: #18181B !important;
+    }
+    html.theme-dark [data-motion-card="callout"] [data-motion-cta].bg-white:hover {
+        background-color: #F3F4F6 !important;
+        color: #18181B !important;
     }
 </style>

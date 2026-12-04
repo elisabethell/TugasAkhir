@@ -62,13 +62,13 @@ class AdminController extends Controller
             }
         }
 
-        $totalGames = $seriesMatches->isNotEmpty() 
+        $totalGames = $seriesMatches->isNotEmpty()
             ? $seriesMatches->sum(fn($m) => $m->games ? $m->games->count() : 0)
-            : ($summary['totalGames'] ?: ($matches->count() ?: 90));
-            
-        $fastestDuration = $summary['fastestFormatted'] ?: '11:40';
-        $longestDuration = $summary['longestFormatted'] ?: '29:28';
-        $totalHeroes = $heroes->count() ?: 133;
+            : ($summary['totalGames'] ?? $matches->count());
+
+        $fastestDuration = $summary['fastestFormatted'] ?: '00:00';
+        $longestDuration = $summary['longestFormatted'] ?: '00:00';
+        $totalHeroes = $heroes->count();
         $heroPortraitsMap = $this->csvService->getCsvPortraitMap();
 
         return view('admin_dashboard', compact(
@@ -120,18 +120,18 @@ class AdminController extends Controller
 
         $hero = Hero::findOrFail($id);
 
-        $request->validate([
+        $validated = $request->validate([
             'class'     => 'required|string|max:100',
             'laning'    => 'required|string|max:150',
             'specialty' => 'nullable|string|max:200',
-            'portrait'  => 'nullable|string|max:500',
+            'portrait'  => ['nullable', 'string', 'max:500', 'regex:/^(\/images\/|https?:\/\/)[^\s<>"\']+$/i'],
         ]);
 
         $hero->update([
-            'class'     => $request->input('class'),
-            'laning'    => $request->input('laning'),
-            'specialty' => $request->input('specialty', $hero->specialty),
-            'portrait'  => $request->input('portrait', $hero->portrait),
+            'class'     => strip_tags(trim($validated['class'])),
+            'laning'    => strip_tags(trim($validated['laning'])),
+            'specialty' => isset($validated['specialty']) ? strip_tags(trim($validated['specialty'])) : $hero->specialty,
+            'portrait'  => isset($validated['portrait']) && trim($validated['portrait']) !== '' ? trim($validated['portrait']) : $hero->portrait,
         ]);
 
         // Bersihkan seluruh cache katalog hero & Draft DNA agar langsung sinkron

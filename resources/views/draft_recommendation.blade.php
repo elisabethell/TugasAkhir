@@ -747,8 +747,8 @@
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-[#F3E8E8]">
         <div class="px-6 py-4 bg-[#FAF8F8] border-b border-[#F3E8E8] flex items-center justify-between">
             <div>
-                <h3 class="font-black text-sm text-[#18181B] uppercase tracking-wider">Rumus &amp; Aturan SAW + Bayesian Shrinkage</h3>
-                <p class="text-[11px] text-gray-500 font-medium">Transparansi perhitungan skor rekomendasi draft MetaScout</p>
+                <h3 class="font-black text-sm text-[#18181B] uppercase tracking-wider">Rumus SAW + Bayesian Shrinkage</h3>
+                <p class="text-[11px] text-gray-500 font-medium">Transparansi perhitungan skor rekomendasi draft murni berbasis data MetaScout</p>
             </div>
             <button type="button" onclick="closeInferenceTraceModal()" class="w-8 h-8 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-gray-500 flex items-center justify-center cursor-pointer">✕</button>
         </div>
@@ -897,29 +897,41 @@
             const lrStr = loseRate.toFixed(1);
             const wins = Number(team.wins || 0);
             const losses = Number(team.losses || 0);
+            const teamNameSafe = escHtml(team.team_name);
+            const teamLogoSafe = safeImgSrc(team.team_logo, '/images/teams/default.png');
 
             const top3Picked = (team.top_heroes || []).slice(0, 3);
             const top3Banned = (team.top_bans || []).slice(0, 3);
 
-            const pickedHtml = top3Picked.length > 0 ? top3Picked.map(h => `
+            const pickedHtml = top3Picked.length > 0 ? top3Picked.map(h => {
+                const hName = escHtml(h.hero);
+                const hSrc = safeImgSrc(h.portrait, '');
+                const hWr = escHtml(h.win_rate_formatted || ((h.win_rate || 0) + '%'));
+                return `
                 <div class="bg-[#FAF8F8] hover:bg-white border border-[#F3E8E8] rounded-xl p-1.5 flex items-center gap-2 shadow-[0_4px_12px_-4px_rgba(24,24,27,0.07)] transition-all duration-200">
-                    <img src="${h.portrait || ''}" alt="${h.hero}" class="w-8 h-8 rounded-full object-cover border border-[#F3E8E8] bg-white shadow-2xs flex-shrink-0" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(h.hero)}&background=700B1A&color=fff'">
+                    <img src="${hSrc}" alt="${hName}" data-hero-name="${hName}" class="w-8 h-8 rounded-full object-cover border border-[#F3E8E8] bg-white shadow-2xs flex-shrink-0" onerror="onHeroImgError(this, '700B1A')">
                     <div class="min-w-0">
-                        <div class="font-black text-[11px] text-[#18181B] truncate">${h.hero}</div>
-                        <div class="text-[9px] font-bold text-gray-500">${h.picks}x • <span class="text-emerald-700">${h.win_rate_formatted || (h.win_rate + '%')}</span></div>
+                        <div class="font-black text-[11px] text-[#18181B] truncate">${hName}</div>
+                        <div class="text-[9px] font-bold text-gray-500">${Number(h.picks || 0)}x • <span class="text-emerald-700">${hWr}</span></div>
                     </div>
                 </div>
-            `).join('') : '<div class="col-span-3 text-[11px] text-gray-400 italic">Belum ada data pick</div>';
+            `;
+            }).join('') : '<div class="col-span-3 text-[11px] text-gray-400 italic">Belum ada data pick</div>';
 
-            const bannedHtml = top3Banned.length > 0 ? top3Banned.map(b => `
+            const bannedHtml = top3Banned.length > 0 ? top3Banned.map(b => {
+                const bName = escHtml(b.hero);
+                const bSrc = safeImgSrc(b.portrait, '');
+                const bRate = escHtml(b.ban_rate_formatted || ((b.ban_rate || 0) + '%'));
+                return `
                 <div class="bg-[#FAF8F8] hover:bg-white border border-[#F3E8E8] rounded-xl p-1.5 flex items-center gap-2 shadow-[0_4px_12px_-4px_rgba(24,24,27,0.07)] transition-all duration-200">
-                    <img src="${b.portrait || ''}" alt="${b.hero}" class="w-8 h-8 rounded-full object-cover border border-red-200 bg-white shadow-2xs flex-shrink-0" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(b.hero)}&background=DC2626&color=fff'">
+                    <img src="${bSrc}" alt="${bName}" data-hero-name="${bName}" class="w-8 h-8 rounded-full object-cover border border-red-200 bg-white shadow-2xs flex-shrink-0" onerror="onHeroImgError(this, 'DC2626')">
                     <div class="min-w-0">
-                        <div class="font-black text-[11px] text-[#18181B] truncate">${b.hero}</div>
-                        <div class="text-[9px] font-bold text-red-700">${b.bans}x • ${b.ban_rate_formatted || (b.ban_rate + '%')}</div>
+                        <div class="font-black text-[11px] text-[#18181B] truncate">${bName}</div>
+                        <div class="text-[9px] font-bold text-red-700">${Number(b.bans || 0)}x • ${bRate}</div>
                     </div>
                 </div>
-            `).join('') : '<div class="col-span-3 text-[11px] text-gray-400 italic">Belum ada data ban</div>';
+            `;
+            }).join('') : '<div class="col-span-3 text-[11px] text-gray-400 italic">Belum ada data ban</div>';
 
             return `
                 <div class="dna-slide-card bg-white border-2 border-[#F3E8E8] rounded-3xl p-4 sm:p-5 space-y-3.5 overflow-hidden select-none"
@@ -934,14 +946,14 @@
                     <div class="relative flex items-center justify-between gap-3 pb-3 border-b border-[#FAF0F1]">
                         <div class="flex items-center gap-3.5 relative z-10">
                             <div class="team-logo-well w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-white to-[#FAF8F8] border border-[#F3E8E8] p-1.5 flex items-center justify-center shadow-[0_10px_24px_-6px_rgba(112,11,26,0.20)] flex-shrink-0">
-                                <img src="${team.team_logo || '/images/teams/default.png'}" alt="${team.team_name}" class="w-full h-full object-contain" onerror="this.src='/images/teams/default.png'">
+                                <img src="${teamLogoSafe}" alt="${teamNameSafe}" class="w-full h-full object-contain" onerror="this.src='/images/teams/default.png'">
                             </div>
                             <div>
-                                <h2 class="text-xl sm:text-2xl font-black text-[#18181B] tracking-tight leading-none">${team.team_name}</h2>
+                                <h2 class="text-xl sm:text-2xl font-black text-[#18181B] tracking-tight leading-none">${teamNameSafe}</h2>
                                 <div class="dna-accent-bar h-1 rounded-full bg-gradient-to-r from-[#700B1A] to-[#F8B4BD] mt-1.5"></div>
                             </div>
                         </div>
-                        <img src="${team.team_logo || '/images/teams/default.png'}" alt="" aria-hidden="true" class="w-14 h-14 object-contain opacity-[0.06] pointer-events-none select-none flex-shrink-0">
+                        <img src="${teamLogoSafe}" alt="" aria-hidden="true" class="w-14 h-14 object-contain opacity-[0.06] pointer-events-none select-none flex-shrink-0">
                     </div>
 
                     <!-- AREA TENGAH KE BAWAH: STAT W%/L% + MOST PICKED (3) + MOST BANNED (3) -->
@@ -1143,16 +1155,19 @@
             const fallbackBg = isBan ? 'DC2626' : '700B1A';
             return items.slice(0, 3).map(item => {
                 const name = item.hero || '';
+                const nameSafe = escHtml(name);
                 const statLabel = isBan
-                    ? `${item.bans || 0}x ban (${item.ban_rate_formatted || ((item.ban_rate || 0) + '%')})`
-                    : `${item.picks || 0}x pick (${item.win_rate_formatted || ((item.win_rate || 0) + '%')})`;
-                const portrait = item.portrait || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${fallbackBg}&color=fff`;
+                    ? `${Number(item.bans || 0)}x ban (${item.ban_rate_formatted || ((item.ban_rate || 0) + '%')})`
+                    : `${Number(item.picks || 0)}x pick (${item.win_rate_formatted || ((item.win_rate || 0) + '%')})`;
+                const statLabelSafe = escHtml(statLabel);
+                const portrait = safeImgSrc(item.portrait, `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${fallbackBg}&color=fff`);
                 return `
                     <img src="${portrait}"
-                         alt="${name}"
-                         title="${name} • ${statLabel}"
+                         alt="${nameSafe}"
+                         title="${nameSafe} • ${statLabelSafe}"
+                         data-hero-name="${nameSafe}"
                          class="w-6 h-6 rounded-full object-cover border-2 ${borderClass} bg-white shadow-xs transition-transform duration-150 hover:scale-125 hover:z-20 cursor-pointer"
-                         onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(name).replace(/'/g, '%27')}&background=${fallbackBg}&color=fff'">
+                         onerror="onHeroImgError(this, '${fallbackBg}')">
                 `;
             }).join('');
         };
@@ -1256,11 +1271,15 @@
                 const selectStyle = team === 'ally' ? 'text-[#700B1A] border-[#F3E8E8]' : 'text-red-700 border-red-200';
                 const specialties = Array.isArray(heroObj.specialties) && heroObj.specialties.length > 0
                     ? heroObj.specialties
-                    : [heroObj.archetype?.primary || 'Balanced'];
+                    : [];
+                const heroNameSafe = escHtml(heroName);
+                const portraitSafe = safeImgSrc(heroObj.portrait, `https://ui-avatars.com/api/?name=${encodeURIComponent(heroName)}&background=700B1A&color=fff`);
                 const roleLabel = heroObj.role ? (heroObj.role.charAt(0).toUpperCase() + heroObj.role.slice(1)) : 'Hero';
-                const specBadges = specialties.map(sp =>
-                    `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#9F1239]/25 text-[#FDA4AF] border border-[#FDA4AF]/25 whitespace-nowrap">${sp}</span>`
-                ).join('');
+                const specBadges = specialties.length > 0
+                    ? specialties.map(sp =>
+                        `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#9F1239]/25 text-[#FDA4AF] border border-[#FDA4AF]/25 whitespace-nowrap">${escHtml(sp)}</span>`
+                    ).join('')
+                    : `<span class="text-[9.5px] text-gray-400 italic">Tidak ada data specialty</span>`;
 
                 row.className = `group relative hover:z-30 flex items-center justify-between gap-2 p-2 rounded-xl border ${accentBorder} transition`;
                 row.innerHTML = `
@@ -1268,7 +1287,7 @@
                     <div class="slot-specialty-tooltip pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150 absolute bottom-full left-2 mb-1.5 z-40 rounded-xl px-2.5 py-2 min-w-[168px] max-w-[230px]">
                         <div class="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-1">
                             <span>Specialty</span>
-                            <span class="text-gray-300">${roleLabel}</span>
+                            <span class="text-gray-300">${escHtml(roleLabel)}</span>
                         </div>
                         <div class="flex items-center gap-1 flex-wrap">
                             ${specBadges}
@@ -1276,9 +1295,9 @@
                     </div>
 
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${portrait}" alt="${heroName}" class="w-9 h-9 rounded-xl object-cover border border-white shadow-2xs flex-shrink-0" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(heroName)}&background=700B1A&color=fff'">
+                        <img src="${portraitSafe}" alt="${heroNameSafe}" data-hero-name="${heroNameSafe}" class="w-9 h-9 rounded-xl object-cover border border-white shadow-2xs flex-shrink-0" onerror="onHeroImgError(this, '700B1A')">
                         <div class="min-w-0">
-                            <div class="font-black text-xs text-[#18181B] truncate">${heroName}</div>
+                            <div class="font-black text-xs text-[#18181B] truncate">${heroNameSafe}</div>
                             <select onchange="changeSlotLane('${team}', ${i}, this.value)" class="mt-0.5 bg-white border ${selectStyle} text-[9px] font-black rounded px-1.5 py-0.2 focus:outline-none cursor-pointer">
                                 <option value="ROAM" ${curLane === 'ROAM' ? 'selected' : ''}>ROAM</option>
                                 <option value="JGL" ${curLane === 'JGL' ? 'selected' : ''}>JGL</option>
@@ -1288,7 +1307,7 @@
                             </select>
                         </div>
                     </div>
-                    <button type="button" onclick="removePick('${team}', ${i})" title="Hapus ${heroName}" class="w-6 h-6 rounded-full bg-white hover:bg-red-50 text-gray-400 hover:text-red-600 border border-[#F3E8E8] flex items-center justify-center text-xs font-bold transition cursor-pointer flex-shrink-0">×</button>
+                    <button type="button" onclick="removePick('${team}', ${i})" title="Hapus ${heroNameSafe}" class="w-6 h-6 rounded-full bg-white hover:bg-red-50 text-gray-400 hover:text-red-600 border border-[#F3E8E8] flex items-center justify-center text-xs font-bold transition cursor-pointer flex-shrink-0">×</button>
                 `;
             } else {
                 const activeCls = isActive
@@ -1410,8 +1429,31 @@
         renderPickerGrid();
     }
 
+    function escHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function safeImgSrc(url, fallback = '') {
+        const s = String(url ?? '').trim();
+        if (/^(https?:\/\/|\/images\/)/i.test(s)) {
+            return escHtml(s);
+        }
+        return escHtml(fallback);
+    }
+
+    function onHeroImgError(imgEl, bgColor = '700B1A') {
+        imgEl.onerror = null;
+        const heroName = imgEl.getAttribute('data-hero-name') || imgEl.alt || 'Hero';
+        imgEl.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(heroName)}&background=${encodeURIComponent(bgColor)}&color=fff`;
+    }
+
     function escJs(str) {
-        return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return escHtml(String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"'));
     }
 
     function toggleRecExpand(key) {
@@ -1426,7 +1468,7 @@
             if (allyTeam.length >= 5 || needed.length === 0) {
                 neededContainer.innerHTML = '<span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded text-[9px] font-bold">Semua Lane Terisi</span>';
             } else {
-                neededContainer.innerHTML = needed.map(l => `<span class="bg-[#FAF0F1] text-[#700B1A] border border-[#F8B4BD] px-1.5 py-0.5 rounded text-[9px] font-black">${l}</span>`).join('');
+                neededContainer.innerHTML = needed.map(l => `<span class="bg-[#FAF0F1] text-[#700B1A] border border-[#F8B4BD] px-1.5 py-0.5 rounded text-[9px] font-black">${escHtml(l)}</span>`).join('');
             }
         }
 
@@ -1468,6 +1510,10 @@
                 ? recMatchedLanes.find(l => String(l).toLowerCase().includes(recLaneFilter.toLowerCase()))
                 : null;
             const laneLabel = (filteredLaneLabel || p.matched_lane || p.lane_1 || (p.lane_flex && p.lane_flex[0]) || p.lane || 'Flex');
+            const nameSafe = escHtml(name);
+            const laneLabelSafe = escHtml(laneLabel);
+            const portraitSafe = safeImgSrc(p.portrait, '');
+            const alasanSafe = escHtml(p.alasan_ringkas || 'Rekomendasi Hybrid SAW + Bayesian Shrinkage MPL ID S18.');
             const heroMetaObj = pickerHeroes.find(h => h.name.toLowerCase() === name.toLowerCase()) || null;
             const slotLaneCode = resolveSlotLaneCode(laneLabel, heroMetaObj);
             const sDna = p.s_dna || { norm: 0.5, n_team: 0, weight: sawWeights.alpha };
@@ -1484,16 +1530,16 @@
                     <div class="p-2.5 sm:px-3.5 flex items-center justify-between gap-3 cursor-pointer" onclick="toggleRecExpand('${escJs(key)}')">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="relative flex-shrink-0">
-                                <img src="${p.portrait || ''}" alt="${name}" class="w-10 h-10 rounded-full object-cover border border-[#F3E8E8] bg-white" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=700B1A&color=fff'">
+                                <img src="${portraitSafe}" alt="${nameSafe}" data-hero-name="${nameSafe}" class="w-10 h-10 rounded-full object-cover border border-[#F3E8E8] bg-white" onerror="onHeroImgError(this, '700B1A')">
                                 <span class="absolute -top-1 -left-1 w-4 h-4 rounded-full ${idx === 0 ? 'bg-[#700B1A] text-white' : 'bg-white text-[#700B1A] border border-[#F8B4BD]'} text-[8.5px] font-black flex items-center justify-center shadow-2xs">${idx + 1}</span>
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="font-black text-xs sm:text-sm text-[#18181B] truncate">${name}</span>
-                                    ${Number(sDna.n_team || 0) > 0 ? `<span class="bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] text-[8.5px] font-black px-1.5 py-0.2 rounded">DNA ${sDna.n_team}x</span>` : ''}
+                                    <span class="font-black text-xs sm:text-sm text-[#18181B] truncate">${nameSafe}</span>
+                                    ${Number(sDna.n_team || 0) > 0 ? `<span class="bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] text-[8.5px] font-black px-1.5 py-0.2 rounded">DNA ${Number(sDna.n_team)}x</span>` : ''}
                                 </div>
                                 <div class="text-[10.5px] font-bold text-[#700B1A] mt-0.5 flex items-center gap-1.5 flex-wrap">
-                                    <span>${laneLabel}</span>
+                                    <span>${laneLabelSafe}</span>
                                     <span class="text-gray-300">•</span>
                                     <span class="text-gray-600">SAW ${totalScore.toFixed(1)}%</span>
                                     <span class="text-gray-300 hidden sm:inline">•</span>
@@ -1514,13 +1560,13 @@
                     ${isExpanded ? `
                         <div class="px-3.5 pb-3 pt-2 border-t border-[#F3E8E8] bg-white text-[10px] space-y-2">
                             <div class="grid grid-cols-5 gap-1.5 text-center">
-                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">SUS</div><div class="font-black">${coachRaw.sustainability}</div></div>
-                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">ATK</div><div class="font-black">${coachRaw.attack_power}</div></div>
-                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">CC</div><div class="font-black">${coachRaw.crowd_control}</div></div>
-                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">MOB</div><div class="font-black">${coachRaw.mobility}</div></div>
-                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">LANE</div><div class="font-black">${coachRaw.lane_control}</div></div>
+                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">SUS</div><div class="font-black">${Number(coachRaw.sustainability ?? 0)}</div></div>
+                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">ATK</div><div class="font-black">${Number(coachRaw.attack_power ?? 0)}</div></div>
+                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">CC</div><div class="font-black">${Number(coachRaw.crowd_control ?? 0)}</div></div>
+                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">MOB</div><div class="font-black">${Number(coachRaw.mobility ?? 0)}</div></div>
+                                <div class="p-1.5 rounded-lg bg-[#FAF8F8] border border-[#F3E8E8]"><div class="text-[8px] font-bold text-gray-400">LANE</div><div class="font-black">${Number(coachRaw.lane_control ?? 0)}</div></div>
                             </div>
-                            <div class="text-gray-600 font-medium">${p.alasan_ringkas || 'Rekomendasi Hybrid SAW + Bayesian Shrinkage MPL ID S18.'}</div>
+                            <div class="text-gray-600 font-medium">${alasanSafe}</div>
                         </div>
                     ` : ''}
                 </div>
@@ -1543,13 +1589,16 @@
         grid.innerHTML = filtered.map(h => {
             const used = usedSet.has((h.name || '').toLowerCase());
             const specs = Array.isArray(h.specialties) && h.specialties.length > 0 ? h.specialties.join(', ') : (h.role || '');
+            const hNameSafe = escHtml(h.name);
+            const specsSafe = escHtml(specs);
+            const portraitSafe = safeImgSrc(h.portrait, '');
             return `
                 <button type="button"
-                        title="${h.name}${specs ? ' • ' + specs : ''}"
+                        title="${hNameSafe}${specsSafe ? ' • ' + specsSafe : ''}"
                         ${used ? 'disabled' : `onclick="draftHeroAction('${escJs(h.name)}')"`}
                         class="flex flex-col items-center p-2 rounded-xl border transition ${used ? 'bg-gray-100 border-gray-200 opacity-45 cursor-not-allowed' : 'bg-[#FAF8F8] border-[#F3E8E8] hover:border-[#700B1A] hover:bg-[#FCECEE]/50 cursor-pointer'}">
-                    <img src="${h.portrait}" alt="${h.name}" class="w-9 h-9 rounded-full object-cover border border-white bg-white" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(h.name)}&background=700B1A&color=fff'">
-                    <span class="font-bold text-[10px] text-[#18181B] mt-1 truncate max-w-full">${h.name}</span>
+                    <img src="${portraitSafe}" alt="${hNameSafe}" data-hero-name="${hNameSafe}" class="w-9 h-9 rounded-full object-cover border border-white bg-white" onerror="onHeroImgError(this, '700B1A')">
+                    <span class="font-bold text-[10px] text-[#18181B] mt-1 truncate max-w-full">${hNameSafe}</span>
                 </button>
             `;
         }).join('');
@@ -1568,21 +1617,33 @@
         }
         container.innerHTML = matches.map(m => {
             const vodUrl = (typeof m.vod_url === 'string' && /^https?:\/\//i.test(m.vod_url))
-                ? m.vod_url.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                ? escHtml(m.vod_url)
                 : '';
+            const stageSafe = escHtml(m.stage || '-');
+            const durationSafe = escHtml(m.duration || '-');
+            const matchedLabelSafe = escHtml(m.matched_label || 'Referensi');
+            const statusLabelSafe = escHtml(m.status_label || m.team_status || '-');
+            const team1Safe = escHtml(m.team_1_name || '');
+            const team2Safe = escHtml(m.team_2_name || '');
+            const scoreSafe = escHtml(m.score || '');
+            const picksHtml = (m.team_picks_with_portraits || []).map(p => {
+                const pName = escHtml(p.name || '');
+                const pSrc = safeImgSrc(p.portrait, '');
+                return `<img src="${pSrc}" title="${pName}" alt="${pName}" data-hero-name="${pName}" class="w-7 h-7 rounded-lg object-cover border border-white" onerror="onHeroImgError(this, '700B1A')">`;
+            }).join('');
             return `
             <div class="p-3 bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl space-y-2">
                 <div class="flex items-center justify-between text-[10px] font-black">
-                    <span class="text-gray-600">${m.stage || 'Regular Season'} • ${m.duration || '15:20'}</span>
+                    <span class="text-gray-600">${stageSafe} • ${durationSafe}</span>
                     <div class="flex items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">${m.matched_label || 'Referensi'}</span>
-                        <span class="px-2 py-0.5 rounded-full ${m.team_status === 'W' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${m.status_label || m.team_status}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">${matchedLabelSafe}</span>
+                        <span class="px-2 py-0.5 rounded-full ${m.team_status === 'W' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${statusLabelSafe}</span>
                     </div>
                 </div>
-                <div class="text-xs font-black text-[#18181B]">${m.team_1_name} <span class="text-[#700B1A] mx-1">${m.score}</span> ${m.team_2_name}</div>
+                <div class="text-xs font-black text-[#18181B]">${team1Safe} <span class="text-[#700B1A] mx-1">${scoreSafe}</span> ${team2Safe}</div>
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        ${(m.team_picks_with_portraits || []).map(p => `<img src="${p.portrait}" title="${p.name}" class="w-7 h-7 rounded-lg object-cover border border-white">`).join('')}
+                        ${picksHtml}
                     </div>
                     ${vodUrl ? `
                         <a href="${vodUrl}"

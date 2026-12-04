@@ -6,7 +6,6 @@ use App\Http\Controllers\DraftController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\DatasetController;
 use App\Http\Controllers\HeroController;
-use App\Http\Controllers\RbrRuleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 
@@ -15,7 +14,7 @@ use App\Http\Controllers\AdminController;
 | Web Routes - MetaScout: Land of Dawn
 |--------------------------------------------------------------------------
 | Sistem Analisis Data Turnamen Pro & Rekomendasi Draft MLBB
-| Menggunakan Metode Rule-Based Reasoning (RBR)
+| Berbasis Data (Hybrid SAW + Bayesian Shrinkage + Jaccard Similarity)
 */
 
 // ==========================================
@@ -52,9 +51,6 @@ Route::get('/heroes', [HeroController::class, 'index'])->name('heroes');
 // Statistik Hero (Statistik Turnamen Pro & Tier List)
 Route::get('/statistics', [StatisticsController::class, 'index'])->name('hero.statistics');
 
-// Knowledge Base Aturan RBR (Transparansi Akademik)
-Route::get('/rules', [RbrRuleController::class, 'index'])->name('rules');
-
 // Dataset Match (Daftar Pertandingan Turnamen Pro MPL ID Season 18 - Publik)
 Route::get('/matches', [DatasetController::class, 'index'])->name('matches');
 
@@ -64,7 +60,7 @@ Route::get('/matches', [DatasetController::class, 'index'])->name('matches');
 // ==========================================
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
-Route::post('/admin/request-access', [AuthController::class, 'requestAccess'])->name('admin.request.access');
+Route::post('/admin/request-access', [AuthController::class, 'requestAccess'])->middleware('throttle:5,1')->name('admin.request.access');
 Route::get('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout.post');
 

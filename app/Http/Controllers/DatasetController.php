@@ -91,8 +91,9 @@ class DatasetController extends Controller
         $regularCount = $matches->filter(fn($m) => stripos($m->stage_name, 'regular') !== false)->count();
         $playoffsCount = $matches->filter(fn($m) => stripos($m->stage_name, 'playoff') !== false || stripos($m->stage_name, 'final') !== false)->count();
 
-        $activeStage = strtolower($request->query('stage', 'regular'));
-        if (!in_array($activeStage, ['regular', 'playoffs', 'all'])) {
+        $rawStage = $request->query('stage', 'regular');
+        $activeStage = is_string($rawStage) ? strtolower(trim($rawStage)) : 'regular';
+        if (!in_array($activeStage, ['regular', 'playoffs', 'all'], true)) {
             $activeStage = 'regular';
         }
 
@@ -124,8 +125,13 @@ class DatasetController extends Controller
             return redirect()->route('login')->with('error', 'Sesi login tidak sah.');
         }
 
-        $pageName = $request->input('pagename', 'MPL/Indonesia/Season_18');
-        $limit = (int) $request->input('limit', 1000);
+        $validated = $request->validate([
+            'pagename' => ['nullable', 'string', 'max:150', 'regex:/^[A-Za-z0-9_\/-]+$/'],
+            'limit'    => ['nullable', 'integer', 'min:1', 'max:1000'],
+        ]);
+
+        $pageName = $validated['pagename'] ?? 'MPL/Indonesia/Season_18';
+        $limit = (int) ($validated['limit'] ?? 1000);
 
         $result = $this->liquipediaService->syncTournamentMatches($pageName, $limit);
 

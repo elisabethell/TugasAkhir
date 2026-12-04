@@ -26,9 +26,13 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
-        $loginId = trim($request->input('login_id', ''));
-        $password = (string) $request->input('password', '');
-        $pin = trim($request->input('pin', ''));
+        $rawLoginId = $request->input('login_id', '');
+        $rawPassword = $request->input('password', '');
+        $rawPin = $request->input('pin', '');
+
+        $loginId = is_string($rawLoginId) ? trim($rawLoginId) : '';
+        $password = is_string($rawPassword) ? $rawPassword : '';
+        $pin = is_string($rawPin) ? trim($rawPin) : '';
 
         // 1. Rate Limiting (Proteksi Brute-Force: Maksimal 5 percobaan gagal per IP dalam 1 menit)
         $throttleKey = 'admin_login_throttle:' . $request->ip();
@@ -122,15 +126,27 @@ class AuthController extends Controller
      */
     public function requestAccess(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name'   => 'required|string|max:100',
             'email'  => 'required|email|max:150',
             'role'   => 'required|string|max:100',
             'reason' => 'required|string|max:500',
         ]);
 
-        \Illuminate\Support\Facades\Log::info("Admin Access Request from {$request->input('name')} ({$request->input('email')}) - Role: {$request->input('role')}. Reason: {$request->input('reason')}");
+        $clean = fn (string $v): string => trim((string) preg_replace('/[\r\n\t\x00-\x1F\x7F]+/', ' ', $v));
+        $name = $clean($validated['name']);
+        $email = $clean($validated['email']);
+        $role = $clean($validated['role']);
+        $reason = $clean($validated['reason']);
 
-        return redirect()->route('home')->with('success_request', "Terima kasih, {$request->input('name')}! Pengajuan akses Anda telah diterima. Tim verifikator MetaScout akan meninjau dan mengirimkan kredensial akses ke email {$request->input('email')}.");
+        \Illuminate\Support\Facades\Log::info('Admin Access Request received', [
+            'name'   => $name,
+            'email'  => $email,
+            'role'   => $role,
+            'reason' => $reason,
+            'ip'     => $request->ip(),
+        ]);
+
+        return redirect()->route('home')->with('success_request', "Terima kasih, {$name}! Pengajuan akses Anda telah diterima. Tim verifikator MetaScout akan meninjau dan mengirimkan kredensial akses ke email {$email}.");
     }
 }

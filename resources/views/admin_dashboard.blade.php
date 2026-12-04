@@ -530,6 +530,31 @@
         `;
     }
 
+    function escHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function safeModalImgSrc(url, fallback = '') {
+        const s = String(url ?? '').trim();
+        return /^(https?:\/\/|\/images\/)/i.test(s) ? escHtml(s) : escHtml(fallback);
+    }
+
+    function onModalHeroImgError(imgEl) {
+        imgEl.onerror = null;
+        const heroName = imgEl.getAttribute('data-hero-name') || imgEl.alt || 'Hero';
+        const cl = heroName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (heroPortraitsMap[cl]) {
+            imgEl.src = heroPortraitsMap[cl];
+        } else {
+            imgEl.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(heroName)}&background=700B1A&color=fff`;
+        }
+    }
+
     function showMatchModal(matchId) {
         const match = seriesMatchesData.find(m => m.id === matchId);
         if (!match) return;
@@ -541,20 +566,25 @@
             ? `${match.simple_date} • ${match.simple_time}` 
             : (match.formatted_date_time || '08 Nov 2026 • 17:30 WIB');
 
+        const team1Safe = escHtml(match.team_1_name);
+        const team2Safe = escHtml(match.team_2_name);
+        const team1LogoSafe = safeModalImgSrc(match.team_1_logo || getTeamLogoJS(match.team_1_name), '');
+        const team2LogoSafe = safeModalImgSrc(match.team_2_logo || getTeamLogoJS(match.team_2_name), '');
+
         let html = `
             <div class="flex flex-col items-center justify-center space-y-3">
                 <div class="bg-[#f1f3f5] text-gray-800 text-[11px] font-extrabold px-3 py-1 rounded shadow-2xs inline-block tracking-wide">
-                    ${dateHeader}
+                    ${escHtml(dateHeader)}
                 </div>
 
                 <div class="w-full flex items-center justify-between px-2 sm:px-4">
                     <div class="flex items-center gap-2.5 flex-1 justify-start">
                         <span class="font-black text-base sm:text-lg text-[#0260a8] tracking-tight truncate max-w-[130px] sm:max-w-[180px]">
-                            ${match.team_1_name}
+                            ${team1Safe}
                         </span>
-                        ${(match.team_1_logo || getTeamLogoJS(match.team_1_name)) ? `
-                            <img src="${match.team_1_logo || getTeamLogoJS(match.team_1_name)}" 
-                                 alt="${match.team_1_name}" 
+                        ${team1LogoSafe ? `
+                            <img src="${team1LogoSafe}" 
+                                 alt="${team1Safe}" 
                                  class="w-8 h-8 sm:w-9 sm:h-9 object-contain flex-shrink-0" 
                                  onerror="this.style.display='none';">
                         ` : ''}
@@ -563,25 +593,25 @@
                     <div class="text-center px-3 flex-shrink-0">
                         <div class="flex items-center justify-center gap-1.5 text-xl sm:text-2xl font-black text-[#18181B] tracking-tight">
                             ${team1IsWinner ? '<span class="text-xs text-gray-700">◀</span>' : ''}
-                            <span>${match.team_1_score}</span>
+                            <span>${Number(match.team_1_score ?? 0)}</span>
                             <span class="text-gray-400 font-light">:</span>
-                            <span>${match.team_2_score}</span>
+                            <span>${Number(match.team_2_score ?? 0)}</span>
                             ${!team1IsWinner ? '<span class="text-xs text-gray-700">▶</span>' : ''}
                         </div>
                         <div class="text-[11px] font-bold text-gray-500 mt-0.5">
-                            (${match.best_of || 'Bo7'})
+                            (${escHtml(match.best_of || 'Bo7')})
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2.5 flex-1 justify-end">
-                        ${(match.team_2_logo || getTeamLogoJS(match.team_2_name)) ? `
-                            <img src="${match.team_2_logo || getTeamLogoJS(match.team_2_name)}" 
-                                 alt="${match.team_2_name}" 
+                        ${team2LogoSafe ? `
+                            <img src="${team2LogoSafe}" 
+                                 alt="${team2Safe}" 
                                  class="w-8 h-8 sm:w-9 sm:h-9 object-contain flex-shrink-0" 
                                  onerror="this.style.display='none';">
                         ` : ''}
                         <span class="font-black text-base sm:text-lg text-[#0260a8] tracking-tight truncate max-w-[130px] sm:max-w-[180px]">
-                            ${match.team_2_name}
+                            ${team2Safe}
                         </span>
                     </div>
                 </div>
@@ -642,19 +672,21 @@
                 const renderHeroPicks = (details, sideColor) => {
                     let hHtml = `<div class="flex items-center gap-1">`;
                     details.forEach(d => {
-                        const portrait = resolveHeroImg(d.hero_name, d.hero_portrait);
+                        const portrait = safeModalImgSrc(resolveHeroImg(d.hero_name, d.hero_portrait), '');
+                        const heroSafe = escHtml(d.hero_name);
                         const borderColor = sideColor === 'Red' ? 'border-[#ef4444]' : 'border-[#3b82f6]';
 
                         hHtml += `
-                            <div class="relative group/h flex-shrink-0" title="${d.hero_name}">
+                            <div class="relative group/h flex-shrink-0" title="${heroSafe}">
                                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-md border-2 ${borderColor} overflow-hidden bg-gray-100 shadow-2xs">
                                     <img src="${portrait}"
-                                         alt="${d.hero_name}"
+                                         alt="${heroSafe}"
+                                         data-hero-name="${heroSafe}"
                                          class="w-full h-full object-cover"
-                                         onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name).replace(/'/g, '%27')}&background=700B1A&color=fff'; }">
+                                         onerror="onModalHeroImgError(this)">
                                 </div>
                                 <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 hidden group-hover/h:block bg-gray-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-40 pointer-events-none">
-                                    ${d.hero_name}
+                                    ${heroSafe}
                                 </div>
                             </div>
                         `;
@@ -679,7 +711,7 @@
                         <div class="text-center px-1 flex-shrink-0 min-w-[78px]">
                             <div class="text-[10px] font-extrabold text-gray-400 uppercase">Game ${gNum}</div>
                             <div class="font-mono font-black text-xs text-[#18181B]">
-                                ${game.duration ? game.duration : '-'}
+                                ${escHtml(game.duration ? game.duration : '-')}
                             </div>
                             ${gameVodUrl ? `
                                 <a href="${gameVodUrl}"
@@ -748,17 +780,19 @@
             const renderHeroBans = (details, alignEnd = false) => {
                 let bHtml = `<div class="flex items-center gap-1 ${alignEnd ? 'justify-end' : 'justify-start'} min-w-[125px] sm:min-w-[155px]">`;
                 details.forEach(d => {
-                    const portrait = resolveHeroImg(d.hero_name, d.hero_portrait);
+                    const portrait = safeModalImgSrc(resolveHeroImg(d.hero_name, d.hero_portrait), '');
+                    const heroSafe = escHtml(d.hero_name);
                     bHtml += `
-                        <div class="relative group/b flex-shrink-0" title="${d.hero_name}">
+                        <div class="relative group/b flex-shrink-0" title="${heroSafe}">
                             <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-md border border-gray-300 overflow-hidden bg-gray-100 shadow-2xs grayscale hover:grayscale-0 transition">
                                 <img src="${portrait}"
-                                     alt="${d.hero_name}"
+                                     alt="${heroSafe}"
+                                     data-hero-name="${heroSafe}"
                                      class="w-full h-full object-cover"
-                                     onerror="this.onerror=null; const cl = '${d.hero_name.toLowerCase().replace(/[^a-z0-9]/g, '')}'; if (heroPortraitsMap[cl]) { this.src = heroPortraitsMap[cl]; } else { this.src = 'https://ui-avatars.com/api/?name=${encodeURIComponent(d.hero_name).replace(/'/g, '%27')}&background=700B1A&color=fff'; }">
+                                     onerror="onModalHeroImgError(this)">
                             </div>
                             <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 hidden group-hover/b:block bg-gray-900/90 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-50 pointer-events-none">
-                                ${d.hero_name}
+                                ${heroSafe}
                             </div>
                         </div>
                     `;

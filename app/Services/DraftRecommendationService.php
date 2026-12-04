@@ -9,15 +9,18 @@ use Illuminate\Support\Facades\Schema;
 /**
  * DraftRecommendationService
  *
- * Mesin Rekomendasi Draft Pick & Ban berbasis arsitektur:
- * Hybrid Simple Additive Weighting (SAW) + Bayesian Shrinkage
- * terintegrasi dengan data MPL ID S18 dan 5 atribut kuantitatif Coach.
+ * Mesin Rekomendasi Draft Pick berbasis 100% data turnamen & atribut hero:
+ * Hybrid Simple Additive Weighting (SAW) + Bayesian Shrinkage + Jaccard Similar Matches
+ * terintegrasi dengan dataset match_games (MPL ID S18) dan 5 atribut kuantitatif tabel heroes.
+ * Tanpa rule RBR buatan ataupun daftar hero hardcode.
  */
-class DraftRecommendationService extends DraftInferenceService
+class DraftRecommendationService
 {
+    protected CsvDataService $csvService;
+    protected TeamDraftDnaService $teamDnaService;
+
     /**
      * Konstanta Bobot SAW & Pseudo-count Bayesian Shrinkage.
-     * Dapat disesuaikan dengan mudah setelah bobot AHP dari Coach ditetapkan.
      */
     public const ALPHA = 0.40;      // Bobot Draft DNA (Preferensi Tim)
     public const BETA = 0.35;       // Bobot Kecocokan Komposisi (5 Atribut Coach)
@@ -33,7 +36,7 @@ class DraftRecommendationService extends DraftInferenceService
     ];
 
     /**
-     * 5 Lane Standar Turnamen MLBB sesuai konvensi Coach.
+     * 5 Lane Standar Turnamen MLBB.
      */
     public const STANDARD_LANES = [
         'EXP Lane',
@@ -42,6 +45,12 @@ class DraftRecommendationService extends DraftInferenceService
         'Gold Lane',
         'Roaming',
     ];
+
+    public function __construct(CsvDataService $csvService, ?TeamDraftDnaService $teamDnaService = null)
+    {
+        $this->csvService = $csvService;
+        $this->teamDnaService = $teamDnaService ?? app(TeamDraftDnaService::class);
+    }
 
     /**
      * Menghitung Top N rekomendasi hero menggunakan arsitektur 4-lapis
@@ -617,8 +626,8 @@ class DraftRecommendationService extends DraftInferenceService
     }
 
     /**
-     * Override evaluateDraft untuk melampirkan hasil Hybrid SAW + Bayesian Shrinkage
-     * sekaligus mempertahankan kompatibilitas penuh dengan RBR & API kontrak yang ada.
+     * Evaluasi draft murni berbasis data turnamen (SAW + Bayesian Shrinkage + Jaccard Similar Matches).
+     * Tidak menggunakan aturan RBR buatan, daftar hero hardcode, maupun fallback fiktif.
      */
     public function evaluateDraft(
         array $allyTeam = [],
@@ -629,113 +638,146 @@ class DraftRecommendationService extends DraftInferenceService
         ?string $map = null,
         ?string $teamName = null
     ): array {
-        $base = parent::evaluateDraft(
-            $allyTeam,
-            $enemyTeam,
-            $bannedHeroes,
-            $allyLanes,
-            $enemyLanes,
-            $map,
-            $teamName
-        );
+        $cleanAlly = $this->sanitizeNames($allyTeam);
+        $cleanEnemy = $this->sanitizeNames($enemyTeam);
+        $cleanBanned = $this->sanitizeNames($bannedHeroes);
 
-        $sawTeam = ($teamName === null) ? 'Alter Ego' : $teamName;
-        $sawResultAll = $this->recommend($allyTeam, $enemyTeam, $bannedHeroes, $sawTeam, 250, $allyLanes);
+        $sawTeam = ($teamName === null) ? 'Alter Ego' : trim($teamName);
+        $normalizedTeam = ($sawTeam !== '') ? $this->teamDnaService->normalizeTeamName($sawTeam) : null;
+        $teamDna = ($normalizedTeam !== null) ? $this->teamDnaService->getTeamDraftDna($normalizedTeam) : null;
 
-        $baseByHero = [];
-        foreach ($base['recommendations'] as $rec) {
-            $baseByHero[$this->heroKey($rec['nama'] ?? $rec['hero'] ?? '')] = $rec;
-        }
+        $sawResultAll = $this->recommend($cleanAlly, $cleanEnemy, $cleanBanned, $sawTeam, 250, $allyLanes);
 
-        $isComp02Fired = !empty($base['rule_evaluations']['RBR-COMP-02']['fired']);
+        // Ambil sinergi & counter historis tim/liga dari match_games
+        $leagueSynCtr = $this->teamDnaService->getLeagueSynergiesAndCounters();
+        $synergyLookup = $teamDna['synergies'] ?? ($leagueSynCtr['synergies'] ?? []);
 
-        // Bangun daftar rekomendasi final berbasis SAW + Bayesian Shrinkage + Filter Lane Kosong
         $finalRecommendations = [];
         foreach ($sawResultAll['recommendations'] as $sawItem) {
-            $key = $this->heroKey($sawItem['hero']);
-            $bRec = $baseByHero[$key] ?? [];
+            $heroName = $sawItem['hero'];
+            $sDna = $sawItem['s_dna'];
+            $sComp = $sawItem['s_comp'];
+            $sCounter = $sawItem['s_counter'];
 
-            $merged = array_merge($bRec, $sawItem);
-            $merged['hero'] = $sawItem['hero'];
-            $merged['nama'] = $sawItem['hero'];
-            $merged['role'] = $sawItem['role'];
-            $merged['saw_score'] = $sawItem['saw_score'];
-            $merged['total_score'] = $sawItem['total_score'];
-            $merged['confidence'] = $bRec['confidence'] ?? (number_format($sawItem['saw_score'] * 100, 1) . '%');
-            $merged['sample_size'] = $bRec['sample_size'] ?? ($sawItem['s_dna']['n_global'] ?? 20);
-            $merged['low_data'] = $bRec['low_data'] ?? (($sawItem['s_dna']['n_team'] ?? 0) < 3);
+            // Hitung catatan sinergi nyata dengan ally terpilih dari histori match_games
+            $synergies = [];
+            foreach ($cleanAlly as $aName) {
+                $pairKey = strtolower($heroName . '|' . $aName);
+                $syn = $synergyLookup[$pairKey] ?? null;
+                if ($syn && ($syn['picks'] ?? 0) > 0) {
+                    $synergies[] = [
+                        'ally'     => $aName,
+                        'picks'    => $syn['picks'],
+                        'wins'     => $syn['wins'],
+                        'win_rate' => $syn['win_rate'],
+                        'source'   => $teamDna ? 'team_dna' : 'league_mpl_s18',
+                    ];
+                }
+            }
+
+            // Counter H2H nyata dari s_counter.matchups
+            $counters = [];
+            foreach ($sCounter['matchups'] ?? [] as $m) {
+                $counters[] = [
+                    'enemy'     => $m['enemy'],
+                    'games'     => $m['games'],
+                    'wins'      => $m['wins'],
+                    'shrunk_wr' => round(($m['shrunk_wr'] ?? 0.5) * 100, 1),
+                    'source'    => ($m['games'] ?? 0) > 0 ? 'match_h2h' : 'global_prior',
+                ];
+            }
+
+            // Alasan ringkas murni berbasis angka data nyata
+            $parts = [];
+            $parts[] = "Skor SAW {$sawItem['total_score']}%";
+            if (!empty($sawItem['matched_lane'])) {
+                $parts[] = "Lane: {$sawItem['matched_lane']}";
+            }
+            $parts[] = "Pick tim: {$sDna['n_team']}x (global {$sDna['n_global']}x)";
+
+            if (!empty($sComp['active']) && $sComp['gap_before'] !== null && $sComp['gap_after'] !== null) {
+                $parts[] = "Gap atribut {$sComp['gap_before']} → {$sComp['gap_after']}";
+            }
+
+            if (!empty($sCounter['active'])) {
+                $totalH2hGames = array_sum(array_column($sCounter['matchups'] ?? [], 'games'));
+                $totalH2hWins = array_sum(array_column($sCounter['matchups'] ?? [], 'wins'));
+                if ($totalH2hGames > 0) {
+                    $parts[] = "H2H vs lawan: {$totalH2hWins}/{$totalH2hGames} win";
+                } else {
+                    $parts[] = 'H2H vs lawan: 0 sampel (pakai prior WR global)';
+                }
+            }
 
             $flex = array_values(array_unique(array_filter(array_merge(
                 [$sawItem['matched_lane'] ?? null, $sawItem['lane_1'] ?? null, $sawItem['lane_2'] ?? null],
                 array_keys($sawItem['team_dna_lanes'] ?? [])
             ))));
-            $merged['lane_flex'] = !empty($flex) ? $flex : ($bRec['lane_flex'] ?? [$sawItem['lane_1'] ?: 'Flex']);
 
-            // Pastikan struktur breakdown tersedia lengkap
-            if (!isset($merged['breakdown'])) {
-                $merged['breakdown'] = [
+            $globalGamesHero = max(0, (int) ($sDna['n_global'] ?? 0));
+            $globalWrHero = round((float) ($sCounter['w_global'] ?? 0.5) * 100, 1);
+
+            $merged = array_merge($sawItem, [
+                'nama'           => $heroName,
+                'lane_flex'      => !empty($flex) ? $flex : ['Flex'],
+                'confidence'     => number_format((float) $sawItem['total_score'], 1) . '%',
+                'sample_size'    => $globalGamesHero,
+                'low_data'       => ($sDna['n_team'] ?? 0) < 3,
+                'alasan_ringkas' => implode(' • ', $parts),
+                'team_dna'       => [
+                    'in_hero_pool' => ($sDna['n_team'] ?? 0) > 0,
+                    'team_picks'   => $sDna['n_team'] ?? 0,
+                    'team_name'    => $sawResultAll['team_name'] ?? ($teamDna['team_name'] ?? null),
+                ],
+                'breakdown' => [
                     'data' => [
-                        'score'    => round($sawItem['saw_score'] * 100, 1),
-                        'win_rate' => round(($sawItem['s_dna']['norm'] ?? 0.5) * 100, 1),
-                        'n'        => $sawItem['s_dna']['n_team'] ?? 0,
-                        'synergy'  => $bRec['breakdown']['data']['synergy'] ?? [],
-                        'counter'  => $bRec['breakdown']['data']['counter'] ?? [],
+                        'score'    => $sawItem['total_score'],
+                        'win_rate' => $globalWrHero,
+                        'n'        => $sDna['n_team'] ?? 0,
+                        'n_global' => $globalGamesHero,
+                        'synergy'  => $synergies,
+                        'counter'  => $counters,
                     ],
-                    'rule' => [
-                        'score'     => round($sawItem['saw_score'] * 100, 1),
-                        'fired'     => $bRec['breakdown']['rule']['fired'] ?? [],
-                        'not_fired' => $bRec['breakdown']['rule']['not_fired'] ?? [],
-                    ],
-                ];
-            }
-
-            // Integrasi Aturan Komposisi Frontline RBR:
-            if ($isComp02Fired && (str_contains(strtolower($merged['role']), 'tank') || str_contains(strtolower($merged['role']), 'fighter'))) {
-                $merged['alasan_ringkas'] = "Aturan Komposisi Frontline: Menyediakan ketahanan garis depan penting untuk kontes objektif Turtle dan Lord.";
-            } else {
-                $merged['alasan_ringkas'] = $bRec['alasan_ringkas'] ?? 'Rekomendasi Hybrid SAW + Bayesian Shrinkage Turnamen MPL ID S18';
-            }
-
-            // Team DNA metadata
-            $inHeroPool = ($sawItem['s_dna']['n_team'] ?? 0) > 0;
-            $merged['team_dna'] = array_merge($bRec['team_dna'] ?? [], [
-                'in_hero_pool' => $inHeroPool,
-                'team_picks'   => $sawItem['s_dna']['n_team'] ?? 0,
-                'team_name'    => $sawResultAll['team_name'] ?? ($base['team_dna']['team_name'] ?? 'Alter Ego'),
+                ],
             ]);
 
             $finalRecommendations[] = $merged;
         }
 
-        // Jika aturan RBR-COMP-02 aktif, frontliner diprioritaskan di puncak rekomendasi
-        if ($isComp02Fired) {
-            usort($finalRecommendations, function ($a, $b) {
-                $aFront = (str_contains(strtolower($a['role']), 'tank') || str_contains(strtolower($a['role']), 'fighter')) ? 1 : 0;
-                $bFront = (str_contains(strtolower($b['role']), 'tank') || str_contains(strtolower($b['role']), 'fighter')) ? 1 : 0;
-                if ($aFront !== $bFront) {
-                    return $bFront <=> $aFront;
-                }
-                return $b['saw_score'] <=> $a['saw_score'];
-            });
-        }
+        $similarMatches = (!empty($normalizedTeam) || !empty($cleanAlly))
+            ? $this->teamDnaService->getSimilarMatches($cleanAlly, $normalizedTeam ?? '', 3)
+            : [];
 
-        $base['recommendations'] = $finalRecommendations;
-        $base['saw_recommendations'] = array_slice($finalRecommendations, 0, 10);
-        $base['needed_lanes'] = $sawResultAll['needed_lanes'] ?? [];
-        $base['filled_lanes'] = $sawResultAll['filled_lanes'] ?? [];
-        $base['saw_meta'] = [
-            'weights'           => $sawResultAll['weights'],
-            'active_components' => $sawResultAll['active_components'],
-            'target_profile'    => $sawResultAll['target_profile'],
-            'ally_profile'      => $sawResultAll['ally_profile'],
-            'current_gap'       => $sawResultAll['current_gap'],
-            'total_candidates'  => count($finalRecommendations),
-            'needed_lanes'      => $sawResultAll['needed_lanes'] ?? [],
-            'filled_lanes'      => $sawResultAll['filled_lanes'] ?? [],
+        return [
+            'recommendations'     => $finalRecommendations,
+            'saw_recommendations' => array_slice($finalRecommendations, 0, 10),
+            'needed_lanes'        => $sawResultAll['needed_lanes'] ?? [],
+            'filled_lanes'        => $sawResultAll['filled_lanes'] ?? [],
+            'saw_meta'            => [
+                'weights'           => $sawResultAll['weights'],
+                'active_components' => $sawResultAll['active_components'],
+                'target_profile'    => $sawResultAll['target_profile'],
+                'ally_profile'      => $sawResultAll['ally_profile'],
+                'current_gap'       => $sawResultAll['current_gap'],
+                'total_candidates'  => count($finalRecommendations),
+                'needed_lanes'      => $sawResultAll['needed_lanes'] ?? [],
+                'filled_lanes'      => $sawResultAll['filled_lanes'] ?? [],
+            ],
+            'rbr_explanation'     => $sawResultAll['rbr_explanation'],
+            'similar_matches'     => $similarMatches,
+            'team_dna'            => $teamDna ? [
+                'team_name'          => $teamDna['team_name'],
+                'team_logo'          => $teamDna['team_logo'],
+                'total_games'        => $teamDna['total_games'],
+                'wins'               => $teamDna['wins'],
+                'losses'             => $teamDna['losses'],
+                'win_rate'           => $teamDna['win_rate'],
+                'win_rate_formatted' => $teamDna['win_rate_formatted'],
+                'playstyle_tag'      => $teamDna['playstyle_tag'] ?? null,
+                'top_heroes'         => $teamDna['top_heroes'],
+                'top_bans'           => $teamDna['top_bans'],
+            ] : null,
         ];
-        $base['rbr_explanation'] = $sawResultAll['rbr_explanation'];
-
-        return $base;
     }
 
     /**
@@ -880,7 +922,7 @@ class DraftRecommendationService extends DraftInferenceService
             // Fallback ke CsvDataService bila DB belum siap
         }
 
-        return $this->csvService->getHeroes()->values()->all();
+        return $this->csvService->getCsvHeroes()->values()->all();
     }
 
     /**
@@ -1118,7 +1160,17 @@ class DraftRecommendationService extends DraftInferenceService
 
     protected function sanitizeNames(array $names): array
     {
-        return array_values(array_filter(array_map(fn ($v) => trim((string) $v), $names), fn ($v) => $v !== ''));
+        $clean = [];
+        foreach ($names as $v) {
+            if (!is_scalar($v)) {
+                continue;
+            }
+            $trimmed = trim((string) $v);
+            if ($trimmed !== '') {
+                $clean[] = $trimmed;
+            }
+        }
+        return $clean;
     }
 
     protected function heroKey(string $name): string

@@ -21,8 +21,9 @@ class StatisticsController extends Controller
         $heroes = $this->csvService->getHeroes();
 
         // 2. Filter stage pertandingan (Overall / Regular Season / Playoffs) sesuai Liquipedia
-        $activeStage = strtolower((string) $request->query('stage', 'overall'));
-        if (!in_array($activeStage, ['overall', 'regular', 'playoffs'])) {
+        $rawStage = $request->query('stage', 'overall');
+        $activeStage = is_string($rawStage) ? strtolower(trim($rawStage)) : 'overall';
+        if (!in_array($activeStage, ['overall', 'regular', 'playoffs'], true)) {
             $activeStage = 'overall';
         }
 

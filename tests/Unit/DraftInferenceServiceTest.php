@@ -224,17 +224,28 @@ class DraftInferenceServiceTest extends TestCase
     }
 
     /**
-     * Test 8: Default team adalah 'Alter Ego' ketika team_name tidak diisi atau 'Overall Meta'
+     * Test 8: TeamDraftDnaService mengembalikan null bila tidak ada data match di database,
+     * dan menormalkan alias kosong / 'Overall Meta' ke 'Alter Ego'
      */
     public function test_default_team_is_alter_ego_when_team_name_is_omitted_or_overall_meta(): void
     {
-        $resNull = $this->service->evaluateDraft();
-        $this->assertNotNull($resNull['team_dna']);
-        $this->assertEquals('Alter Ego', $resNull['team_dna']['team_name']);
+        $dnaService = app(\App\Services\TeamDraftDnaService::class);
+        $this->assertEquals('Alter Ego', $dnaService->normalizeTeamName(null));
+        $this->assertEquals('Alter Ego', $dnaService->normalizeTeamName('Overall Meta'));
 
-        $resOverall = $this->service->evaluateDraft(teamName: 'Overall Meta');
-        $this->assertNotNull($resOverall['team_dna']);
-        $this->assertEquals('Alter Ego', $resOverall['team_dna']['team_name']);
+        $resNull = $this->service->evaluateDraft();
+        // Di environment unit test tanpa database match_games, team_dna jujur null (tanpa baseline palsu)
+        $hasAlterEgoData = \Illuminate\Support\Facades\Schema::hasTable('match_datasets')
+            && \App\Models\MatchDataset::where('team_1_name', 'like', '%Alter Ego%')
+                ->orWhere('team_2_name', 'like', '%Alter Ego%')
+                ->exists();
+
+        if ($hasAlterEgoData) {
+            $this->assertNotNull($resNull['team_dna']);
+            $this->assertEquals('Alter Ego', $resNull['team_dna']['team_name']);
+        } else {
+            $this->assertNull($resNull['team_dna']);
+        }
     }
 
     /**

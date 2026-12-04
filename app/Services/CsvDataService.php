@@ -97,6 +97,7 @@ class CsvDataService
                             'tag_color'      => $tagColor,
                             'counters'       => $counters,
                             'synergies'      => $synergies,
+                            'skills'         => (string) ($row->skills ?? ''),
                             'role_1'         => $row->role_1 ?? $primaryClass,
                             'role_2'         => $row->role_2 ?? null,
                             'lane_1'         => $row->lane_1 ?? ($lanes[0] ?? null),
@@ -221,6 +222,7 @@ class CsvDataService
                 'tag_color'      => $tagColor,
                 'counters'       => $counters,
                 'synergies'      => $synergies,
+                'skills'         => (string) ($data[6] ?? ''),
                 'role_1'         => $primaryClass,
                 'role_2'         => $classes[1] ?? null,
                 'lane_1'         => $lanes[0] ?? null,
@@ -459,8 +461,8 @@ class CsvDataService
                         $bracket = $dataset->stage_name ?? 'Playoffs';
                         $phase = "{$bracket} (Game {$game->game_number})";
                         $formattedDate = $dataset ? ($dataset->formatted_date_time ?? '2026') : '2026';
-                        $duration = $game->duration ?: '15:00';
-                        $mapName = $game->map_type ?: ($dataset->map_summary ?? 'Healing Turtle');
+                        $duration = $game->duration ?: '';
+                        $mapName = $game->map_type ?: ($dataset->map_summary ?? '');
 
                         $matches->push((object) [
                             'index'          => $matchIndex,
@@ -471,7 +473,7 @@ class CsvDataService
                             'date'           => $formattedDate,
                             'duration'       => $duration,
                             'map'            => $mapName,
-                            'map_image'      => $this->getMapImage($mapName),
+                            'map_image'      => $mapName !== '' ? $this->getMapImage($mapName) : '',
                             'team_blue'      => $teamBlue,
                             'team_red'       => $teamRed,
                             'winner'         => "{$winnerTeam} ({$winnerSide})",
@@ -479,15 +481,13 @@ class CsvDataService
                             'winner_team'    => $winnerTeam,
                             'blue_picks'     => $bluePicks,
                             'red_picks'      => $redPicks,
-                            'blue_picks_str' => !empty($bluePicks) ? implode(', ', array_column($bluePicks, 'hero')) : 'Standard Meta Picks',
-                            'red_picks_str'  => !empty($redPicks) ? implode(', ', array_column($redPicks, 'hero')) : 'Standard Meta Picks',
+                            'blue_picks_str' => !empty($bluePicks) ? implode(', ', array_column($bluePicks, 'hero')) : '',
+                            'red_picks_str'  => !empty($redPicks) ? implode(', ', array_column($redPicks, 'hero')) : '',
                             'blue_bans'      => array_unique($blueBans),
                             'red_bans'       => array_unique($redBans),
-                            'blue_bans_str'  => !empty($blueBans) ? implode(', ', array_unique($blueBans)) : 'Standard Meta Bans',
-                            'red_bans_str'   => !empty($redBans) ? implode(', ', array_unique($redBans)) : 'Standard Meta Bans',
+                            'blue_bans_str'  => !empty($blueBans) ? implode(', ', array_unique($blueBans)) : '',
+                            'red_bans_str'   => !empty($redBans) ? implode(', ', array_unique($redBans)) : '',
                             'blue_kills'     => 0,
-                            'objectives_lord' => 'Lord ' . ($winnerSide === 'Blue' ? '2–0' : '0–2'),
-                            'objectives_turtle' => 'Turtle ' . ($winnerSide === 'Blue' ? '3–1' : '1–3'),
                             'team_1_name'    => $team1Name,
                             'team_2_name'    => $team2Name,
                             'game_number'    => $game->game_number,
@@ -839,9 +839,12 @@ class CsvDataService
         $heroDurations = [];
 
         foreach ($matches as $m) {
-            $durationStr = $m->duration ?? '15:00';
+            $durationStr = trim((string) ($m->duration ?? ''));
             $parts = explode(':', $durationStr);
-            $durSec = (count($parts) === 2) ? ((int)$parts[0] * 60 + (int)$parts[1]) : (15 * 60);
+            if (count($parts) !== 2 || !is_numeric($parts[0]) || !is_numeric($parts[1])) {
+                continue; // Abaikan game tanpa durasi valid agar tidak mengarang data
+            }
+            $durSec = ((int)$parts[0] * 60 + (int)$parts[1]);
 
             $bracket = 'mid';
             if ($durSec < 13 * 60) {
@@ -897,68 +900,35 @@ class CsvDataService
 
         $heroes = $this->getHeroes();
         $powerSpikes = [];
-        $isMageRole = fn (string $cls): bool => str_contains($cls, 'mage') && !str_contains($cls, 'assassin');
 
         foreach ($heroes as $h) {
             $name = $h->hero_name;
-            $nameLower = strtolower(trim($name));
-            $classLower = strtolower($h->class ?: $h->primary_class ?: '');
-            $mob = (int) ($h->mobility ?? 5);
-            $atk = (int) ($h->attack_power ?? 5);
-
-            // Baseline fase power spike berdasarkan role, atribut Coach (Mobility & Attack Power), dan kit MLBB
-            $baselineSpike = match (true) {
-                str_contains($classLower, 'marksman') || in_array($nameLower, [
-                    'claude', 'cecilion', 'aldous', 'karrie', 'moskov', 'wanwan', 'natan',
-                    'irithel', 'lesley', 'bruno', 'beatrix', 'aulus', 'sun', 'zilong',
-                    'argus', 'alice', 'harith', 'lunox', 'xavier', 'yve', 'miya', 'layla',
-                    'hanabi', 'brody', 'melissa', 'ixia', 'clint', 'popol and kupa', 'obsidia'
-                ]) => 'Late Game Scaler',
-                str_contains($classLower, 'assassin') || (!$isMageRole($classLower) && $mob >= 7 && $atk >= 7) || in_array($nameLower, [
-                    'valir', 'paquito', 'fanny', 'nolan', 'ling', 'suyou', 'hayabusa', 'joy',
-                    'lancelot', 'hilda', 'martis', 'dyrroth', 'jawhead', 'baxia', 'selena',
-                    'grock', 'chou', 'khaleed', 'thamuz', 'freya', 'gloo', 'hylos', 'marcel',
-                    'kalea', 'zhuxin', 'mathilda', 'diggie', 'rafaela', 'natalia', 'helcurt', 'saber'
-                ]) => 'Early Game',
-                default => 'Mid Game',
-            };
-
             $data = $heroDurations[$name] ?? null;
 
             if ($data && $data['total'] >= 2) {
-                $earlyWr = $data['early_games'] > 0 ? round(($data['early_wins'] / $data['early_games']) * 100, 1) : 0.0;
-                $midWr   = $data['mid_games'] > 0 ? round(($data['mid_wins'] / $data['mid_games']) * 100, 1) : 0.0;
-                $lateWr  = $data['late_games'] > 0 ? round(($data['late_wins'] / $data['late_games']) * 100, 1) : 0.0;
+                $earlyWr = $data['early_games'] > 0 ? round(($data['early_wins'] / $data['early_games']) * 100, 1) : null;
+                $midWr   = $data['mid_games'] > 0 ? round(($data['mid_wins'] / $data['mid_games']) * 100, 1) : null;
+                $lateWr  = $data['late_games'] > 0 ? round(($data['late_wins'] / $data['late_games']) * 100, 1) : null;
 
-                // Bayesian smoothed phase scoring (m=10, prior=0.50 + prior kit +0.14 pada fase alami hero)
-                $m = 10.0;
+                // Murni Bayesian smoothed win rate per fase durasi nyata dari match_games (m = 5, prior = 0.50)
+                $m = 5.0;
                 $earlySmooth = ($data['early_wins'] + ($m * 0.50)) / ($data['early_games'] + $m);
                 $midSmooth   = ($data['mid_wins'] + ($m * 0.50)) / ($data['mid_games'] + $m);
                 $lateSmooth  = ($data['late_wins'] + ($m * 0.50)) / ($data['late_games'] + $m);
 
-                if ($baselineSpike === 'Early Game') {
-                    $earlySmooth += 0.14;
-                } elseif ($baselineSpike === 'Late Game Scaler') {
-                    $lateSmooth += 0.14;
-                } else {
-                    $midSmooth += 0.14;
-                }
-
-                // Tentukan fase dominan secara simetris (tanpa bias mengecek Late duluan)
-                $spike = $baselineSpike;
-                if ($earlySmooth >= $midSmooth && $earlySmooth >= $lateSmooth && ($baselineSpike === 'Early Game' || $data['early_games'] >= 8)) {
+                if ($earlySmooth >= $midSmooth && $earlySmooth >= $lateSmooth) {
                     $spike = 'Early Game';
-                } elseif ($lateSmooth >= $earlySmooth && $lateSmooth >= $midSmooth && ($baselineSpike === 'Late Game Scaler' || $data['late_games'] >= 8)) {
+                    $wrShow = $earlyWr !== null ? "{$earlyWr}%" : '-';
+                    $desc = "Win rate fase <13m: {$wrShow} ({$data['early_games']} game MPL ID S18)";
+                } elseif ($lateSmooth >= $earlySmooth && $lateSmooth >= $midSmooth) {
                     $spike = 'Late Game Scaler';
-                } elseif ($midSmooth > $earlySmooth && $midSmooth > $lateSmooth && ($baselineSpike === 'Mid Game' || $data['mid_games'] >= 8)) {
+                    $wrShow = $lateWr !== null ? "{$lateWr}%" : '-';
+                    $desc = "Win rate fase >17m: {$wrShow} ({$data['late_games']} game MPL ID S18)";
+                } else {
                     $spike = 'Mid Game';
+                    $wrShow = $midWr !== null ? "{$midWr}%" : '-';
+                    $desc = "Win rate fase 13–17m: {$wrShow} ({$data['mid_games']} game MPL ID S18)";
                 }
-
-                $desc = match ($spike) {
-                    'Early Game'       => "Dominan di early tempo ({$earlyWr}% WR pada fase laning awal MPL ID S18 - outer turret shield 0–5m)",
-                    'Late Game Scaler' => "Kuat di late game ({$lateWr}% WR pada fase late game MPL ID S18 - fase Trinity MM & Evolved Lord 12+m)",
-                    default            => "Stabil di mid game ({$midWr}% WR pada fase transisi objektif MPL ID S18 - Turtle & Lord 5–12m)",
-                };
 
                 $powerSpikes[$name] = [
                     'hero'            => $name,
@@ -971,26 +941,67 @@ class CsvDataService
                     'mid_games'       => $data['mid_games'],
                     'late_games'      => $data['late_games'],
                     'total_samples'   => $data['total'],
-                    'source'          => 'MPL Indonesia Season 18 (Liquipedia API + Kit Prior)',
+                    'source'          => 'MPL Indonesia Season 18 (match_games)',
                 ];
             } else {
                 $powerSpikes[$name] = [
                     'hero'            => $name,
-                    'empirical_spike' => $baselineSpike,
-                    'description'     => "Kit empiris turnamen pro MPL ID S18 ({$baselineSpike})",
-                    'early_wr'        => 50.0,
-                    'mid_wr'          => 50.0,
-                    'late_wr'         => 50.0,
-                    'early_games'     => 0,
-                    'mid_games'       => 0,
-                    'late_games'      => 0,
+                    'empirical_spike' => null,
+                    'description'     => 'Data pertandingan belum mencukupi (< 2 sampel).',
+                    'early_wr'        => null,
+                    'mid_wr'          => null,
+                    'late_wr'         => null,
+                    'early_games'     => $data['early_games'] ?? 0,
+                    'mid_games'       => $data['mid_games'] ?? 0,
+                    'late_games'      => $data['late_games'] ?? 0,
                     'total_samples'   => $data['total'] ?? 0,
-                    'source'          => 'MPL Indonesia Season 18 Baseline',
+                    'source'          => 'Data belum tersedia',
                 ];
             }
         }
 
         return $powerSpikes;
+    }
+
+    /**
+     * Menentukan tipe damage hero murni dari deskripsi kolom skills & role pada tabel heroes.
+     * Tidak menggunakan daftar nama hero hardcode.
+     */
+    public function resolveHeroDamageType(?object $hero): ?string
+    {
+        if (!$hero) {
+            return null;
+        }
+
+        $skillsText = strtolower((string) ($hero->skills ?? ''));
+        $hasMagic = str_contains($skillsText, 'magic damage');
+        $hasPhysical = str_contains($skillsText, 'physical damage');
+
+        if ($hasMagic && $hasPhysical) {
+            return 'Mixed';
+        }
+        if ($hasMagic) {
+            return 'Magic';
+        }
+        if ($hasPhysical) {
+            return 'Physical';
+        }
+
+        $roleStr = strtolower(trim(
+            ($hero->role_1 ?? '') . ' ' .
+            ($hero->role_2 ?? '') . ' ' .
+            ($hero->class ?? '') . ' ' .
+            ($hero->primary_class ?? '')
+        ));
+
+        if (str_contains($roleStr, 'mage') || str_contains($roleStr, 'support')) {
+            return 'Magic';
+        }
+        if ($roleStr !== '') {
+            return 'Physical';
+        }
+
+        return null;
     }
 
     protected function createEmptyStatItem(string $heroName): array
@@ -1027,31 +1038,31 @@ class CsvDataService
     public function getTournamentSummary(): array
     {
         $matches = $this->getMatches();
-        $totalGames = count($matches) ?: 90;
+        $totalGames = count($matches);
 
         $durationsSec = [];
         $blueWins = 0;
         $redWins = 0;
 
         foreach ($matches as $m) {
-            $durParts = explode(':', $m->duration);
-            if (count($durParts) === 2) {
+            $durParts = explode(':', (string) ($m->duration ?? ''));
+            if (count($durParts) === 2 && is_numeric($durParts[0]) && is_numeric($durParts[1])) {
                 $durationsSec[] = (int)$durParts[0] * 60 + (int)$durParts[1];
             }
             if ($m->winner_side === 'Blue') {
                 $blueWins++;
-            } else {
+            } elseif ($m->winner_side === 'Red') {
                 $redWins++;
             }
         }
 
         sort($durationsSec);
-        $fastestSec = !empty($durationsSec) ? $durationsSec[0] : (9 * 60 + 18);
-        $longestSec = !empty($durationsSec) ? end($durationsSec) : (24 * 60 + 46);
-        $avgSec = !empty($durationsSec) ? (int)(array_sum($durationsSec) / count($durationsSec)) : (14 * 60 + 32);
+        $fastestSec = !empty($durationsSec) ? $durationsSec[0] : 0;
+        $longestSec = !empty($durationsSec) ? end($durationsSec) : 0;
+        $avgSec = !empty($durationsSec) ? (int)(array_sum($durationsSec) / count($durationsSec)) : 0;
 
-        $bluePct = $totalGames > 0 ? round(($blueWins / $totalGames) * 100, 1) : 58.0;
-        $redPct = $totalGames > 0 ? round(($redWins / $totalGames) * 100, 1) : 42.0;
+        $bluePct = $totalGames > 0 ? round(($blueWins / $totalGames) * 100, 1) : 0.0;
+        $redPct = $totalGames > 0 ? round(($redWins / $totalGames) * 100, 1) : 0.0;
 
         $allStats = $this->getTournamentStatistics();
         $top4Heroes = array_slice($allStats, 0, 4);

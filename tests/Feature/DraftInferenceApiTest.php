@@ -141,44 +141,39 @@ class DraftInferenceApiTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJsonStructure([
-            'working_memory' => [
-                'ally_heroes',
-                'enemy_heroes',
-                'banned_heroes',
-                'ally_damage',
-                'enemy_damage',
-                'ally_power_spikes',
-            ],
-            'rule_evaluations',
-            'composition_alerts' => [
-                'ally',
-                'enemy',
-            ],
-            'power_spikes' => [
-                'ally',
-                'enemy',
-                'comparison',
-            ],
+            'inference',
             'recommendations' => [
                 '*' => [
                     'hero_id',
+                    'hero',
                     'nama',
                     'role',
                     'lane_flex',
+                    'saw_score',
                     'total_score',
                     'confidence',
                     'sample_size',
                     'low_data',
+                    's_dna',
+                    's_comp',
+                    's_counter',
+                    'coach_attributes',
                     'breakdown' => [
                         'data' => ['score', 'win_rate', 'n', 'synergy', 'counter'],
-                        'rule' => ['score', 'fired', 'not_fired'],
                     ],
                     'alasan_ringkas',
                 ]
-            ]
+            ],
+            'saw_recommendations',
+            'saw_meta',
+            'needed_lanes',
+            'filled_lanes',
+            'similar_matches',
+            'team_dna',
         ]);
 
         $data = $response->json();
+        $this->assertArrayNotHasKey('rule_evaluations', $data, 'Aturan RBR buatan tidak boleh lagi ada di response API.');
         $this->assertNotEmpty($data['recommendations']);
         $first = $data['recommendations'][0];
 
@@ -309,28 +304,28 @@ class DraftInferenceApiTest extends TestCase
         $this->assertNotNull($topPoolHero, 'Harus ada hero rekomendasi yang masuk dalam Hero Pool Alter Ego');
         $this->assertTrue($topPoolHero['team_dna']['in_hero_pool']);
 
-        // Verifikasi mekanisme fallback: periksa apakah ada counter yang menggunakan fallback dengan priority
-        $hasHeroPoolFallback = false;
+        // Verifikasi mekanisme Bayesian Shrinkage saat musuh unfaced (Layla belum pernah dihadapi -> global_prior)
+        $hasGlobalPriorFallback = false;
         foreach ($recs as $r) {
             foreach ($r['breakdown']['data']['counter'] as $ctr) {
-                if (($ctr['source'] ?? '') === 'hero_pool_comfort_fallback' || ($ctr['source'] ?? '') === 'overall_meta_fallback_hero_pool') {
-                    $hasHeroPoolFallback = true;
+                if (($ctr['source'] ?? '') === 'global_prior' && ($ctr['games'] ?? -1) === 0) {
+                    $hasGlobalPriorFallback = true;
                     break 2;
                 }
             }
         }
-        $this->assertTrue($hasHeroPoolFallback, 'Mekanisme fallback harus memprioritaskan hero pool saat menghadapi unfaced enemy');
+        $this->assertTrue($hasGlobalPriorFallback, 'Ketika H2H lawan memiliki 0 sampel, sistem harus menggunakan Bayesian Shrinkage global_prior.');
     }
 
     /**
-     * Test aturan Rule-Based Reasoning (RBR) tetap berjalan normal saat team_name diisi
-     * serta memastikan RBR-COMP-01 sudah dihapus dan RBR-COMP-02 / RBR-CTR-02 / RBR-DMG-01 bekerja.
+     * Test peringkat rekomendasi murni diurutkan berdasarkan saw_score descending
+     * tanpa override aturan RBR buatan.
      */
-    public function test_rbr_rules_continue_to_fire_normally_when_team_name_is_specified(): void
+    public function test_recommendations_are_purely_saw_ranked_without_rbr_overrides(): void
     {
         $payload = [
             'team_name'   => 'Alter Ego',
-            'my_team'     => ['Bruno', 'Layla', 'Miya'], // 3 hero tanpa frontliner (dan 100% physical)
+            'my_team'     => ['Bruno', 'Layla', 'Miya'],
             'enemy_team'  => ['Tigreal'],
             'banned'      => [],
         ];
@@ -340,26 +335,24 @@ class DraftInferenceApiTest extends TestCase
 
         $json = $response->json();
 
-        // 1. RBR-COMP-01 sudah dihapus, sementara RBR-COMP-02 (Frontline Wajib) & RBR-CTR-02 harus aktif
-        $this->assertArrayNotHasKey(
-            'RBR-COMP-01',
-            $json['rule_evaluations'],
-            'RBR-COMP-01 harus sudah dihapus dari evaluasi rule'
-        );
-        $this->assertTrue(
-            $json['rule_evaluations']['RBR-COMP-02']['fired'],
-            'RBR-COMP-02 harus tetap fired meskipun ada parameter team_name'
-        );
-        $this->assertTrue(
-            $json['rule_evaluations']['RBR-CTR-02']['fired'],
-            'RBR-CTR-02 harus aktif terhadap inisiator Tigreal'
-        );
+        // 1. Tidak ada rule_evaluations atau RBR override
+        $this->assertArrayNotHasKey('rule_evaluations', $json);
+        $this->assertArrayNotHasKey('composition_alerts', $json);
 
-        // 2. Rekomendasi tetap tersedia dan memiliki rasional RBR / hybrid
-        $this->assertNotEmpty($json['recommendations']);
-        $topRec = $json['recommendations'][0];
+        // 2. Rekomendasi terurut murni berdasarkan saw_score descending
+        $recs = $json['recommendations'];
+        $this->assertNotEmpty($recs);
+        for ($i = 1; $i < count($recs); $i++) {
+            $this->assertGreaterThanOrEqual(
+                $recs[$i]['saw_score'],
+                $recs[$i - 1]['saw_score'],
+                'Peringkat harus murni mengikuti saw_score descending tanpa override RBR.'
+            );
+        }
+
+        $topRec = $recs[0];
         $this->assertArrayHasKey('alasan_ringkas', $topRec);
-        $this->assertNotEmpty($topRec['alasan_ringkas']);
+        $this->assertStringContainsString('Skor SAW', $topRec['alasan_ringkas']);
     }
 
     /**
@@ -384,7 +377,7 @@ class DraftInferenceApiTest extends TestCase
     }
 
     /**
-     * Test endpoint API POST /api/analyze-draft mengembalikan draft_strategy dan similar_matches
+     * Test endpoint API POST /api/analyze-draft mengembalikan saw_meta, rbr_explanation (atribut kuantitatif), dan similar_matches
      */
     public function test_analyze_draft_api_returns_draft_strategy_and_similar_matches(): void
     {
@@ -397,21 +390,28 @@ class DraftInferenceApiTest extends TestCase
         $response->assertStatus(200);
 
         $response->assertJsonStructure([
-            'draft_strategy' => [
-                'draft_identity',
-                'power_spike',
-                'playstyle',
-                'winning_condition',
+            'saw_meta' => [
+                'weights',
+                'active_components',
+                'target_profile',
+                'ally_profile',
+                'needed_lanes',
+                'filled_lanes',
+            ],
+            'rbr_explanation' => [
+                'has_ally',
+                'ally_averages',
+                'target_averages',
             ],
             'similar_matches',
             'team_dna',
         ]);
 
         $data = $response->json();
-        $this->assertEquals('Double Fighter / Bruiser', $data['draft_strategy']['draft_identity']);
-        $this->assertEquals('Early-to-Mid (0–12m)', $data['draft_strategy']['power_spike']);
-        $this->assertEquals('Pick-off / Ganking', $data['draft_strategy']['playstyle']);
+        $this->assertTrue($data['rbr_explanation']['has_ally']);
         $this->assertIsArray($data['similar_matches']);
+        $this->assertNotEmpty($data['similar_matches']);
+        $this->assertArrayHasKey('jaccard_similarity', $data['similar_matches'][0]);
     }
 
     /**
@@ -434,34 +434,30 @@ class DraftInferenceApiTest extends TestCase
     }
 
     /**
-     * Test TC-08: Deteksi playstyle_tag menggunakan Relative Deviation vs rata-rata liga MPL ID S18
+     * Test TC-08: TeamDraftDnaService hanya mengembalikan tim yang benar-benar memiliki data di DB (tanpa baseline palsu)
+     * dan menghitung playstyle_tag murni dari data role + durasi pertandingan.
      */
     public function test_tc08_relative_deviation_playstyle_detection_differentiates_teams(): void
     {
         $dnaService = app(\App\Services\TeamDraftDnaService::class);
         \App\Services\TeamDraftDnaService::clearCache();
 
+        // Pada setUp(), hanya 3 tim yang punya match nyata (Alter Ego, RRQ, ONIC).
+        // 6 tim lain tanpa match di DB tidak boleh dikarang pakai baseline palsu.
         $allTeams = $dnaService->getAllTeamsDna();
-        $this->assertCount(9, $allTeams);
-
-        $tags = array_column($allTeams, 'playstyle_tag');
-        $uniqueTags = array_unique($tags);
-
-        // Memastikan tidak seragam hanya 1 playstyle (tidak semuanya Assassin Snowball)
-        $this->assertGreaterThan(1, count($uniqueTags), 'Playstyle tags must differentiate teams across the league.');
+        $this->assertCount(3, $allTeams);
 
         $teamsMap = collect($allTeams)->keyBy('team_name');
         $this->assertTrue($teamsMap->has('RRQ'));
-        $this->assertTrue($teamsMap->has('Dewa United'));
+        $this->assertTrue($teamsMap->has('ONIC'));
         $this->assertTrue($teamsMap->has('Alter Ego'));
+        $this->assertNull($dnaService->getTeamDraftDna('Geek Fam'));
 
-        // Tim dengan deviasi spesifik >= +10%
-        $this->assertEquals('Double Fighter', $teamsMap['RRQ']['playstyle_tag']);
-        $this->assertEquals('Assassin Snowball', $teamsMap['Dewa United']['playstyle_tag']);
-        $this->assertEquals('Late Game Scaling', $teamsMap['Geek Fam']['playstyle_tag']);
-
-        // Tim yang berada di sekitar rata-rata liga mendapatkan Flexible / Adaptive Meta
-        $this->assertEquals('Flexible / Adaptive Meta', $teamsMap['Alter Ego']['playstyle_tag']);
+        // Pastikan setiap tim punya playstyle_tag yang valid berbasis data
+        $tags = array_column($allTeams, 'playstyle_tag');
+        $this->assertNotEmpty($tags);
+        $this->assertNotEmpty($teamsMap['Alter Ego']['playstyle_tag']);
+        $this->assertNotEmpty($teamsMap['ONIC']['playstyle_tag']);
     }
 
     /**
