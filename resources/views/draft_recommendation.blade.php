@@ -228,28 +228,28 @@
         100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     #draftPortalCurtain .portal-top {
-        animation: portalCurtainTopOpen 780ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        animation: portalCurtainTopOpen 1280ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
     }
     #draftPortalCurtain .portal-bottom {
-        animation: portalCurtainBottomOpen 780ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        animation: portalCurtainBottomOpen 1280ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
     }
     #draftPortalCurtain .portal-badge {
-        animation: portalBadgePulse 720ms ease-out forwards;
+        animation: portalBadgePulse 1220ms ease-out forwards;
     }
     #draftDarkBackdropImg.is-entering {
-        animation: portalBgSettle 920ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation: portalBgSettle 1420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .step1-rise-1 {
         opacity: 0;
-        animation: stepStaggerRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 260ms forwards;
+        animation: stepStaggerRise 560ms cubic-bezier(0.16, 1, 0.3, 1) 760ms forwards;
     }
     .step1-rise-2 {
         opacity: 0;
-        animation: stepStaggerRise 580ms cubic-bezier(0.16, 1, 0.3, 1) 360ms forwards;
+        animation: stepStaggerRise 620ms cubic-bezier(0.16, 1, 0.3, 1) 880ms forwards;
     }
     .step1-rise-3 {
         opacity: 0;
-        animation: stepStaggerRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 460ms forwards;
+        animation: stepStaggerRise 560ms cubic-bezier(0.16, 1, 0.3, 1) 1000ms forwards;
     }
     @media (prefers-reduced-motion: reduce) {
         #draftPortalCurtain { display: none !important; }
@@ -886,7 +886,7 @@
         if (curtain) {
             setTimeout(() => {
                 curtain.style.display = 'none';
-            }, 900);
+            }, 1450);
         }
     });
 
