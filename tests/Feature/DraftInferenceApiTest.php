@@ -99,6 +99,11 @@ class DraftInferenceApiTest extends TestCase
         $response->assertSee('draftDarkBackdrop');
         $response->assertSee('allySlotsContainer');
         $response->assertSee('enemySlotsContainer');
+        $response->assertSee('allyDraftStatsBox');
+        $response->assertSee('enemyDraftStatsBox');
+        $response->assertSee('centerTab-stats');
+        $response->assertSee('centerContent-stats');
+        $response->assertSee('computeTeamDraftStats');
         $response->assertSee('recommendedPicksList');
         $response->assertSee('Match Mirip');
         $response->assertSee('Rumus');

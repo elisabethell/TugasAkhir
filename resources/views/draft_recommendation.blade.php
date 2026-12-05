@@ -690,6 +690,11 @@
                         <div id="allyMagBar" class="bg-purple-600 h-full transition-all duration-300" style="width: 0%;"></div>
                     </div>
                 </div>
+
+                <!-- Statistik Kontribusi Draft (Auto-hitung tiap pick) -->
+                <div id="allyDraftStatsBox" class="pt-2.5 border-t border-[#FAF0F1] space-y-2">
+                    <!-- Populated via JS -->
+                </div>
             </div>
 
             <!-- KOLOM TENGAH (6 cols): REKOMENDASI PICK BERIKUTNYA + PICKER MANUAL / BAN / MATCH MIRIP -->
@@ -702,10 +707,14 @@
                         </h3>
                     </div>
 
-                    <div class="flex items-center gap-1 bg-[#FAF8F8] border border-[#F3E8E8] p-1 rounded-full text-[10.5px] font-extrabold">
-                        <button type="button" id="centerTab-rec" onclick="switchCenterTab('rec')" class="px-3 py-1 rounded-full bg-[#700B1A] text-white transition cursor-pointer">Rekomendasi</button>
-                        <button type="button" id="centerTab-picker" onclick="switchCenterTab('picker')" class="px-3 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer">Semua Hero</button>
-                        <button type="button" id="centerTab-similar" onclick="switchCenterTab('similar')" class="px-3 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer">Match Mirip</button>
+                    <div class="flex items-center gap-1 bg-[#FAF8F8] border border-[#F3E8E8] p-1 rounded-full text-[10.5px] font-extrabold flex-wrap">
+                        <button type="button" id="centerTab-rec" onclick="switchCenterTab('rec')" class="px-2.5 py-1 rounded-full bg-[#700B1A] text-white transition cursor-pointer">Rekomendasi</button>
+                        <button type="button" id="centerTab-picker" onclick="switchCenterTab('picker')" class="px-2.5 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer">Semua Hero</button>
+                        <button type="button" id="centerTab-similar" onclick="switchCenterTab('similar')" class="px-2.5 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer">Match Mirip</button>
+                        <button type="button" id="centerTab-stats" onclick="switchCenterTab('stats')" class="px-2.5 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer inline-flex items-center gap-1.5">
+                            <span>Statistik Draft</span>
+                            <span id="statsDirtyDot" class="hidden w-2 h-2 rounded-full bg-[#FB7185] flex-shrink-0" title="Ada pembaruan statistik draft"></span>
+                        </button>
                     </div>
                 </div>
 
@@ -774,6 +783,11 @@
                     </div>
                 </div>
 
+                <!-- TAB 4: STATISTIK KONTRIBUSI DRAFT (ATRIBUT & SPECIALTY CSV) -->
+                <div id="centerContent-stats" class="hidden space-y-3 max-h-[calc(100vh-310px)] min-h-[280px] overflow-y-auto pr-0.5">
+                    <!-- Populated via JS -->
+                </div>
+
             </div>
 
             <!-- KOLOM KANAN (3 cols): TIM MUSUH (5 SLOT VERTIKAL) -->
@@ -801,6 +815,11 @@
                         <div id="enemyPhysBar" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%;"></div>
                         <div id="enemyMagBar" class="bg-purple-600 h-full transition-all duration-300" style="width: 0%;"></div>
                     </div>
+                </div>
+
+                <!-- Statistik Kontribusi Draft (Auto-hitung tiap pick) -->
+                <div id="enemyDraftStatsBox" class="pt-2.5 border-t border-[#FAF0F1] space-y-2">
+                    <!-- Populated via JS -->
                 </div>
             </div>
 
@@ -1325,6 +1344,9 @@
         renderSideSlots('ally');
         renderSideSlots('enemy');
         updateDamageBars();
+        renderSideDraftStats('ally', allyTeam);
+        renderSideDraftStats('enemy', enemyTeam);
+        renderCenterDraftStats();
         renderRecommendationsList();
         renderPickerGrid();
         renderSimilarMatches(latestInferenceData?.similar_matches || []);
@@ -1350,19 +1372,29 @@
         renderArena();
     }
 
+    function setStatsDirtyDot(visible) {
+        const dot = document.getElementById('statsDirtyDot');
+        if (!dot) return;
+        dot.classList.toggle('hidden', !visible);
+    }
+
     function switchCenterTab(tab) {
         centerTab = tab;
-        ['rec', 'picker', 'similar'].forEach(t => {
+        if (tab === 'stats') {
+            setStatsDirtyDot(false);
+        }
+        ['rec', 'picker', 'similar', 'stats'].forEach(t => {
             const contentEl = document.getElementById('centerContent-' + t);
             const btnEl = document.getElementById('centerTab-' + t);
             if (contentEl) {
                 contentEl.classList.toggle('hidden', t !== tab);
             }
             if (btnEl) {
+                const extraCls = (t === 'stats') ? ' inline-flex items-center gap-1.5' : '';
                 if (t === tab) {
-                    btnEl.className = 'px-3 py-1 rounded-full bg-[#700B1A] text-white transition cursor-pointer';
+                    btnEl.className = 'px-2.5 py-1 rounded-full bg-[#700B1A] text-white transition cursor-pointer' + extraCls;
                 } else {
-                    btnEl.className = 'px-3 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer';
+                    btnEl.className = 'px-2.5 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer' + extraCls;
                 }
             }
         });
@@ -1372,7 +1404,8 @@
             const titles = {
                 rec: 'Rekomendasi pick',
                 picker: 'Pilih hero manual',
-                similar: 'Referensi match mirip (MPL ID S18)'
+                similar: 'Referensi match mirip (MPL ID S18)',
+                stats: 'Statistik Kontribusi Draft (Sekutu vs Musuh)'
             };
             titleEl.textContent = titles[tab] || titles.rec;
         }
@@ -1492,6 +1525,311 @@
         updateSide('enemy', enemyTeam);
     }
 
+    const COACH_ATTR_DEFS = [
+        { key: 'crowd_control',  short: 'CC',   label: 'Crowd Control',  barColor: 'bg-purple-500',  textColor: 'text-purple-700' },
+        { key: 'sustainability', short: 'SUS',  label: 'Sustainability', barColor: 'bg-emerald-500', textColor: 'text-emerald-700' },
+        { key: 'attack_power',   short: 'ATK',  label: 'Attack Power',   barColor: 'bg-rose-500',    textColor: 'text-rose-700' },
+        { key: 'mobility',       short: 'MOB',  label: 'Mobility',       barColor: 'bg-blue-500',    textColor: 'text-blue-700' },
+        { key: 'lane_control',   short: 'LANE', label: 'Lane Control',   barColor: 'bg-amber-500',   textColor: 'text-amber-700' },
+    ];
+
+    function cleanSpecialtyLabel(sp) {
+        return String(sp ?? '').replace(/[()]/g, '').trim();
+    }
+
+    function formatContributorNames(list, includeValue = true) {
+        if (!Array.isArray(list) || list.length === 0) return '-';
+        const formatted = list.map(item => includeValue
+            ? `${escHtml(item.name)} (${Number(item.value)})`
+            : escHtml(item.name)
+        );
+        if (formatted.length === 1) return formatted[0];
+        if (formatted.length === 2) return `${formatted[0]} & ${formatted[1]}`;
+        return `${formatted.slice(0, -1).join(', ')} & ${formatted[formatted.length - 1]}`;
+    }
+
+    function computeTeamDraftStats(teamList) {
+        const count = Array.isArray(teamList) ? teamList.length : 0;
+        if (count === 0) {
+            return {
+                count: 0,
+                grandTotal: 0,
+                attributes: [],
+                byKey: {},
+                specialties: [],
+                heroContributions: [],
+                summaryHtml: ''
+            };
+        }
+
+        const resolvedHeroes = teamList.map(name => {
+            const found = pickerHeroes.find(h => (h.name || '').toLowerCase() === String(name).toLowerCase()) || {};
+            const attrs = found.coach_attrs || {
+                sustainability: 5,
+                attack_power: 5,
+                crowd_control: 5,
+                mobility: 5,
+                lane_control: 5
+            };
+            const cleanSpecs = Array.from(new Set(
+                (Array.isArray(found.specialties) ? found.specialties : [])
+                    .map(cleanSpecialtyLabel)
+                    .filter(Boolean)
+            ));
+            return {
+                name: found.name || name,
+                portrait: found.portrait || '',
+                role: found.role || '',
+                attrs,
+                specialties: cleanSpecs
+            };
+        });
+
+        let grandTotal = 0;
+        const attrRaw = {};
+
+        COACH_ATTR_DEFS.forEach(def => {
+            let sum = 0;
+            const contributors = resolvedHeroes.map(h => {
+                const val = Number(h.attrs?.[def.key] ?? 0);
+                sum += val;
+                return { name: h.name, value: val };
+            }).sort((a, b) => (b.value !== a.value) ? (b.value - a.value) : a.name.localeCompare(b.name));
+
+            grandTotal += sum;
+            attrRaw[def.key] = { ...def, sum, contributors };
+        });
+
+        const attributes = COACH_ATTR_DEFS.map(def => {
+            const item = attrRaw[def.key];
+            const pct = grandTotal > 0 ? (item.sum / grandTotal) * 100 : 0;
+            const avg = count > 0 ? (item.sum / count) : 0;
+            const maxVal = item.contributors[0]?.value ?? 0;
+            const cutoff = Math.max(1, Math.ceil(maxVal * 0.6));
+            const topContributors = maxVal > 0
+                ? item.contributors.filter(c => c.value >= cutoff).slice(0, 3)
+                : [];
+            return {
+                ...item,
+                pct,
+                avg,
+                topContributors
+            };
+        }).sort((a, b) => {
+            if (Math.abs(b.pct - a.pct) > 0.001) return b.pct - a.pct;
+            if (b.sum !== a.sum) return b.sum - a.sum;
+            return a.label.localeCompare(b.label);
+        });
+
+        const byKey = {};
+        attributes.forEach(a => { byKey[a.key] = a; });
+
+        // Hitung distribusi Specialty CSV + siapa hero penyumbangnya
+        const specMap = {};
+        let totalSpecTags = 0;
+        resolvedHeroes.forEach(h => {
+            h.specialties.forEach(sp => {
+                totalSpecTags++;
+                if (!specMap[sp]) {
+                    specMap[sp] = { name: sp, count: 0, heroes: [] };
+                }
+                specMap[sp].count += 1;
+                if (!specMap[sp].heroes.includes(h.name)) {
+                    specMap[sp].heroes.push(h.name);
+                }
+            });
+        });
+
+        const specialties = Object.values(specMap).map(s => ({
+            ...s,
+            heroPct: Math.round((s.count / count) * 100),
+            sharePct: totalSpecTags > 0 ? Math.round((s.count / totalSpecTags) * 100) : 0
+        })).sort((a, b) => (b.count !== a.count) ? (b.count - a.count) : a.name.localeCompare(b.name));
+
+        // Kalimat faktual berbasis data (tanpa teks statis)
+        const top1 = attributes[0];
+        const top2 = attributes[1];
+        let summaryParts = [];
+        if (top1 && top1.sum > 0) {
+            let part1 = `Terkuat: <strong class="text-[#18181B]">${escHtml(top1.label)} (${top1.pct.toFixed(1)}%)</strong> dari ${formatContributorNames(top1.topContributors)}`;
+            if (top2 && top2.sum > 0) {
+                part1 += `, disusul <strong class="text-[#18181B]">${escHtml(top2.label)} (${top2.pct.toFixed(1)}%)</strong> dari ${formatContributorNames(top2.topContributors)}`;
+            }
+            summaryParts.push(part1 + '.');
+        }
+        if (specialties.length > 0) {
+            const topSpec = specialties[0];
+            const specHeroesStr = topSpec.heroes.map(escHtml).join(', ');
+            summaryParts.push(`Specialty utama: <strong class="text-[#700B1A]">${escHtml(topSpec.name)} ${topSpec.count}/${count} hero</strong> (${specHeroesStr}).`);
+        }
+
+        return {
+            count,
+            grandTotal,
+            attributes,
+            byKey,
+            specialties,
+            summaryHtml: summaryParts.join(' ')
+        };
+    }
+
+    function renderSideDraftStats(prefix, teamList) {
+        const box = document.getElementById(prefix + 'DraftStatsBox');
+        if (!box) return;
+
+        const stats = computeTeamDraftStats(teamList);
+        if (stats.count === 0) {
+            box.innerHTML = `
+                <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-gray-400">
+                    <span>Statistik Draft</span>
+                    <span>0 pts</span>
+                </div>
+                <div class="text-[10px] text-gray-400 italic">Pilih minimal 1 hero untuk hitung kontribusi % &amp; specialty.</div>
+            `;
+            return;
+        }
+
+        const barsHtml = stats.attributes.map(attr => {
+            const contribText = formatContributorNames(attr.topContributors, true);
+            return `
+                <div class="space-y-0.5" title="${escHtml(attr.label)}: ${attr.sum} dari ${stats.grandTotal} total value (${attr.pct.toFixed(1)}%) • Disumbang: ${contribText}">
+                    <div class="flex items-center justify-between text-[9.5px] leading-tight gap-1">
+                        <span class="font-extrabold ${attr.textColor} truncate">${escHtml(attr.label)}</span>
+                        <span class="font-mono font-black text-[#18181B] flex-shrink-0">${attr.pct.toFixed(1)}% <span class="text-gray-400 font-semibold">(${attr.sum})</span></span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full overflow-hidden bg-gray-100 border border-[#F3E8E8]">
+                        <div class="${attr.barColor} h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, Math.round(attr.pct * 2.2))}%"></div>
+                    </div>
+                    <div class="text-[8.5px] text-gray-500 truncate">Dari: ${contribText}</div>
+                </div>
+            `;
+        }).join('');
+
+        const specsHtml = stats.specialties.length > 0
+            ? stats.specialties.slice(0, 5).map(sp => {
+                const heroList = sp.heroes.map(escHtml).join(', ');
+                return `<span class="px-1.5 py-0.5 rounded-md bg-[#FAF8F8] border border-[#F3E8E8] text-[9px] font-bold text-[#18181B]" title="${escHtml(sp.name)}: ${sp.count}/${stats.count} hero (${heroList})">${escHtml(sp.name)} <span class="text-[#700B1A] font-black">${sp.count}x</span></span>`;
+            }).join('')
+            : '<span class="text-[9.5px] text-gray-400 italic">Tidak ada data specialty</span>';
+
+        box.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-black uppercase tracking-wider text-gray-500">Statistik Value (${stats.count}/5)</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[9.5px] font-mono font-black text-[#18181B]">${stats.grandTotal} pts</span>
+                    <button type="button" onclick="switchCenterTab('stats')" class="text-[9px] font-black text-[#700B1A] hover:underline cursor-pointer">Detail &rarr;</button>
+                </div>
+            </div>
+            <div class="space-y-1.5">
+                ${barsHtml}
+            </div>
+            <div class="pt-1 space-y-1">
+                <div class="text-[9px] font-black uppercase tracking-wider text-gray-400">Specialty</div>
+                <div class="flex items-center gap-1 flex-wrap">
+                    ${specsHtml}
+                </div>
+            </div>
+            ${stats.summaryHtml ? `<div class="p-2 rounded-xl bg-[#FAF8F8] border border-[#F3E8E8] text-[9.5px] text-gray-600 leading-relaxed">${stats.summaryHtml}</div>` : ''}
+        `;
+    }
+
+    function renderCenterDraftStats() {
+        const container = document.getElementById('centerContent-stats');
+        if (!container) return;
+
+        const allyStats = computeTeamDraftStats(allyTeam);
+        const enemyStats = computeTeamDraftStats(enemyTeam);
+
+        if (allyStats.count === 0 && enemyStats.count === 0) {
+            container.innerHTML = '<div class="p-6 text-center text-xs text-gray-500 bg-[#FAF8F8] border border-dashed border-[#F3E8E8] rounded-2xl">Pilih minimal 1 hero pada Tim Sekutu atau Tim Musuh untuk melihat perbandingan statistik kontribusi nilai &amp; specialty.</div>';
+            return;
+        }
+
+        const attrComparisonHtml = COACH_ATTR_DEFS.map(def => {
+            const a = allyStats.byKey[def.key] || { sum: 0, pct: 0, topContributors: [] };
+            const e = enemyStats.byKey[def.key] || { sum: 0, pct: 0, topContributors: [] };
+            const aContrib = a.topContributors.length > 0 ? formatContributorNames(a.topContributors, true) : '-';
+            const eContrib = e.topContributors.length > 0 ? formatContributorNames(e.topContributors, true) : '-';
+
+            const allyLeads = allyStats.count > 0 && (enemyStats.count === 0 ? a.sum > 0 : (a.pct - e.pct) > 0.05);
+            const enemyLeads = enemyStats.count > 0 && (allyStats.count === 0 ? e.sum > 0 : (e.pct - a.pct) > 0.05);
+
+            const allyOpacity = enemyLeads ? '0.88' : '1';
+            const enemyOpacity = allyLeads ? '0.88' : '1';
+
+            const leadBadgeCls = 'px-1.5 py-0.5 rounded-md bg-[#9F1239] text-white shadow-[0_0_10px_rgba(225,29,72,0.45)]';
+            const leadBarStyle = 'background-color: #FB7185; box-shadow: 0 0 10px rgba(251, 113, 133, 0.70);';
+            const trailBarStyle = 'background-color: rgba(251, 113, 133, 0.38);';
+
+            const allyValueBadge = allyLeads ? leadBadgeCls : 'text-gray-600';
+            const enemyValueBadge = enemyLeads ? leadBadgeCls : 'text-gray-600';
+
+            const allyBarStyle = allyLeads ? leadBarStyle : (enemyLeads ? trailBarStyle : 'background-color: #FB7185;');
+            const enemyBarStyle = enemyLeads ? leadBarStyle : (allyLeads ? trailBarStyle : 'background-color: #FB7185;');
+
+            return `
+                <div class="p-2.5 rounded-xl bg-[#FAF8F8] border border-[#F3E8E8] space-y-1.5">
+                    <div class="flex items-center justify-between text-[10.5px] font-black">
+                        <span class="font-mono ${allyValueBadge}" style="opacity: ${allyOpacity};">${allyStats.count > 0 ? `${a.pct.toFixed(1)}% (${a.sum})` : '—'}</span>
+                        <span class="uppercase tracking-wider ${def.textColor}">${escHtml(def.label)}</span>
+                        <span class="font-mono ${enemyValueBadge}" style="opacity: ${enemyOpacity};">${enemyStats.count > 0 ? `${e.pct.toFixed(1)}% (${e.sum})` : '—'}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                        <div class="w-full h-1.5 rounded-full overflow-hidden bg-gray-200 flex justify-end">
+                            <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, Math.round(a.pct * 2.4))}%; ${allyBarStyle}"></div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden bg-gray-200">
+                            <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, Math.round(e.pct * 2.4))}%; ${enemyBarStyle}"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[9.5px] text-gray-600">
+                        <div class="truncate ${allyLeads ? 'font-bold text-[#18181B]' : 'font-medium'}" style="opacity: ${allyOpacity};" title="${aContrib}">${aContrib}</div>
+                        <div class="text-right truncate ${enemyLeads ? 'font-bold text-[#18181B]' : 'font-medium'}" style="opacity: ${enemyOpacity};" title="${eContrib}">${eContrib}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const buildSpecList = (accentClass, stats) => {
+            if (stats.count === 0) return '<div class="text-[10px] text-gray-400 italic py-1">Belum ada hero dipilih.</div>';
+            if (stats.specialties.length === 0) return '<div class="text-[10px] text-gray-400 italic py-1">Tidak ada data specialty.</div>';
+            return stats.specialties.map(sp => `
+                <div class="flex items-center justify-between gap-2 text-[10px] py-1 border-b border-[#F3E8E8] last:border-b-0">
+                    <div class="min-w-0">
+                        <span class="font-black text-[#18181B]">${escHtml(sp.name)}</span>
+                        <span class="text-[9px] text-gray-500 ml-1">(${sp.heroes.map(escHtml).join(', ')})</span>
+                    </div>
+                    <span class="font-mono font-black ${accentClass} flex-shrink-0">${sp.count}/${stats.count} (${sp.heroPct}%)</span>
+                </div>
+            `).join('');
+        };
+
+        container.innerHTML = `
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-gray-400 px-1">
+                    <span class="text-[#700B1A]">Sekutu (${allyStats.count}/5 • ${allyStats.grandTotal} pts)</span>
+                    <span>Head-to-Head Value</span>
+                    <span class="text-red-600">Musuh (${enemyStats.count}/5 • ${enemyStats.grandTotal} pts)</span>
+                </div>
+                ${attrComparisonHtml}
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#FAF8F8] border border-[#F3E8E8] space-y-2">
+                <div class="text-[10.5px] font-black uppercase tracking-wider text-[#18181B]">Specialty</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <div class="text-[9px] font-black uppercase tracking-wider text-[#700B1A] mb-1">Sekutu</div>
+                        ${buildSpecList('text-[#700B1A]', allyStats)}
+                    </div>
+                    <div class="sm:border-l border-[#F3E8E8] sm:pl-3">
+                        <div class="text-[9px] font-black uppercase tracking-wider text-red-600 mb-1">Musuh</div>
+                        ${buildSpecList('text-red-600', enemyStats)}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
     function draftHeroAction(heroName, forceTeam = null, forceType = 'pick', preferredLane = null) {
         const targetTeam = forceTeam || activeTarget.team;
         const heroObj = pickerHeroes.find(h => h.name.toLowerCase() === heroName.toLowerCase());
@@ -1517,6 +1855,9 @@
         arr.push(heroName);
         laneArr.push(chosenLane);
         activeTarget.index = Math.min(4, arr.length);
+        if (centerTab !== 'stats') {
+            setStatsDirtyDot(true);
+        }
 
         renderArena();
         syncServerDraft();
@@ -1531,6 +1872,11 @@
             enemyLanes.splice(idx, 1);
         }
         activeTarget = { team, index: idx, type: 'pick' };
+        if (allyTeam.length === 0 && enemyTeam.length === 0) {
+            setStatsDirtyDot(false);
+        } else if (centerTab !== 'stats') {
+            setStatsDirtyDot(true);
+        }
         renderArena();
         syncServerDraft();
     }
@@ -1800,6 +2146,7 @@
         enemyLanes = [];
         activeTarget = { team: 'ally', index: 0, type: 'pick' };
         expandedRecHeroId = null;
+        setStatsDirtyDot(false);
         renderArena();
         syncServerDraft();
         showToast('Draft berhasil direset.');
