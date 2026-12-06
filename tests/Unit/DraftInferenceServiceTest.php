@@ -20,11 +20,12 @@ class DraftInferenceServiceTest extends TestCase
      * Test 1: Draft kosong (0 hero)
      * - Tidak boleh mengklaim synergy atau counter.
      * - Breakdown synergy = [] dan counter = [].
-     * - Alasan ringkas jujur: "Prioritas awal (meta S18)..."
+     * - Menggunakan mesin rekomendasi murni SAW + Bayesian Shrinkage (tanpa rule_evaluations RBR).
      */
     public function test_draft_kosong_hanya_menggunakan_sinyal_meta_awal_tanpa_klaim_synergy_counter(): void
     {
-        $result = $this->service->evaluateDraft(
+        $sawService = app(\App\Services\DraftRecommendationService::class);
+        $result = $sawService->evaluateDraft(
             allyTeam: [],
             enemyTeam: [],
             bannedHeroes: []
@@ -37,13 +38,14 @@ class DraftInferenceServiceTest extends TestCase
         $this->assertEmpty($firstRec['breakdown']['data']['synergy']);
         $this->assertEmpty($firstRec['breakdown']['data']['counter']);
 
-        // Alasan ringkas harus mencantumkan prioritas awal meta S18
-        $this->assertStringContainsString('Prioritas awal (meta S18)', $firstRec['alasan_ringkas']);
+        // Alasan ringkas berbasis skor SAW murni dan tidak ada rule_evaluations RBR
+        $this->assertStringContainsString('Skor SAW', $firstRec['alasan_ringkas']);
+        $this->assertArrayNotHasKey('rule_evaluations', $result);
 
-        // Rule generic turnamen fired, rule synergy & counter tidak fired
-        $this->assertTrue($result['rule_evaluations']['RBR-GEN-01']['fired']);
-        $this->assertFalse($result['rule_evaluations']['RBR-SYN-01']['fired']);
-        $this->assertFalse($result['rule_evaluations']['RBR-CTR-01']['fired']);
+        // Hanya komponen s_dna (Bayesian Shrinkage) yang aktif pada draft kosong
+        $this->assertTrue($result['saw_meta']['active_components']['s_dna']);
+        $this->assertFalse($result['saw_meta']['active_components']['s_comp']);
+        $this->assertFalse($result['saw_meta']['active_components']['s_counter']);
     }
 
     /**
