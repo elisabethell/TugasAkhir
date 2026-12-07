@@ -37,17 +37,24 @@ class HeroSeeder extends Seeder
                 return mb_convert_encoding($val, 'UTF-8', 'UTF-8');
             };
 
-            Hero::create([
-                'hero_id'   => trim($data[1] ?? ''),
-                'hero_name' => trim($data[2] ?? ''),
-                'portrait'  => trim($data[3] ?? ''),
-                'laning'    => $clean($data[4] ?? ''),
-                'class'     => $clean($data[5] ?? ''),
-                'skills'    => $cleanUtf8($data[6] ?? ''),
-                'specialty' => $clean($data[7] ?? ''),
-                'counters'  => $data[8] ?? '',
-                'synergies' => $data[9] ?? '',
-            ]);
+            $heroId = trim($data[1] ?? '');
+            if ($heroId === '') {
+                continue;
+            }
+
+            Hero::updateOrCreate(
+                ['hero_id' => $heroId],
+                [
+                    'hero_name' => trim($data[2] ?? ''),
+                    'portrait'  => trim($data[3] ?? ''),
+                    'laning'    => $clean($data[4] ?? ''),
+                    'class'     => $clean($data[5] ?? ''),
+                    'skills'    => $cleanUtf8($data[6] ?? ''),
+                    'specialty' => $clean($data[7] ?? ''),
+                    'counters'  => $data[8] ?? '',
+                    'synergies' => $data[9] ?? '',
+                ]
+            );
         }
         
         fclose($file);

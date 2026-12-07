@@ -20,11 +20,11 @@ class DraftRecommendationService
     protected TeamDraftDnaService $teamDnaService;
 
     /**
-     * Konstanta Bobot SAW & Pseudo-count Bayesian Shrinkage.
+     * Konstanta Bobot SAW (Equal Weighting 1/3 : 1/3 : 1/3) & Pseudo-count Bayesian Shrinkage.
      */
-    public const ALPHA = 0.40;      // Bobot Draft DNA (Preferensi Tim)
-    public const BETA = 0.35;       // Bobot Kecocokan Komposisi (5 Atribut Coach)
-    public const GAMMA = 0.25;      // Bobot Counter Musuh (Head-to-Head)
+    public const ALPHA = 1 / 3;     // Bobot Draft DNA (Preferensi Tim)
+    public const BETA = 1 / 3;      // Bobot Kecocokan Komposisi (5 Atribut Coach)
+    public const GAMMA = 1 / 3;     // Bobot Counter Musuh (Head-to-Head)
     public const M_SHRINKAGE = 5;   // Pseudo-count (m) untuk Bayesian Shrinkage
 
     public const COACH_ATTRIBUTES = [

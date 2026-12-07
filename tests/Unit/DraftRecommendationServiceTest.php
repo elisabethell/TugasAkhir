@@ -27,9 +27,9 @@ class DraftRecommendationServiceTest extends TestCase
 
     public function test_saw_constants_and_shrinkage_are_exposed(): void
     {
-        $this->assertEqualsWithDelta(0.40, DraftRecommendationService::ALPHA, 1e-6);
-        $this->assertEqualsWithDelta(0.35, DraftRecommendationService::BETA, 1e-6);
-        $this->assertEqualsWithDelta(0.25, DraftRecommendationService::GAMMA, 1e-6);
+        $this->assertEqualsWithDelta(1 / 3, DraftRecommendationService::ALPHA, 1e-6);
+        $this->assertEqualsWithDelta(1 / 3, DraftRecommendationService::BETA, 1e-6);
+        $this->assertEqualsWithDelta(1 / 3, DraftRecommendationService::GAMMA, 1e-6);
         $this->assertSame(5, DraftRecommendationService::M_SHRINKAGE);
     }
 
@@ -109,9 +109,9 @@ class DraftRecommendationServiceTest extends TestCase
         $this->assertTrue($activeDraft['active_components']['s_dna']);
         $this->assertTrue($activeDraft['active_components']['s_comp']);
         $this->assertTrue($activeDraft['active_components']['s_counter']);
-        $this->assertEqualsWithDelta(0.40, $activeDraft['weights']['alpha'], 1e-6);
-        $this->assertEqualsWithDelta(0.35, $activeDraft['weights']['beta'], 1e-6);
-        $this->assertEqualsWithDelta(0.25, $activeDraft['weights']['gamma'], 1e-6);
+        $this->assertEqualsWithDelta(1 / 3, $activeDraft['weights']['alpha'], 1e-4);
+        $this->assertEqualsWithDelta(1 / 3, $activeDraft['weights']['beta'], 1e-4);
+        $this->assertEqualsWithDelta(1 / 3, $activeDraft['weights']['gamma'], 1e-4);
 
         $namesActive = array_column($activeDraft['recommendations'], 'hero');
         $this->assertNotContains('Harith', $namesActive);
@@ -143,17 +143,17 @@ class DraftRecommendationServiceTest extends TestCase
         Hero::create(['hero_id' => 'h2', 'hero_name' => 'Beta',  'sustainability' => 4, 'attack_power' => 9, 'crowd_control' => 3, 'mobility' => 8, 'lane_control' => 6]);
         Hero::create(['hero_id' => 'h3', 'hero_name' => 'Gamma', 'sustainability' => 5, 'attack_power' => 5, 'crowd_control' => 5, 'mobility' => 5, 'lane_control' => 5]);
 
-        // Hanya ally_picks -> ALPHA (0.40) + BETA (0.35) dinormalisasi terhadap 0.75
+        // Hanya ally_picks -> ALPHA (1/3) + BETA (1/3) dinormalisasi menjadi 0.50 / 0.50
         $allyOnly = $this->service->recommend(['Alpha'], [], [], null, 10);
-        $this->assertEqualsWithDelta(0.40 / 0.75, $allyOnly['weights']['alpha'], 1e-4);
-        $this->assertEqualsWithDelta(0.35 / 0.75, $allyOnly['weights']['beta'], 1e-4);
+        $this->assertEqualsWithDelta(0.50, $allyOnly['weights']['alpha'], 1e-4);
+        $this->assertEqualsWithDelta(0.50, $allyOnly['weights']['beta'], 1e-4);
         $this->assertEqualsWithDelta(0.0, $allyOnly['weights']['gamma'], 1e-4);
 
-        // Hanya enemy_picks -> ALPHA (0.40) + GAMMA (0.25) dinormalisasi terhadap 0.65
+        // Hanya enemy_picks -> ALPHA (1/3) + GAMMA (1/3) dinormalisasi menjadi 0.50 / 0.50
         $enemyOnly = $this->service->recommend([], ['Alpha'], [], null, 10);
-        $this->assertEqualsWithDelta(0.40 / 0.65, $enemyOnly['weights']['alpha'], 1e-4);
+        $this->assertEqualsWithDelta(0.50, $enemyOnly['weights']['alpha'], 1e-4);
         $this->assertEqualsWithDelta(0.0, $enemyOnly['weights']['beta'], 1e-4);
-        $this->assertEqualsWithDelta(0.25 / 0.65, $enemyOnly['weights']['gamma'], 1e-4);
+        $this->assertEqualsWithDelta(0.50, $enemyOnly['weights']['gamma'], 1e-4);
 
         // Ketika semua nilai mentah sama (max == min), Min-Max mengembalikan 0.5 tanpa division by zero
         $this->assertEqualsWithDelta(0.5, $enemyOnly['recommendations'][0]['s_dna']['norm'], 1e-6);

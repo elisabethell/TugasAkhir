@@ -846,9 +846,9 @@
                     Score(h) = w_α · S_dna(h) + w_β · S_comp(h) + w_γ · S_counter(h)
                 </p>
                 <ul class="list-disc pl-4 space-y-1 text-[11px] text-gray-600">
-                    <li><strong>S_dna (α = 0.40):</strong> Bayesian Shrinkage frekuensi pick tim terpilih terhadap probabilitas global MPL ID S18 (m = 5).</li>
-                    <li><strong>S_comp (β = 0.35):</strong> Pengurangan jarak L1 5 Atribut Coach tim sekutu menuju Target Profil pemenang T_k.</li>
-                    <li><strong>S_counter (γ = 0.25):</strong> Bayesian Shrinkage Win Rate head-to-head kandidat terhadap hero musuh (m = 5).</li>
+                    <li><strong>S_dna (w_α = 1/3 • 33,3%):</strong> Bayesian Shrinkage frekuensi pick tim terpilih terhadap probabilitas global MPL ID S18 (m = 5).</li>
+                    <li><strong>S_comp (w_β = 1/3 • 33,3%):</strong> Pengurangan jarak L1 5 Atribut Coach tim sekutu menuju Target Profil pemenang T_k.</li>
+                    <li><strong>S_counter (w_γ = 1/3 • 33,3%):</strong> Bayesian Shrinkage Win Rate head-to-head kandidat terhadap hero musuh (m = 5).</li>
                     <li><strong>Lapisan 1 Filter:</strong> Eksklusi hero pick/ban &amp; filter hero agar mengisi lane kosong tim sekutu.</li>
                 </ul>
             </div>
@@ -2197,8 +2197,8 @@
         const w = latestInferenceData?.saw_meta?.weights;
         if (!el || !w) return;
         el.innerHTML = `
-            <div class="font-black text-[#18181B] uppercase text-[10px] mb-1">Bobot Aktif Saat Ini</div>
-            <div class="font-mono text-[#700B1A]">w_α (DNA): ${Number(w.alpha).toFixed(2)} • w_β (Comp): ${Number(w.beta).toFixed(2)} • w_γ (Counter): ${Number(w.gamma).toFixed(2)}</div>
+            <div class="font-black text-[#18181B] uppercase text-[10px] mb-1">Bobot Aktif Saat Ini (Equal Weighting 1/3 : 1/3 : 1/3)</div>
+            <div class="font-mono text-[#700B1A]">w_α (DNA): ${(Number(w.alpha) * 100).toFixed(1)}% (${Number(w.alpha).toFixed(4)}) • w_β (Comp): ${(Number(w.beta) * 100).toFixed(1)}% (${Number(w.beta).toFixed(4)}) • w_γ (Counter): ${(Number(w.gamma) * 100).toFixed(1)}% (${Number(w.gamma).toFixed(4)})</div>
         `;
     }
 

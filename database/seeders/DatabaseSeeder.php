@@ -26,11 +26,11 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call([
+            HeroSeeder::class,
             CoachHeroStatsSeeder::class,
         ]);
 
         // $this->call([
-        //     HeroSeeder::class,
         //     DatasetSeeder::class,
         // ]);
     }

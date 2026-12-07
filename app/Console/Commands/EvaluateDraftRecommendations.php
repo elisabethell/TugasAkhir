@@ -35,7 +35,7 @@ class EvaluateDraftRecommendations extends Command
     ): int {
         $this->newLine();
         $this->line(' <bg=red;fg=white;options=bold> METASCOUT : LAND OF DAWN </><fg=gray> • Engine Recommendation Empirical Evaluator</>');
-        $this->line(' <fg=gray>Metode: Hybrid Simple Additive Weighting (SAW) + Bayesian Shrinkage + RBR</>');
+        $this->line(' <fg=gray>Metode: Hybrid Simple Additive Weighting (SAW) + Bayesian Shrinkage</>');
         $this->line(' <fg=gray>Validasi: Leave-One-Out (Masking Hero ke-5 / H5 sebagai Ground Truth)</>');
         $this->newLine();
 
