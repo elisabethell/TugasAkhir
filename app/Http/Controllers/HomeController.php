@@ -113,49 +113,101 @@ class HomeController extends Controller
             ];
         }, $topHeroesRaw, array_keys($topHeroesRaw));
 
+        // Hitung metadata dinamis tiap map dari tabel match_games (jumlah game & hero top presence)
+        $dynamicMapMeta = [];
+        try {
+            if (Schema::hasTable('match_games')) {
+                $validGames = MatchGame::whereNotNull('team_1_picks')
+                    ->where('team_1_picks', '!=', '[]')
+                    ->where('team_1_picks', '!=', '')
+                    ->whereNotNull('team_2_picks')
+                    ->where('team_2_picks', '!=', '[]')
+                    ->where('team_2_picks', '!=', '')
+                    ->get();
+
+                foreach ($validGames as $g) {
+                    $rawMap = trim((string) ($g->map_type ?? ''));
+                    if ($rawMap === '' || str_starts_with($rawMap, '{')) {
+                        $mapLabel = 'Standard Map';
+                    } else {
+                        $mapLabel = ucwords(strtolower($rawMap));
+                    }
+                    $mKey = preg_replace('/[^a-z0-9]/', '', strtolower($mapLabel)) ?? '';
+                    if ($mKey === '') {
+                        continue;
+                    }
+                    if (!isset($dynamicMapMeta[$mKey])) {
+                        $dynamicMapMeta[$mKey] = ['games' => 0, 'heroes' => []];
+                    }
+                    $dynamicMapMeta[$mKey]['games']++;
+
+                    foreach (array_merge($g->team_1_picks ?? [], $g->team_2_picks ?? []) as $pk) {
+                        $hn = trim((string) $pk);
+                        if ($hn === '') continue;
+                        if (!isset($dynamicMapMeta[$mKey]['heroes'][$hn])) {
+                            $dynamicMapMeta[$mKey]['heroes'][$hn] = ['pres' => 0, 'picks' => 0];
+                        }
+                        $dynamicMapMeta[$mKey]['heroes'][$hn]['pres']++;
+                        $dynamicMapMeta[$mKey]['heroes'][$hn]['picks']++;
+                    }
+                    foreach (array_merge($g->team_1_bans ?? [], $g->team_2_bans ?? []) as $bn) {
+                        $hn = trim((string) $bn);
+                        if ($hn === '') continue;
+                        if (!isset($dynamicMapMeta[$mKey]['heroes'][$hn])) {
+                            $dynamicMapMeta[$mKey]['heroes'][$hn] = ['pres' => 0, 'picks' => 0];
+                        }
+                        $dynamicMapMeta[$mKey]['heroes'][$hn]['pres']++;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            $dynamicMapMeta = [];
+        }
+
+        $resolveMapMeta = function (string $mapName) use ($dynamicMapMeta): array {
+            $mKey = preg_replace('/[^a-z0-9]/', '', strtolower($mapName)) ?? '';
+            $entry = $dynamicMapMeta[$mKey] ?? ['games' => 0, 'heroes' => []];
+            $gamesCnt = (int) $entry['games'];
+            $topHero = null;
+            $topPct = null;
+
+            if ($gamesCnt > 0 && !empty($entry['heroes'])) {
+                $heroes = $entry['heroes'];
+                uasort($heroes, fn (array $a, array $b) => $b['pres'] <=> $a['pres'] ?: $b['picks'] <=> $a['picks']);
+                $topHero = (string) array_key_first($heroes);
+                $topPct = round(($heroes[$topHero]['pres'] / $gamesCnt) * 100, 1);
+            }
+
+            return [
+                'games_count'       => $gamesCnt,
+                'top_hero'          => $topHero,
+                'top_hero_pres_pct' => $topPct,
+            ];
+        };
+
         if (Schema::hasTable('map_pools') && MapPool::count() > 0) {
             $activeMaps = MapPool::active()->orderBy('id', 'asc')->get();
-            $mapVariants = $activeMaps->map(function (MapPool $m) {
+            $mapVariants = $activeMaps->map(function (MapPool $m) use ($resolveMapMeta) {
                 $clean = strtolower($m->name);
-                return [
+                $meta = $resolveMapMeta($m->name);
+                return array_merge([
                     'name'   => strtoupper($m->name),
-                    'desc'   => $m->description ?: 'Varian map aktif rotasi turnamen patch terkini',
+                    'desc'   => $m->description ?: 'Varian map aktif rotasi turnamen patch terkini.',
                     'image'  => $this->csvService->getMapImage($m->name),
                     'type'   => $clean,
                     'is_new' => true,
-                ];
+                ], $meta);
             })->values()->all();
         } else {
-            $mapVariants = [
-                [
-                    'name'   => 'REVEALING WISPS',
-                    'desc'   => 'Vision wisps mengungkap area river & semak rotasi',
-                    'image'  => asset('images/maps/revealing_wisps.webp'),
-                    'type'   => 'wisps',
-                    'is_new' => true,
-                ],
-                [
-                    'name'   => 'HEALING TURTLE',
-                    'desc'   => 'Regenerasi HP & shield protektif area turtle pit',
-                    'image'  => asset('images/maps/healing_turtle.webp'),
-                    'type'   => 'turtle',
-                    'is_new' => true,
-                ],
-                [
-                    'name'   => 'GOLDEN TURRET',
-                    'desc'   => 'Bonus gold ekstra & pertahanan outer lane turret',
-                    'image'  => asset('images/maps/golden_turret.webp'),
-                    'type'   => 'turret',
-                    'is_new' => true,
-                ],
-                [
-                    'name'   => 'FLYING CLOUD',
-                    'desc'   => 'Zone speed boost koridor Lord pit & river crossing',
-                    'image'  => asset('images/maps/flying_cloud.webp'),
-                    'type'   => 'cloud',
-                    'is_new' => false,
-                ],
+            $defaults = [
+                ['name' => 'REVEALING WISPS', 'desc' => 'Vision wisps mengungkap area river & semak rotasi dari gank.', 'image' => asset('images/maps/revealing_wisps.webp'), 'type' => 'wisps'],
+                ['name' => 'HEALING TURTLE',  'desc' => 'Regenerasi HP & shield protektif di area pit Turtle.', 'image' => asset('images/maps/healing_turtle.webp'), 'type' => 'turtle'],
+                ['name' => 'GOLDEN TURRET',   'desc' => 'Bonus gold ekstra dan ketahanan pada outer lane turret.', 'image' => asset('images/maps/golden_turret.webp'), 'type' => 'turret'],
+                ['name' => 'FLYING CLOUD',    'desc' => 'Zone speed boost koridor Lord pit & river crossing untuk rotasi cepat.', 'image' => asset('images/maps/flying_cloud.webp'), 'type' => 'cloud'],
             ];
+            $mapVariants = array_map(function (array $d) use ($resolveMapMeta) {
+                return array_merge($d, ['is_new' => true], $resolveMapMeta($d['name']));
+            }, $defaults);
         }
 
         return view('home', compact(

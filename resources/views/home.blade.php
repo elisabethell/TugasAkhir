@@ -260,10 +260,10 @@
         </section>
 
         <!-- 5. BOTTOM CARDS (TOP PICK/BAN & VARIAN MAP AKTIF) -->
-        <section data-motion-group="bottom-panels" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section data-motion-group="bottom-panels" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
             <!-- Left: Top Pick / Ban Turnamen (lg:col-span-8) -->
-            <div data-motion-card="panel" class="lg:col-span-8 card-home p-6 flex flex-col justify-between">
+            <div data-motion-card="panel" class="lg:col-span-8 card-home p-6 flex flex-col justify-between h-full">
                 <div>
                     <!-- Title -->
                     <div class="flex items-center gap-2 mb-4">
@@ -317,7 +317,7 @@
                 </div>
 
                 <!-- Footer Link -->
-                <div class="border-t border-gray-100 pt-3.5 mt-2 flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-gray-400 flex-wrap gap-2">
+                <div class="border-t border-gray-100 pt-3.5 mt-4 flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-gray-400 flex-wrap gap-2">
                     <span>MENAMPILKAN {{ count($topHeroes) }} DARI HERO TERKONTES TURNAMEN</span>
                     <a href="{{ route('hero.statistics') }}" class="text-maroon hover:underline font-extrabold">
                         LIHAT STATISTIK SELURUH HERO &gt;
@@ -325,11 +325,11 @@
                 </div>
             </div>
 
-            <!-- Right: Varian Map Aktif (lg:col-span-4 - Vision sejajar ke bawah dengan tabel top pick ban) -->
-            <div data-motion-card="panel" class="lg:col-span-4 card-home p-6 flex flex-col justify-between">
+            <!-- Right: Varian Map Aktif (lg:col-span-4 - Sejajar & seimbang penuh dengan kartu kiri) -->
+            <div data-motion-card="panel" class="lg:col-span-4 card-home p-6 flex flex-col justify-between h-full">
                 <div class="flex-1 flex flex-col min-h-0">
                     <!-- Title -->
-                    <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-maroon"></span>
                             <h2 data-gsap-words="scroll" class="text-xs font-black text-[#18181B] uppercase tracking-wider">
@@ -341,26 +341,41 @@
                         </span>
                     </div>
 
-                    <!-- Scrollable Map Variant List (Vision diperpanjang ke bawah agar sejajar presisi dengan tabel hero) -->
-                    <div data-lenis-prevent class="map-scroll-container flex-1 overflow-y-auto space-y-2.5 pr-1.5 pt-1 pb-1 max-h-[455px]">
+                    <!-- Balanced Map Variant List (Fills full vertical space neatly) -->
+                    <div class="flex-1 flex flex-col justify-between gap-3">
                         @foreach($mapVariants as $map)
-                            <div class="bg-[#FAF8F8] border border-subtle rounded-xl p-3 flex items-center gap-3.5 hover:border-maroon/30 transition">
-                                <img src="{{ $map['image'] }}" 
-                                     alt="{{ $map['name'] }}" 
-                                     class="w-10 h-10 rounded-lg object-cover border border-subtle flex-shrink-0 shadow-sm"
-                                     onerror="this.onerror=null; this.src='/images/maps/healing_turtle.webp';">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center justify-between gap-1">
-                                        <h4 class="text-xs font-black text-[#18181B] tracking-wide">{{ $map['name'] }}</h4>
-                                        @if(!empty($map['is_new']))
-                                            <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 tracking-wider">BARU</span>
-                                        @endif
+                            <div class="flex-1 flex flex-col justify-center bg-[#FAF8F8] border border-subtle rounded-xl p-3.5 hover:border-maroon/30 transition">
+                                <div class="flex items-start gap-3.5">
+                                    <img src="{{ $map['image'] }}" 
+                                         alt="{{ $map['name'] }}" 
+                                         class="w-12 h-12 rounded-xl object-cover border border-subtle flex-shrink-0 shadow-sm mt-0.5"
+                                         onerror="this.onerror=null; this.src='/images/maps/healing_turtle.webp';">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <h4 class="text-xs font-black text-[#18181B] tracking-wide truncate">{{ $map['name'] }}</h4>
+                                            <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 tracking-wider flex-shrink-0">AKTIF</span>
+                                        </div>
+                                        <p class="text-[10.5px] text-gray-500 font-medium leading-snug mt-0.5">{{ $map['desc'] }}</p>
+                                        <div class="flex items-center gap-2 flex-wrap mt-1.5 text-[9.5px] font-bold">
+                                            <span class="text-[#700B1A] font-extrabold tabular-nums">{{ $map['games_count'] ?? 0 }} Game S18</span>
+                                            @if(!empty($map['top_hero']))
+                                                <span class="text-gray-300">&bull;</span>
+                                                <span class="text-gray-600">Top Meta: <strong class="text-[#18181B]">{{ $map['top_hero'] }}</strong> ({{ $map['top_hero_pres_pct'] }}%)</span>
+                                            @endif
+                                        </div>
                                     </div>
-                                    <p class="text-[10px] text-gray-500 font-medium truncate mt-0.5">{{ $map['desc'] }}</p>
                                 </div>
                             </div>
                         @endforeach
                     </div>
+                </div>
+
+                <!-- Matching Footer Link -->
+                <div class="border-t border-gray-100 pt-3.5 mt-4 flex justify-between items-center text-[10px] font-bold uppercase tracking-wider text-gray-400 flex-wrap gap-2">
+                    <span>{{ count($mapVariants) }} MAP AKTIF PATCH TERKINI</span>
+                    <a href="{{ route('matches', ['stage' => 'maps']) }}" class="text-maroon hover:underline font-extrabold">
+                        ANALITIK MAP &amp; META &gt;
+                    </a>
                 </div>
             </div>
 

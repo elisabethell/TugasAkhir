@@ -92,7 +92,7 @@ class DatasetController extends Controller
 
         $rawStage = $request->query('stage', 'regular');
         $activeStage = is_string($rawStage) ? strtolower(trim($rawStage)) : 'regular';
-        if (!in_array($activeStage, ['regular', 'playoffs', 'all'], true)) {
+        if (!in_array($activeStage, ['regular', 'playoffs', 'maps', 'all'], true)) {
             $activeStage = 'regular';
         }
 

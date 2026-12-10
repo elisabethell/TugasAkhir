@@ -747,10 +747,14 @@
             <div id="centerPanelCard" class="lg:col-span-6 card-custom preview-card-elevated p-4 sm:p-5 space-y-3.5">
                 <!-- Header + Mode Tab -->
                 <div class="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-[#FAF0F1]">
-                    <div>
+                    <div class="flex items-center gap-2">
                         <h3 class="text-base sm:text-lg font-black text-[#18181B] tracking-tight" id="centerPanelTitle">
                             Rekomendasi pick
                         </h3>
+                        <span id="recSyncBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCECEE] border border-[#F8B4BD] text-[#700B1A] text-[9.5px] font-black uppercase tracking-wider">
+                            <svg class="w-2.5 h-2.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg>
+                            <span>SAW...</span>
+                        </span>
                     </div>
 
                     <div class="flex items-center gap-1 bg-[#FAF8F8] border border-[#F3E8E8] p-1 rounded-full text-[10.5px] font-extrabold flex-wrap">
@@ -2495,15 +2499,29 @@
         showToast('Draft berhasil direset.');
     }
 
+    let draftFetchController = null;
+
     function syncServerDraft() {
+        if (draftFetchController) {
+            draftFetchController.abort();
+        }
+        const controller = new AbortController();
+        draftFetchController = controller;
+
         const loadingBar = document.getElementById('recLoadingBar');
+        const syncBadge = document.getElementById('recSyncBadge');
         if (loadingBar) {
             loadingBar.classList.remove('opacity-0');
             loadingBar.classList.add('opacity-100', 'animate-pulse');
         }
+        if (syncBadge) {
+            syncBadge.classList.remove('hidden');
+            syncBadge.classList.add('inline-flex');
+        }
 
         fetch('/api/analyze-draft', {
             method: 'POST',
+            signal: controller.signal,
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
@@ -2518,6 +2536,7 @@
                 team_name: selectedTeamName
             })
         }).then(res => res.json()).then(data => {
+            if (draftFetchController !== controller) return;
             if (data && (data.saw_recommendations || data.recommendations)) {
                 currentRecommendations = data.saw_recommendations || data.recommendations;
                 latestInferenceData = data.inference || data;
@@ -2529,11 +2548,17 @@
             updateWeightsModalInfo();
             renderArena();
         }).catch(err => {
+            if (err && err.name === 'AbortError') return;
             console.warn('Sync error:', err);
         }).finally(() => {
+            if (draftFetchController !== controller) return;
             if (loadingBar) {
                 loadingBar.classList.remove('opacity-100', 'animate-pulse');
                 loadingBar.classList.add('opacity-0');
+            }
+            if (syncBadge) {
+                syncBadge.classList.add('hidden');
+                syncBadge.classList.remove('inline-flex');
             }
         });
     }
