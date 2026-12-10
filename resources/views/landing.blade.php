@@ -28,6 +28,131 @@
     #landingHeroSection.hero-intro-pending #rough-draft-pick {
         opacity: 0;
     }
+
+    /* Horizontal Expanding Draft Deck (Alur Kerja MetaScout) */
+    #draftDeckSection,
+    #draftDeckViewport {
+        overflow-x: hidden;
+    }
+    .draft-deck-card {
+        position: relative;
+        background: #171B28;
+        border: 1px solid #262D40;
+        border-radius: 1rem;
+        opacity: 0;
+        transform: translateX(64px);
+        will-change: transform, opacity, flex;
+        transition-property: transform, opacity, flex, border-color, box-shadow, background-color;
+        transition-duration: 650ms, 650ms, 500ms, 320ms, 400ms, 320ms;
+        transition-timing-function:
+            cubic-bezier(0.22, 1, 0.36, 1),
+            cubic-bezier(0.22, 1, 0.36, 1),
+            cubic-bezier(0.22, 1, 0.36, 1),
+            ease,
+            ease,
+            ease;
+        transition-delay: var(--deck-delay, 0ms), var(--deck-delay, 0ms), 0ms, 0ms, 0ms, 0ms;
+        cursor: pointer;
+        outline: none;
+    }
+    .draft-deck-card:focus-visible {
+        border-color: rgba(251, 113, 133, 0.75);
+        box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.45);
+    }
+    .draft-deck-card.is-revealed {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    .draft-deck-card.is-active {
+        background: linear-gradient(155deg, #211524 0%, #161A28 58%, #131620 100%);
+        border-color: rgba(251, 113, 133, 0.48);
+        box-shadow: 0 18px 40px -16px rgba(159, 18, 57, 0.52), inset 0 1px 0 rgba(251, 113, 133, 0.18);
+    }
+    .draft-deck-card:not(.is-active):hover {
+        border-color: rgba(251, 113, 133, 0.28);
+        background: #1B2030;
+    }
+    .draft-deck-badge {
+        background: #1F2537;
+        border: 1px solid #2F3750;
+        color: #9CA3AF;
+        transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease, box-shadow 350ms ease;
+    }
+    .draft-deck-card.is-active .draft-deck-badge {
+        background: #9F1239;
+        border-color: rgba(251, 113, 133, 0.65);
+        color: #FFFFFF;
+        box-shadow: 0 0 18px rgba(225, 29, 72, 0.55);
+    }
+
+    @media (min-width: 1024px) {
+        .draft-deck-card {
+            flex: 1 1 0%;
+            min-width: 0;
+            height: 340px;
+        }
+        .draft-deck-card.is-active {
+            flex: 3.4 1 0%;
+        }
+        .draft-deck-collapsed-label {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 220ms ease 120ms, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .draft-deck-card.is-active .draft-deck-collapsed-label {
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition-delay: 0ms;
+        }
+        .draft-deck-vertical-title {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+        .draft-deck-expanded-body {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 180ms ease, transform 220ms ease;
+        }
+        .draft-deck-card.is-active .draft-deck-expanded-body {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            transition: opacity 320ms ease 170ms, transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .draft-deck-accordion-panel {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+        }
+        .draft-deck-card.is-active .draft-deck-accordion-panel {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .draft-deck-accordion-inner {
+            overflow: hidden;
+        }
+        .draft-deck-chevron {
+            transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), color 250ms ease;
+        }
+        .draft-deck-card.is-active .draft-deck-chevron {
+            transform: rotate(180deg);
+            color: #FB7185;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .draft-deck-card {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+        }
+    }
     @media (max-width: 639px) {
         #landingFlowRoot {
             margin-left: -0.75rem;
@@ -234,76 +359,147 @@
         </div>
     </section>
 
-    <!-- 3. SECTION: CARA KERJA SISTEM (ASYMMETRIC BENTO WORKFLOW) -->
-    <section class="card-custom landing-seamless-card p-5 sm:p-7 bg-white border border-[#F3E8E8]">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-
-            <!-- Left Column (5 cols): Editorial Intro Card -->
-            <div class="lg:col-span-5 bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-6 flex flex-col justify-center">
-                <div class="space-y-3">
-                    <span data-gsap-fade class="inline-block text-[10px] font-black text-[#700B1A] uppercase tracking-wider bg-[#FCECEE] px-3 py-1 rounded-full border border-[#F8B4BD]">
+    <!-- 3. SECTION: CARA KERJA SISTEM (HORIZONTAL EXPANDING DRAFT DECK - 6 STEPS) -->
+    @php
+        $workflowSteps = [
+            [
+                'num' => '01',
+                'tag' => 'ACUAN TIM',
+                'title' => 'PILIH TIM (DRAFT DNA)',
+                'desc' => 'Pilih 1 dari 9 tim MPL ID S18 sebagai acuan gaya permainan dan preferensi hero andalan tim.',
+            ],
+            [
+                'num' => '02',
+                'tag' => 'ARENA PATCH',
+                'title' => 'PILIH MAP AKTIF',
+                'desc' => 'Pilih salah satu dari 4 varian map aktif patch terkini, atau gunakan rekomendasi Best-Fit Map otomatis.',
+            ],
+            [
+                'num' => '03',
+                'tag' => 'SIMULATOR 5V5',
+                'title' => 'INPUT PICK HERO',
+                'desc' => 'Masukkan hero yang sudah dipilih tim sekutu dan tim lawan agar sistem membaca kebutuhan komposisi secara real-time.',
+            ],
+            [
+                'num' => '04',
+                'tag' => 'STABILISASI DATA',
+                'title' => 'BAYESIAN SHRINKAGE',
+                'desc' => 'Menstabilkan statistik hero dan riwayat pertandingan agar data dengan sampel kecil tidak bias atau menipu.',
+            ],
+            [
+                'num' => '05',
+                'tag' => 'MESIN KEPUTUSAN',
+                'title' => 'SKORING 4 KRITERIA SAW',
+                'desc' => 'Menggabungkan skor DNA tim, keseimbangan komposisi, rekam jejak counter, dan kecocokan map secara proporsional.',
+            ],
+            [
+                'num' => '06',
+                'tag' => 'HASIL & ANALITIK',
+                'title' => 'REKOMENDASI & STATISTIK',
+                'desc' => 'Menampilkan peringkat Top-10 hero terbaik, referensi match asli MPL ID, serta statistik meta dan turnamen lengkap.',
+            ],
+        ];
+    @endphp
+    <section id="draftDeckSection" class="card-custom landing-seamless-card p-5 sm:p-7 bg-[#131620] border border-[#242A3B]">
+        <div class="space-y-6">
+            <!-- Top Section Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#242A3B] pb-5">
+                <div class="space-y-2.5 max-w-2xl">
+                    <span data-gsap-fade class="inline-block text-[10px] font-black text-[#FDA4AF] uppercase tracking-wider bg-[#9F1239]/25 px-3 py-1 rounded-full border border-[#FB7185]/30">
                         CARA KERJA SISTEM
                     </span>
-                    <h2 data-gsap-words="scroll" class="text-xl sm:text-2xl font-black text-[#18181B] tracking-tight uppercase leading-snug">
-                        Alur Kerja MetaScout
+                    <h2 data-gsap-words="scroll" class="text-xl sm:text-2xl font-black text-white tracking-tight uppercase leading-snug">
+                        ALUR KERJA METASCOUT
                     </h2>
-                    <p data-gsap-fade class="text-xs text-gray-600 font-medium leading-relaxed">
-                        Tahapan pemilihan Draft DNA tim hingga menghasilkan peringkat rekomendasi hero dan referensi pertandingan asli MPL ID.
+                    <p data-gsap-fade class="text-xs sm:text-sm text-gray-400 font-medium leading-relaxed">
+                        Enam tahapan terstruktur mulai dari pemilihan Draft DNA tim dan map aktif hingga perhitungan rekomendasi hero, referensi pertandingan asli, serta statistik turnamen.
                     </p>
+                </div>
+                <div data-gsap-fade class="hidden lg:flex items-center gap-2 text-[11px] font-bold text-gray-400">
+                    <span class="w-2 h-2 rounded-full bg-[#FB7185] animate-pulse"></span>
+                    <span>Arahkan kursor atau klik kartu untuk memperluas detail</span>
                 </div>
             </div>
 
-            <!-- Right Column (7 cols): 4 Vertical Step Cards -->
-            <div data-motion-group="steps" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Horizontal Expanding Draft Deck (Desktop) / Tap Accordion (Mobile) -->
+            <div id="draftDeckViewport" class="w-full py-1">
+                <div id="draftDeckTrack" class="flex flex-col lg:flex-row items-stretch gap-2.5 lg:gap-3">
+                    @foreach($workflowSteps as $idx => $step)
+                        <div class="draft-deck-card {{ $idx === 0 ? 'is-active' : '' }} p-4 lg:p-5 overflow-hidden text-left"
+                             role="button"
+                             tabindex="0"
+                             aria-expanded="{{ $idx === 0 ? 'true' : 'false' }}"
+                             data-deck-index="{{ $idx }}"
+                             style="--deck-delay: {{ $idx * 75 }}ms;">
 
-                <div data-motion-card="step" class="p-4 rounded-2xl bg-[#FAF8F8] border border-[#F3E8E8] hover:border-[#F8B4BD] transition-colors flex flex-col justify-between">
-                    <div class="flex items-center gap-2.5 mb-2">
-                        <div data-motion-badge class="w-7 h-7 rounded-lg bg-[#700B1A] text-white flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
-                            1
+                            <!-- DESKTOP LAYOUT (>= lg): Expanding Horizontal Deck -->
+                            <div class="hidden lg:flex flex-col justify-between h-full relative">
+                                <!-- Top Row: Step Number Badge + Step Tag -->
+                                <div class="flex items-center justify-between gap-2 relative z-10">
+                                    <div class="draft-deck-badge w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs tracking-wider flex-shrink-0">
+                                        {{ $step['num'] }}
+                                    </div>
+                                    <span class="draft-deck-expanded-body text-[10px] font-black uppercase tracking-widest text-[#FDA4AF] bg-[#9F1239]/25 border border-[#FB7185]/25 px-2.5 py-1 rounded-full whitespace-nowrap">
+                                        {{ $step['tag'] }}
+                                    </span>
+                                </div>
+
+                                <!-- Collapsed State Label (Vertical clean title when narrow) -->
+                                <div class="draft-deck-collapsed-label absolute inset-x-0 bottom-0 top-14 flex items-center justify-center pointer-events-none">
+                                    <span class="draft-deck-vertical-title text-[11px] font-extrabold uppercase tracking-[0.14em] text-gray-300 whitespace-nowrap select-none">
+                                        {{ $step['title'] }}
+                                    </span>
+                                </div>
+
+                                <!-- Expanded State Body (Fixed inner width to avoid text reflow during 500ms flex transition) -->
+                                <div class="draft-deck-expanded-body mt-auto pt-5 relative z-10 overflow-hidden">
+                                    <div class="lg:w-[290px] xl:w-[355px] space-y-2.5">
+                                        <h3 class="text-base xl:text-lg font-black uppercase tracking-tight text-white leading-snug">
+                                            {{ $step['title'] }}
+                                        </h3>
+                                        <p class="text-xs xl:text-[13px] text-gray-300 font-medium leading-relaxed">
+                                            {{ $step['desc'] }}
+                                        </p>
+                                        <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                            <span>Tahap {{ $step['num'] }} / 06</span>
+                                            <span class="inline-flex items-center gap-1.5 text-[#FDA4AF]">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#FB7185]"></span>
+                                                Aktif
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- MOBILE / TABLET LAYOUT (< lg): Compact Tap-to-Expand Accordion -->
+                            <div class="lg:hidden">
+                                <div class="flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="draft-deck-badge w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs flex-shrink-0">
+                                            {{ $step['num'] }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <span class="block text-[9px] font-extrabold uppercase tracking-wider text-[#FDA4AF]/90">{{ $step['tag'] }}</span>
+                                            <h3 class="text-xs sm:text-sm font-black uppercase tracking-tight text-white truncate">
+                                                {{ $step['title'] }}
+                                            </h3>
+                                        </div>
+                                    </div>
+                                    <svg class="draft-deck-chevron w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
+                                    </svg>
+                                </div>
+                                <div class="draft-deck-accordion-panel">
+                                    <div class="draft-deck-accordion-inner">
+                                        <p class="pt-3 mt-3 border-t border-white/10 text-xs text-gray-300 font-medium leading-relaxed">
+                                            {{ $step['desc'] }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <h4 class="font-black text-xs uppercase text-[#18181B]">Pilih Tim (Draft DNA)</h4>
-                    </div>
-                    <p class="text-[11px] text-gray-600 font-medium leading-relaxed">
-                        Tentukan 1 dari 9 tim MPL ID sebagai acuan hero pool, lalu masukkan kondisi ban dan pick saat ini.
-                    </p>
+                    @endforeach
                 </div>
-
-                <div data-motion-card="step" class="p-4 rounded-2xl bg-[#FAF8F8] border border-[#F3E8E8] hover:border-[#F8B4BD] transition-colors flex flex-col justify-between">
-                    <div class="flex items-center gap-2.5 mb-2">
-                        <div data-motion-badge class="w-7 h-7 rounded-lg bg-[#700B1A] text-white flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
-                            2
-                        </div>
-                        <h4 class="font-black text-xs uppercase text-[#18181B]">Bayesian &amp; Fallback Meta</h4>
-                    </div>
-                    <p class="text-[11px] text-gray-600 font-medium leading-relaxed">
-                        Sistem menstabilkan win rate histori tim tersebut, dan otomatis memakai prior meta MPL ID jika sampel kosong.
-                    </p>
-                </div>
-
-                <div data-motion-card="step" class="p-4 rounded-2xl bg-[#FAF8F8] border border-[#F3E8E8] hover:border-[#F8B4BD] transition-colors flex flex-col justify-between">
-                    <div class="flex items-center gap-2.5 mb-2">
-                        <div data-motion-badge class="w-7 h-7 rounded-lg bg-[#700B1A] text-white flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
-                            3
-                        </div>
-                        <h4 class="font-black text-xs uppercase text-[#18181B]">Pembobotan Skoring (SAW)</h4>
-                    </div>
-                    <p class="text-[11px] text-gray-600 font-medium leading-relaxed">
-                        Menghitung skor akhir tiap hero dari kesesuaian Draft DNA tim, sinergi sekutu, counter lawan, dan kelengkapan role.
-                    </p>
-                </div>
-
-                <div data-motion-card="step" class="p-4 rounded-2xl bg-[#FAF8F8] border border-[#F3E8E8] hover:border-[#F8B4BD] transition-colors flex flex-col justify-between">
-                    <div class="flex items-center gap-2.5 mb-2">
-                        <div data-motion-badge class="w-7 h-7 rounded-lg bg-[#700B1A] text-white flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
-                            4
-                        </div>
-                        <h4 class="font-black text-xs uppercase text-[#18181B]">Rekomendasi &amp; Match Mirip</h4>
-                    </div>
-                    <p class="text-[11px] text-gray-600 font-medium leading-relaxed">
-                        Menampilkan urutan rekomendasi hero terbaik beserta 2–3 referensi pertandingan asli MPL ID yang mendekati.
-                    </p>
-                </div>
-
             </div>
         </div>
     </section>
@@ -779,6 +975,61 @@ document.addEventListener('DOMContentLoaded', () => {
             window.setTimeout(kick, 400);
         } else {
             requestAnimationFrame(startIntroSequence);
+        }
+    }
+
+    // 2b. HORIZONTAL EXPANDING DRAFT DECK (IntersectionObserver Scroll Reveal + Hover/Click Expand)
+    const deckSection = document.getElementById('draftDeckSection');
+    const deckCards = Array.from(document.querySelectorAll('#draftDeckTrack .draft-deck-card'));
+    if (deckCards.length) {
+        const setActiveDeckCard = (targetCard) => {
+            deckCards.forEach((card) => {
+                const isTarget = card === targetCard;
+                card.classList.toggle('is-active', isTarget);
+                card.setAttribute('aria-expanded', isTarget ? 'true' : 'false');
+            });
+        };
+
+        const supportsHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        deckCards.forEach((card) => {
+            card.addEventListener('mouseenter', () => {
+                if (supportsHover && window.innerWidth >= 1024) {
+                    setActiveDeckCard(card);
+                }
+            });
+            card.addEventListener('click', () => {
+                setActiveDeckCard(card);
+            });
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveDeckCard(card);
+                }
+            });
+        });
+
+        const revealDeckCards = () => {
+            requestAnimationFrame(() => {
+                deckCards.forEach((card) => {
+                    card.classList.add('is-revealed');
+                });
+            });
+        };
+
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+            deckCards.forEach((card) => card.classList.add('is-revealed'));
+        } else if (deckSection) {
+            let hasRevealed = false;
+            const deckObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting && !hasRevealed) {
+                        hasRevealed = true;
+                        revealDeckCards();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.14 });
+            deckObserver.observe(deckSection);
         }
     }
 
