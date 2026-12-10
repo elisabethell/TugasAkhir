@@ -40,12 +40,12 @@
         border: 1px solid #262D40;
         border-radius: 1rem;
         opacity: 0;
-        transform: translateX(64px);
+        transform: translateX(180px) scale(0.96);
         will-change: transform, opacity, flex;
         transition-property: transform, opacity, flex, border-color, box-shadow, background-color;
-        transition-duration: 650ms, 650ms, 500ms, 320ms, 400ms, 320ms;
+        transition-duration: 750ms, 650ms, 500ms, 320ms, 400ms, 320ms;
         transition-timing-function:
-            cubic-bezier(0.22, 1, 0.36, 1),
+            cubic-bezier(0.16, 1, 0.3, 1),
             cubic-bezier(0.22, 1, 0.36, 1),
             cubic-bezier(0.22, 1, 0.36, 1),
             ease,
@@ -61,7 +61,7 @@
     }
     .draft-deck-card.is-revealed {
         opacity: 1;
-        transform: translateX(0);
+        transform: translateX(0) scale(1);
     }
     .draft-deck-card.is-active {
         background: linear-gradient(155deg, #211524 0%, #161A28 58%, #131620 100%);
@@ -359,67 +359,47 @@
         </div>
     </section>
 
-    <!-- 3. SECTION: CARA KERJA SISTEM (HORIZONTAL EXPANDING DRAFT DECK - 6 STEPS) -->
+    <!-- 3. SECTION: ALUR KERJA METASCOUT (HORIZONTAL EXPANDING DRAFT DECK - 6 STEPS) -->
     @php
         $workflowSteps = [
             [
-                'num' => '01',
-                'tag' => 'ACUAN TIM',
+                'num' => '1',
                 'title' => 'PILIH TIM (DRAFT DNA)',
                 'desc' => 'Pilih 1 dari 9 tim MPL ID S18 sebagai acuan gaya permainan dan preferensi hero andalan tim.',
             ],
             [
-                'num' => '02',
-                'tag' => 'ARENA PATCH',
+                'num' => '2',
                 'title' => 'PILIH MAP AKTIF',
                 'desc' => 'Pilih salah satu dari 4 varian map aktif patch terkini, atau gunakan rekomendasi Best-Fit Map otomatis.',
             ],
             [
-                'num' => '03',
-                'tag' => 'SIMULATOR 5V5',
+                'num' => '3',
                 'title' => 'INPUT PICK HERO',
                 'desc' => 'Masukkan hero yang sudah dipilih tim sekutu dan tim lawan agar sistem membaca kebutuhan komposisi secara real-time.',
             ],
             [
-                'num' => '04',
-                'tag' => 'STABILISASI DATA',
+                'num' => '4',
                 'title' => 'BAYESIAN SHRINKAGE',
                 'desc' => 'Menstabilkan statistik hero dan riwayat pertandingan agar data dengan sampel kecil tidak bias atau menipu.',
             ],
             [
-                'num' => '05',
-                'tag' => 'MESIN KEPUTUSAN',
+                'num' => '5',
                 'title' => 'SKORING 4 KRITERIA SAW',
                 'desc' => 'Menggabungkan skor DNA tim, keseimbangan komposisi, rekam jejak counter, dan kecocokan map secara proporsional.',
             ],
             [
-                'num' => '06',
-                'tag' => 'HASIL & ANALITIK',
+                'num' => '6',
                 'title' => 'REKOMENDASI & STATISTIK',
                 'desc' => 'Menampilkan peringkat Top-10 hero terbaik, referensi match asli MPL ID, serta statistik meta dan turnamen lengkap.',
             ],
         ];
     @endphp
     <section id="draftDeckSection" class="card-custom landing-seamless-card p-5 sm:p-7 bg-[#131620] border border-[#242A3B]">
-        <div class="space-y-6">
-            <!-- Top Section Header -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#242A3B] pb-5">
-                <div class="space-y-2.5 max-w-2xl">
-                    <span data-gsap-fade class="inline-block text-[10px] font-black text-[#FDA4AF] uppercase tracking-wider bg-[#9F1239]/25 px-3 py-1 rounded-full border border-[#FB7185]/30">
-                        CARA KERJA SISTEM
-                    </span>
-                    <h2 data-gsap-words="scroll" class="text-xl sm:text-2xl font-black text-white tracking-tight uppercase leading-snug">
-                        ALUR KERJA METASCOUT
-                    </h2>
-                    <p data-gsap-fade class="text-xs sm:text-sm text-gray-400 font-medium leading-relaxed">
-                        Enam tahapan terstruktur mulai dari pemilihan Draft DNA tim dan map aktif hingga perhitungan rekomendasi hero, referensi pertandingan asli, serta statistik turnamen.
-                    </p>
-                </div>
-                <div data-gsap-fade class="hidden lg:flex items-center gap-2 text-[11px] font-bold text-gray-400">
-                    <span class="w-2 h-2 rounded-full bg-[#FB7185] animate-pulse"></span>
-                    <span>Arahkan kursor atau klik kartu untuk memperluas detail</span>
-                </div>
-            </div>
+        <div>
+            <!-- Minimalist Section Heading -->
+            <h2 data-gsap-words="scroll" class="text-xl sm:text-2xl font-black text-white tracking-tight uppercase leading-snug mb-5">
+                ALUR KERJA METASCOUT
+            </h2>
 
             <!-- Horizontal Expanding Draft Deck (Desktop) / Tap Accordion (Mobile) -->
             <div id="draftDeckViewport" class="w-full py-1">
@@ -430,18 +410,15 @@
                              tabindex="0"
                              aria-expanded="{{ $idx === 0 ? 'true' : 'false' }}"
                              data-deck-index="{{ $idx }}"
-                             style="--deck-delay: {{ $idx * 75 }}ms;">
+                             style="--deck-delay: {{ $idx * 110 }}ms;">
 
                             <!-- DESKTOP LAYOUT (>= lg): Expanding Horizontal Deck -->
                             <div class="hidden lg:flex flex-col justify-between h-full relative">
-                                <!-- Top Row: Step Number Badge + Step Tag -->
-                                <div class="flex items-center justify-between gap-2 relative z-10">
-                                    <div class="draft-deck-badge w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs tracking-wider flex-shrink-0">
+                                <!-- Top Row: Step Number Only -->
+                                <div class="flex items-center relative z-10">
+                                    <div class="draft-deck-badge w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0">
                                         {{ $step['num'] }}
                                     </div>
-                                    <span class="draft-deck-expanded-body text-[10px] font-black uppercase tracking-widest text-[#FDA4AF] bg-[#9F1239]/25 border border-[#FB7185]/25 px-2.5 py-1 rounded-full whitespace-nowrap">
-                                        {{ $step['tag'] }}
-                                    </span>
                                 </div>
 
                                 <!-- Collapsed State Label (Vertical clean title when narrow) -->
@@ -460,13 +437,6 @@
                                         <p class="text-xs xl:text-[13px] text-gray-300 font-medium leading-relaxed">
                                             {{ $step['desc'] }}
                                         </p>
-                                        <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                                            <span>Tahap {{ $step['num'] }} / 06</span>
-                                            <span class="inline-flex items-center gap-1.5 text-[#FDA4AF]">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-[#FB7185]"></span>
-                                                Aktif
-                                            </span>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -478,12 +448,9 @@
                                         <div class="draft-deck-badge w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs flex-shrink-0">
                                             {{ $step['num'] }}
                                         </div>
-                                        <div class="min-w-0">
-                                            <span class="block text-[9px] font-extrabold uppercase tracking-wider text-[#FDA4AF]/90">{{ $step['tag'] }}</span>
-                                            <h3 class="text-xs sm:text-sm font-black uppercase tracking-tight text-white truncate">
-                                                {{ $step['title'] }}
-                                            </h3>
-                                        </div>
+                                        <h3 class="text-xs sm:text-sm font-black uppercase tracking-tight text-white truncate">
+                                            {{ $step['title'] }}
+                                        </h3>
                                     </div>
                                     <svg class="draft-deck-chevron w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path>
@@ -979,7 +946,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 2b. HORIZONTAL EXPANDING DRAFT DECK (IntersectionObserver Scroll Reveal + Hover/Click Expand)
-    const deckSection = document.getElementById('draftDeckSection');
+    const deckTrack = document.getElementById('draftDeckTrack');
     const deckCards = Array.from(document.querySelectorAll('#draftDeckTrack .draft-deck-card'));
     if (deckCards.length) {
         const setActiveDeckCard = (targetCard) => {
@@ -1010,15 +977,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const revealDeckCards = () => {
             requestAnimationFrame(() => {
-                deckCards.forEach((card) => {
-                    card.classList.add('is-revealed');
+                requestAnimationFrame(() => {
+                    deckCards.forEach((card) => {
+                        card.classList.add('is-revealed');
+                    });
                 });
             });
         };
 
         if (prefersReducedMotion || !('IntersectionObserver' in window)) {
             deckCards.forEach((card) => card.classList.add('is-revealed'));
-        } else if (deckSection) {
+        } else if (deckTrack) {
             let hasRevealed = false;
             const deckObserver = new IntersectionObserver((entries, observer) => {
                 entries.forEach((entry) => {
@@ -1028,8 +997,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         observer.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.14 });
-            deckObserver.observe(deckSection);
+            }, {
+                threshold: 0.25,
+                rootMargin: '0px 0px -70px 0px',
+            });
+            deckObserver.observe(deckTrack);
         }
     }
 
