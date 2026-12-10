@@ -104,12 +104,12 @@
         <svg height="0" width="0" viewBox="0 0 64 64" class="ms-uiverse-defs" aria-hidden="true">
             <defs xmlns="http://www.w3.org/2000/svg">
                 <linearGradient gradientUnits="userSpaceOnUse" y2="6" x2="0" y1="58" x1="0" id="ms-grad-b">
-                    <stop stop-color="#973BED"></stop>
-                    <stop stop-color="#007CFF" offset="1"></stop>
+                    <stop stop-color="#FB7185"></stop>
+                    <stop stop-color="#700B1A" offset="1"></stop>
                 </linearGradient>
                 <linearGradient gradientUnits="userSpaceOnUse" y2="0" x2="0" y1="64" x1="0" id="ms-grad-c">
-                    <stop stop-color="#FFC800"></stop>
-                    <stop stop-color="#FF00FF" offset="1"></stop>
+                    <stop stop-color="#FFE4E6"></stop>
+                    <stop stop-color="#E11D48" offset="1"></stop>
                     <animateTransform
                         repeatCount="indefinite"
                         dur="3s"
@@ -118,8 +118,8 @@
                         attributeName="gradientTransform"></animateTransform>
                 </linearGradient>
                 <linearGradient gradientUnits="userSpaceOnUse" y2="6" x2="0" y1="58" x1="0" id="ms-grad-d">
-                    <stop stop-color="#00E0ED"></stop>
-                    <stop stop-color="#00DA72" offset="1"></stop>
+                    <stop stop-color="#FAF8F8"></stop>
+                    <stop stop-color="#F8B4BD" offset="1"></stop>
                 </linearGradient>
             </defs>
         </svg>
@@ -236,15 +236,31 @@
         };
 
         // 0. Jalankan langsung saat awal masuk web / refresh / kelanjutan transisi antar halaman
+        // (Halaman Landing '/' & Rekomendasi Draft punya animasi pembuka khusus sehingga tidak ditimpa ganda)
         try {
+            const path = window.location.pathname || '/';
+            const hasDedicatedIntro = (
+                path === '/' ||
+                path === '' ||
+                path.includes('rekomendasi-draft') ||
+                path.includes('draft-recommendation')
+            );
             const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
             const isReload = navEntry && navEntry.type === 'reload';
             const isFirstVisit = !sessionStorage.getItem('ms_welcome_done');
             const isNavPending = sessionStorage.getItem('ms_nav_pending') === '1';
 
-            if (isFirstVisit || isReload || isNavPending) {
-                window.__metaScoutEntryPlaying = true;
-                const holdDuration = (isFirstVisit || isReload) ? 950 : 580;
+            if (hasDedicatedIntro) {
+                sessionStorage.setItem('ms_welcome_done', '1');
+                if (isNavPending) {
+                    sessionStorage.removeItem('ms_nav_pending');
+                    window.__showMetaScoutLoader('MEMUAT HALAMAN...', true);
+                    requestAnimationFrame(() => {
+                        setTimeout(() => window.__hideMetaScoutLoader(), 90);
+                    });
+                }
+            } else if (isFirstVisit || isReload || isNavPending) {
+                const holdDuration = (isFirstVisit || isReload) ? 900 : 580;
                 const subText = (isFirstVisit || isReload) ? 'LAND OF DAWN' : 'MEMUAT HALAMAN...';
 
                 sessionStorage.setItem('ms_welcome_done', '1');

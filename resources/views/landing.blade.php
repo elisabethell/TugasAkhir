@@ -55,6 +55,41 @@
 @endpush
 
 @section('content')
+<!-- LANDING CINEMATIC INTRO OVERLAY ("D" -> "Draft Pick" -> Shrink to Hero Heading) -->
+<div id="landingDraftIntroOverlay"
+     aria-hidden="true"
+     class="fixed inset-0 z-[9990] flex items-center justify-center overflow-hidden bg-[#0B0D13] select-none pointer-events-none"
+     style="display: none;">
+    <div id="landingIntroBgLayer" class="absolute inset-0">
+        <img src="/images/backgrounds/landing-hero-bg.jpg"
+             alt=""
+             class="w-full h-full object-cover object-center"
+             style="filter: brightness(0.42) contrast(1.08) saturate(1.05); transform: scale(1.06);">
+        <div class="absolute inset-0 bg-[#0B0D13]/68"></div>
+        <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 50%, rgba(159, 18, 57, 0.28) 0%, rgba(11, 13, 19, 0.55) 60%, rgba(11, 13, 19, 0.92) 100%);"></div>
+    </div>
+
+    <div id="landingIntroWord"
+         class="relative z-10 inline-flex items-baseline justify-center whitespace-nowrap font-black tracking-tight text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[1.15] text-[#FFE4E6] drop-shadow-[0_10px_36px_rgba(159,18,57,0.55)]">
+        <span id="landingIntroLetterD" class="inline-block text-[#FB7185]">D</span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char" style="display:inline-block;">r</span></span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char" style="display:inline-block;">a</span></span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char" style="display:inline-block;">f</span></span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char" style="display:inline-block;">t</span></span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char" style="display:inline-block;">&nbsp;</span></span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char text-white" style="display:inline-block;">P</span></span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char text-white" style="display:inline-block;">i</span></span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char text-white" style="display:inline-block;">c</span></span><span class="landing-intro-char-wrap" style="display:inline-flex; overflow:hidden; width:0px; opacity:0; vertical-align:bottom;"><span class="landing-intro-char text-white" style="display:inline-block;">k</span></span>
+    </div>
+</div>
+<script>
+    (function () {
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const overlay = document.getElementById('landingDraftIntroOverlay');
+        if (!reduce && overlay) {
+            overlay.style.display = 'flex';
+            window.__landingIntroActive = true;
+            setTimeout(() => {
+                if (overlay && overlay.style.display !== 'none' && !window.__landingIntroRunning) {
+                    overlay.style.display = 'none';
+                }
+            }, 4200);
+        }
+    })();
+</script>
+
 <div id="landingFlowRoot" class="space-y-0 sm:space-y-20 py-0 sm:py-2 overflow-hidden sm:overflow-visible">
 
     <!-- 1. HERO SECTION BANNER -->
@@ -515,8 +550,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 2. GSAP + SCROLLTRIGGER: WORD-BY-WORD TITLE REVEAL
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+    // 2. GSAP + SCROLLTRIGGER: LANDING CINEMATIC INTRO ("D" -> "Draft Pick" -> FLIP) & WORD REVEAL
+    const introOverlay = document.getElementById('landingDraftIntroOverlay');
+    const dismissLandingIntroFallback = () => {
+        if (introOverlay) introOverlay.style.display = 'none';
+        window.__landingIntroActive = false;
+    };
+
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+        dismissLandingIntroFallback();
+        return;
+    }
     gsap.registerPlugin(ScrollTrigger);
 
     function splitHeadingIntoWords(root) {
@@ -553,6 +597,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return words;
     }
 
+    const heroItems = document.querySelectorAll('[data-gsap-hero-item]');
+    let heroWordNodes = [];
+    let showDraftPickRoughNotationFn = null;
+
     document.querySelectorAll('[data-gsap-words]').forEach((heading) => {
         const mode = heading.dataset.gsapWords;
         const wordNodes = splitHeadingIntoWords(heading);
@@ -576,6 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         if (mode === 'hero') {
+            heroWordNodes = wordNodes;
             let roughAnnotation = null;
             const renderDraftPickRoughNotation = (animateDraw) => {
                 const target = document.getElementById('rough-draft-pick');
@@ -606,6 +655,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     requestAnimationFrame(() => renderDraftPickRoughNotation(true));
                 }
             };
+            showDraftPickRoughNotationFn = showDraftPickRoughNotation;
 
             window.addEventListener('metascout:theme-change', () => {
                 if (roughShown) {
@@ -613,11 +663,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
-            gsap.to(wordNodes, {
-                ...animConfig,
-                delay: 0.06,
-                onComplete: showDraftPickRoughNotation,
-            });
+            if (!window.__landingIntroActive) {
+                gsap.to(wordNodes, {
+                    ...animConfig,
+                    delay: 0.06,
+                    onComplete: showDraftPickRoughNotation,
+                });
+            }
         } else {
             gsap.to(wordNodes, {
                 ...animConfig,
@@ -630,18 +682,165 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Subtle GSAP hero metadata & section subtitle reveals
-    const heroItems = document.querySelectorAll('[data-gsap-hero-item]');
     if (heroItems.length) {
-        gsap.from(heroItems, {
-            y: 18,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.09,
-            delay: 0.14,
-            ease: 'power2.out',
-            clearProps: 'transform',
-        });
+        if (!window.__landingIntroActive) {
+            gsap.from(heroItems, {
+                y: 18,
+                opacity: 0,
+                duration: 0.6,
+                stagger: 0.09,
+                delay: 0.14,
+                ease: 'power2.out',
+                clearProps: 'transform',
+            });
+        } else {
+            gsap.set(heroItems, { y: 18, opacity: 0 });
+        }
+    }
+
+    // Play cinematic "D" -> per-letter slide to "Draft Pick" -> shrink/glide into #rough-draft-pick
+    if (window.__landingIntroActive && introOverlay) {
+        window.__landingIntroRunning = true;
+        const introBg = document.getElementById('landingIntroBgLayer');
+        const introWord = document.getElementById('landingIntroWord');
+        const letterD = document.getElementById('landingIntroLetterD');
+        const charWraps = Array.from(introWord ? introWord.querySelectorAll('.landing-intro-char-wrap') : []);
+        const chars = Array.from(introWord ? introWord.querySelectorAll('.landing-intro-char') : []);
+        const draftPickTarget = document.getElementById('rough-draft-pick');
+
+        const startIntroSequence = () => {
+            if (!introWord || !letterD || !draftPickTarget) {
+                dismissLandingIntroFallback();
+                return;
+            }
+
+            // Prepare exact target widths for smooth right-slide per character
+            const charWidths = chars.map((ch) => {
+                const prevW = ch.parentElement.style.width;
+                ch.parentElement.style.width = 'auto';
+                const w = ch.getBoundingClientRect().width;
+                ch.parentElement.style.width = prevW;
+                return Math.ceil(w);
+            });
+
+            // Make surrounding words ready while keeping Draft Pick slot hidden until FLIP lands
+            const draftPickWords = heroWordNodes.filter((n) => draftPickTarget.contains(n));
+            const outerHeroWords = heroWordNodes.filter((n) => !draftPickTarget.contains(n));
+
+            gsap.set(letterD, { opacity: 0, scale: 0.72, y: 10 });
+            gsap.set(chars, { xPercent: -105 });
+            gsap.set(draftPickTarget, { opacity: 0 });
+            gsap.set(draftPickWords, { yPercent: 0, opacity: 1, rotateX: 0 });
+
+            const tl = gsap.timeline();
+
+            // Phase 1: "D" emerges centered
+            tl.to(letterD, {
+                opacity: 1,
+                scale: 1,
+                y: 0,
+                duration: 0.30,
+                ease: 'back.out(1.7)',
+            });
+
+            // Phase 2: "r a f t   P i c k" slides out letter-by-letter to the right
+            charWraps.forEach((wrap, idx) => {
+                const ch = chars[idx];
+                const tPos = 0.24 + (idx * 0.052);
+                tl.to(wrap, {
+                    width: charWidths[idx],
+                    opacity: 1,
+                    duration: 0.26,
+                    ease: 'power3.out',
+                }, tPos);
+                tl.to(ch, {
+                    xPercent: 0,
+                    duration: 0.28,
+                    ease: 'power3.out',
+                }, tPos);
+            });
+
+            // Phase 3: Pause briefly on centered "Draft Pick" then FLIP shrink + glide to hero heading slot
+            const flyAt = 0.24 + (charWraps.length * 0.052) + 0.34;
+
+            tl.call(() => {
+                const fromRect = introWord.getBoundingClientRect();
+                const toRect = draftPickTarget.getBoundingClientRect();
+
+                const dx = (toRect.left + (toRect.width / 2)) - (fromRect.left + (fromRect.width / 2));
+                const dy = (toRect.top + (toRect.height / 2)) - (fromRect.top + (fromRect.height / 2));
+                const targetScale = Math.max(0.24, Math.min(0.95, toRect.width / Math.max(1, fromRect.width)));
+
+                const flightTl = gsap.timeline();
+                flightTl.to(introWord, {
+                    x: dx,
+                    y: dy,
+                    scale: targetScale,
+                    duration: 0.78,
+                    ease: 'power3.inOut',
+                }, 0);
+
+                if (introBg) {
+                    flightTl.to(introBg, {
+                        opacity: 0,
+                        duration: 0.62,
+                        ease: 'power2.inOut',
+                    }, 0.08);
+                }
+
+                // Reveal surrounding hero words ("Rekomendasi", "Mobile Legends") just as it lands
+                if (outerHeroWords.length) {
+                    flightTl.to(outerHeroWords, {
+                        yPercent: 0,
+                        opacity: 1,
+                        rotateX: 0,
+                        duration: 0.56,
+                        stagger: 0.05,
+                        ease: 'power3.out',
+                        clearProps: 'transform,willChange',
+                    }, 0.42);
+                }
+
+                if (heroItems.length) {
+                    flightTl.to(heroItems, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.54,
+                        stagger: 0.08,
+                        ease: 'power2.out',
+                        clearProps: 'transform',
+                    }, 0.50);
+                }
+
+                // Crossfade intro "Draft Pick" right onto real #rough-draft-pick
+                flightTl.to(draftPickTarget, {
+                    opacity: 1,
+                    duration: 0.16,
+                    ease: 'none',
+                    onStart: () => {
+                        if (showDraftPickRoughNotationFn) showDraftPickRoughNotationFn();
+                    },
+                }, 0.66);
+
+                flightTl.to(introWord, {
+                    opacity: 0,
+                    duration: 0.16,
+                    ease: 'none',
+                }, 0.68);
+
+                flightTl.call(() => {
+                    introOverlay.style.display = 'none';
+                    window.__landingIntroActive = false;
+                    window.__landingIntroRunning = false;
+                }, null, 0.88);
+            }, null, flyAt);
+        };
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => requestAnimationFrame(startIntroSequence));
+        } else {
+            requestAnimationFrame(startIntroSequence);
+        }
     }
 
     document.querySelectorAll('[data-gsap-fade]').forEach((el) => {

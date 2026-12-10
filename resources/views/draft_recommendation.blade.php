@@ -997,13 +997,9 @@
 
         const curtain = document.getElementById('draftPortalCurtain');
         if (curtain) {
-            if (window.__metaScoutEntryPlaying) {
+            setTimeout(() => {
                 curtain.style.display = 'none';
-            } else {
-                setTimeout(() => {
-                    curtain.style.display = 'none';
-                }, 1450);
-            }
+            }, 1450);
         }
     });
 
