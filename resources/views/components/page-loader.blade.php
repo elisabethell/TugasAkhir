@@ -12,6 +12,35 @@
         pointer-events: none;
     }
 
+    #metaScoutPageLoader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: rgba(11, 13, 19, 0.72);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), visibility 280ms ease;
+        user-select: none;
+    }
+
+    #metaScoutPageLoader[data-visible="true"] {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    #metaScoutPageLoader[data-instant="true"] {
+        transition: none !important;
+    }
+
     .ms-uiverse-loader {
         display: flex;
         align-items: center;
@@ -20,94 +49,58 @@
     }
 
     .ms-uiverse-dash {
-        animation: msUiverseDashArray 2s ease-in-out infinite,
-            msUiverseDashOffset 2s linear infinite;
+        stroke-dasharray: 240 120;
+        stroke-dashoffset: 360;
+        animation: msUiverseDashFlow 1.6s linear infinite;
+        animation-delay: calc(var(--ms-idx, 0) * -0.14s);
+        will-change: stroke-dashoffset;
     }
 
     .ms-uiverse-spin {
-        animation: msUiverseSpinDashArray 2s ease-in-out infinite,
-            msUiverseSpin 8s ease-in-out infinite,
-            msUiverseDashOffset 2s linear infinite;
-        transform-origin: center;
+        stroke-dasharray: 230 130;
+        stroke-dashoffset: 360;
+        transform-box: view-box;
+        transform-origin: 32px 32px;
+        animation:
+            msUiverseDashFlow 1.6s linear infinite,
+            msUiverseSpinSmooth 2.4s linear infinite;
+        will-change: stroke-dashoffset, transform;
     }
 
-    @keyframes msUiverseDashArray {
+    @keyframes msUiverseDashFlow {
         0% {
-            stroke-dasharray: 0 1 359 0;
+            stroke-dashoffset: 360;
         }
-
-        50% {
-            stroke-dasharray: 0 359 1 0;
-        }
-
         100% {
-            stroke-dasharray: 359 1 0 0;
+            stroke-dashoffset: 0;
         }
     }
 
-    @keyframes msUiverseSpinDashArray {
+    @keyframes msUiverseSpinSmooth {
         0% {
-            stroke-dasharray: 270 90;
+            transform: rotate(0deg);
         }
-
-        50% {
-            stroke-dasharray: 0 360;
-        }
-
         100% {
-            stroke-dasharray: 270 90;
+            transform: rotate(360deg);
         }
     }
 
-    @keyframes msUiverseDashOffset {
-        0% {
-            stroke-dashoffset: 365;
+    @media (prefers-reduced-motion: reduce) {
+        .ms-uiverse-dash,
+        .ms-uiverse-spin {
+            animation: none;
+            stroke-dasharray: none;
+            stroke-dashoffset: 0;
         }
-
-        100% {
-            stroke-dashoffset: 5;
-        }
-    }
-
-    @keyframes msUiverseSpin {
-        0% {
-            rotate: 0deg;
-        }
-
-        12.5%,
-        25% {
-            rotate: 270deg;
-        }
-
-        37.5%,
-        50% {
-            rotate: 540deg;
-        }
-
-        62.5%,
-        75% {
-            rotate: 810deg;
-        }
-
-        87.5%,
-        100% {
-            rotate: 1080deg;
-        }
-    }
-
-    #metaScoutPageLoader[data-visible="true"] {
-        opacity: 1;
-        pointer-events: auto;
     }
 </style>
 
 <div id="metaScoutPageLoader"
      data-visible="false"
      aria-live="polite"
-     aria-hidden="true"
-     class="fixed inset-0 z-[9999] flex flex-col items-center justify-center p-4 bg-[#0B0D13]/50 backdrop-blur-[4px] opacity-0 pointer-events-none transition-opacity duration-150 select-none">
+     aria-hidden="true">
 
-    <div class="ms-uiverse-loader gap-0.5 sm:gap-1 drop-shadow-[0_6px_22px_rgba(0,0,0,0.45)]" role="img" aria-label="MetaScout Loading">
+    <div class="ms-uiverse-loader gap-0.5 sm:gap-1" role="img" aria-label="MetaScout Loading">
         <svg height="0" width="0" viewBox="0 0 64 64" class="ms-uiverse-defs" aria-hidden="true">
             <defs xmlns="http://www.w3.org/2000/svg">
                 <linearGradient gradientUnits="userSpaceOnUse" y2="6" x2="0" y1="58" x1="0" id="ms-grad-b">
@@ -116,13 +109,11 @@
                 </linearGradient>
                 <linearGradient gradientUnits="userSpaceOnUse" y2="0" x2="0" y1="64" x1="0" id="ms-grad-c">
                     <stop stop-color="#FFC800"></stop>
-                    <stop stop-color="#F0F" offset="1"></stop>
+                    <stop stop-color="#FF00FF" offset="1"></stop>
                     <animateTransform
                         repeatCount="indefinite"
-                        keySplines=".42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1"
-                        keyTimes="0; 0.125; 0.25; 0.375; 0.5; 0.625; 0.75; 0.875; 1"
-                        dur="8s"
-                        values="0 32 32;-270 32 32;-270 32 32;-540 32 32;-540 32 32;-810 32 32;-810 32 32;-1080 32 32;-1080 32 32"
+                        dur="3s"
+                        values="0 32 32;360 32 32"
                         type="rotate"
                         attributeName="gradientTransform"></animateTransform>
                 </linearGradient>
@@ -134,71 +125,62 @@
         </svg>
 
         <!-- M -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-b)"
-                  d="M 8 56 L 8 10 L 32 36 L 56 10 L 56 56"
-                  class="ms-uiverse-dash" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0" style="--ms-idx: 0;">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="rgba(255,255,255,0.12)" d="M 8 56 L 8 10 L 32 36 L 56 10 L 56 56"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-b)" d="M 8 56 L 8 10 L 32 36 L 56 10 L 56 56" class="ms-uiverse-dash" pathLength="360"></path>
         </svg>
 
         <!-- E -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-d)"
-                  d="M 52 10 H 14 V 54 H 52 M 14 32 H 44"
-                  class="ms-uiverse-dash" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0" style="--ms-idx: 1;">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="rgba(255,255,255,0.12)" d="M 52 10 H 14 V 54 H 52 M 14 32 H 44"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-d)" d="M 52 10 H 14 V 54 H 52 M 14 32 H 44" class="ms-uiverse-dash" pathLength="360"></path>
         </svg>
 
         <!-- T -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-b)"
-                  d="M 8 10 H 56 M 32 10 V 56"
-                  class="ms-uiverse-dash" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0" style="--ms-idx: 2;">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="rgba(255,255,255,0.12)" d="M 8 10 H 56 M 32 10 V 56"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-b)" d="M 8 10 H 56 M 32 10 V 56" class="ms-uiverse-dash" pathLength="360"></path>
         </svg>
 
         <!-- A -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-c)"
-                  d="M 10 56 L 32 8 L 54 56 M 18 39 H 46"
-                  class="ms-uiverse-dash" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0" style="--ms-idx: 3;">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="rgba(255,255,255,0.12)" d="M 10 56 L 32 8 L 54 56 M 18 39 H 46"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-d)" d="M 10 56 L 32 8 L 54 56 M 18 39 H 46" class="ms-uiverse-dash" pathLength="360"></path>
         </svg>
 
         <!-- S -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-d)"
-                  d="M 48 15 C 48 8, 16 8, 16 20 C 16 32, 48 30, 48 44 C 48 56, 16 56, 16 49"
-                  class="ms-uiverse-dash" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0" style="--ms-idx: 4;">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="rgba(255,255,255,0.12)" d="M 48 15 C 48 8, 16 8, 16 20 C 16 32, 48 30, 48 44 C 48 56, 16 56, 16 49"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-b)" d="M 48 15 C 48 8, 16 8, 16 20 C 16 32, 48 30, 48 44 C 48 56, 16 56, 16 49" class="ms-uiverse-dash" pathLength="360"></path>
         </svg>
 
         <!-- C -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-b)"
-                  d="M 50 16 C 42 7, 14 9, 14 32 C 14 55, 42 57, 50 48"
-                  class="ms-uiverse-dash" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0" style="--ms-idx: 5;">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="rgba(255,255,255,0.12)" d="M 50 16 C 42 7, 14 9, 14 32 C 14 55, 42 57, 50 48"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-d)" d="M 50 16 C 42 7, 14 9, 14 32 C 14 55, 42 57, 50 48" class="ms-uiverse-dash" pathLength="360"></path>
         </svg>
 
         <!-- O (signature Uiverse spinning gradient ring) -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" style="--rotation-duration:0ms; --rotation-direction:normal;" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="9.5" stroke="url(#ms-grad-c)"
-                  d="M 32 32 m 0 -24 a 24 24 0 1 1 0 48 a 24 24 0 1 1 0 -48"
-                  class="ms-uiverse-spin" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="9" stroke="rgba(255,255,255,0.12)" d="M 32 32 m 0 -24 a 24 24 0 1 1 0 48 a 24 24 0 1 1 0 -48"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="9" stroke="url(#ms-grad-c)" d="M 32 32 m 0 -24 a 24 24 0 1 1 0 48 a 24 24 0 1 1 0 -48" class="ms-uiverse-spin" pathLength="360"></path>
         </svg>
 
         <!-- U -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-d)"
-                  d="M 12 10 V 36 C 12 50, 20 56, 32 56 C 44 56, 52 50, 52 36 V 10"
-                  class="ms-uiverse-dash" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0" style="--ms-idx: 7;">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="rgba(255,255,255,0.12)" d="M 12 10 V 36 C 12 50, 20 56, 32 56 C 44 56, 52 50, 52 36 V 10"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-b)" d="M 12 10 V 36 C 12 50, 20 56, 32 56 C 44 56, 52 50, 52 36 V 10" class="ms-uiverse-dash" pathLength="360"></path>
         </svg>
 
         <!-- T -->
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0">
-            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-b)"
-                  d="M 8 10 H 56 M 32 10 V 56"
-                  class="ms-uiverse-dash" pathLength="360"></path>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" class="w-7 h-7 sm:w-11 sm:h-11 md:w-12 md:h-12 inline-block flex-shrink-0" style="--ms-idx: 8;">
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="rgba(255,255,255,0.12)" d="M 8 10 H 56 M 32 10 V 56"></path>
+            <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#ms-grad-d)" d="M 8 10 H 56 M 32 10 V 56" class="ms-uiverse-dash" pathLength="360"></path>
         </svg>
     </div>
 
-    <span id="metaScoutLoaderSubtext" class="mt-2 text-[10px] font-extrabold tracking-[0.22em] uppercase text-white/75">
-        MEMUAT HALAMAN...
+    <span id="metaScoutLoaderSubtext" class="mt-2.5 text-[10px] font-extrabold tracking-[0.24em] uppercase text-white/75">
+        LAND OF DAWN
     </span>
 </div>
 
@@ -209,17 +191,23 @@
 
         let isNavigating = false;
         let safetyTimer = null;
+        let entryTimer = null;
 
         function getLoader() {
             return document.getElementById('metaScoutPageLoader');
         }
 
-        window.__showMetaScoutLoader = function (subtext) {
+        window.__showMetaScoutLoader = function (subtext, instant) {
             const loader = getLoader();
             if (!loader) return;
             const subEl = document.getElementById('metaScoutLoaderSubtext');
-            if (subEl) {
-                subEl.textContent = subtext || 'MEMUAT HALAMAN...';
+            if (subEl && subtext) {
+                subEl.textContent = subtext;
+            }
+            if (instant) {
+                loader.setAttribute('data-instant', 'true');
+            } else {
+                loader.removeAttribute('data-instant');
             }
             loader.setAttribute('data-visible', 'true');
             loader.setAttribute('aria-hidden', 'false');
@@ -234,6 +222,7 @@
             isNavigating = false;
             const loader = getLoader();
             if (loader) {
+                loader.removeAttribute('data-instant');
                 loader.setAttribute('data-visible', 'false');
                 loader.setAttribute('aria-hidden', 'true');
             }
@@ -246,7 +235,41 @@
             });
         };
 
-        // 1. Navigasi Link Antar Halaman (Cegah klik ganda + tampilkan loader METASCOUT)
+        // 0. Jalankan langsung saat awal masuk web / refresh / kelanjutan transisi antar halaman
+        try {
+            const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+            const isReload = navEntry && navEntry.type === 'reload';
+            const isFirstVisit = !sessionStorage.getItem('ms_welcome_done');
+            const isNavPending = sessionStorage.getItem('ms_nav_pending') === '1';
+
+            if (isFirstVisit || isReload || isNavPending) {
+                window.__metaScoutEntryPlaying = true;
+                const holdDuration = (isFirstVisit || isReload) ? 950 : 580;
+                const subText = (isFirstVisit || isReload) ? 'LAND OF DAWN' : 'MEMUAT HALAMAN...';
+
+                sessionStorage.setItem('ms_welcome_done', '1');
+                sessionStorage.removeItem('ms_nav_pending');
+
+                window.__showMetaScoutLoader(subText, true);
+
+                const releaseSplash = () => {
+                    if (entryTimer) clearTimeout(entryTimer);
+                    entryTimer = setTimeout(() => {
+                        window.__hideMetaScoutLoader();
+                    }, holdDuration);
+                };
+
+                if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                    releaseSplash();
+                } else {
+                    window.addEventListener('DOMContentLoaded', releaseSplash, { once: true });
+                }
+            }
+        } catch (err) {
+            // Abaikan bila sessionStorage dibatasi
+        }
+
+        // 1. Navigasi Link Antar Halaman (jeda singkat agar animasi loader sempat bergerak mulus lalu berlanjut di halaman tujuan)
         document.addEventListener('click', function (e) {
             if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
                 return;
@@ -296,8 +319,16 @@
                 return;
             }
 
+            e.preventDefault();
             isNavigating = true;
-            window.__showMetaScoutLoader('MEMUAT HALAMAN...');
+            try {
+                sessionStorage.setItem('ms_nav_pending', '1');
+            } catch (err) {}
+
+            window.__showMetaScoutLoader('MEMUAT HALAMAN...', false);
+            setTimeout(() => {
+                window.location.href = targetUrl.href;
+            }, 180);
         }, false);
 
         // 2. Submit Form (Login, Sync Liquipedia, Edit Hero, Rotasi Map)
@@ -318,12 +349,21 @@
                 btn.classList.add('opacity-70', 'cursor-wait');
             });
 
-            window.__showMetaScoutLoader('MEMPROSES DATA...');
+            try {
+                sessionStorage.setItem('ms_nav_pending', '1');
+            } catch (err) {}
+
+            window.__showMetaScoutLoader('MEMPROSES DATA...', false);
         }, false);
 
         // 3. Reset bersih jika user kembali menggunakan Back button (bfcache)
-        window.addEventListener('pageshow', function () {
-            window.__hideMetaScoutLoader();
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) {
+                try {
+                    sessionStorage.removeItem('ms_nav_pending');
+                } catch (err) {}
+                window.__hideMetaScoutLoader();
+            }
         });
     })();
 </script>
