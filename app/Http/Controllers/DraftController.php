@@ -49,7 +49,6 @@ class DraftController extends Controller
      */
     private function prepareDraftRecommendationViewData(): array
     {
-        // 1. Ambil seluruh data 133 hero dari CSV
         $heroes = $this->csvService->getHeroes()->sortBy('hero_name')->values();
 
         $heroPortraits = [];
@@ -57,10 +56,8 @@ class DraftController extends Controller
             $heroPortraits[$h->clean_key] = $h->portrait;
         }
 
-        // Ambil kalkulasi Power Spike empiris langsung dari dataset turnamen resmi MPL ID Season 18 (match_games)
         $powerSpikesMap = $this->csvService->getEmpiricalPowerSpikes();
 
-        // Data JSON picker hero untuk frontend JS murni dari atribut database & statistik turnamen
         $pickerHeroes = $heroes->map(function($h) use ($powerSpikesMap) {
             $dmgType = $this->csvService->resolveHeroDamageType($h) ?? 'Physical';
             $spikeInfo = $powerSpikesMap[$h->hero_name] ?? null;
@@ -86,7 +83,6 @@ class DraftController extends Controller
             ];
         });
 
-        // 2. Pemetaan Counter & Sinergi 100% dari riwayat pertandingan MPL ID S18 (Liquipedia)
         $leagueData = $this->teamDnaService->getLeagueSynergiesAndCounters();
         $heroCounterMap = [];
         $heroSynergyMap = [];
@@ -96,7 +92,6 @@ class DraftController extends Controller
         foreach ($heroes as $h) {
             $hLower = strtolower($h->hero_name);
 
-            // Sinergi duet turnamen (Liquipedia MPL S18)
             $synergies = [];
             foreach ($leagueData['synergies'] as $synItem) {
                 if (strtolower($synItem['hero_a']) === $hLower && $synItem['picks'] >= 2 && $synItem['win_rate'] >= 50.0) {
@@ -114,7 +109,6 @@ class DraftController extends Controller
             }
             $heroSynergyMap[$h->hero_name] = array_values(array_unique($synergies));
 
-            // Counter head-to-head turnamen (Liquipedia MPL S18)
             $counters = [];
             foreach ($leagueData['counters'] as $ctrItem) {
                 if (strtolower($ctrItem['hero']) === $hLower && $ctrItem['matches'] >= 2 && $ctrItem['win_rate'] >= 50.0) {
@@ -149,7 +143,6 @@ class DraftController extends Controller
             ];
         }
 
-        // 3. Evaluasi SAW + Bayesian Shrinkage untuk Draft Awal
         $initialInference = $this->inferenceService->evaluateDraft(teamName: '');
         $recSource = $initialInference['saw_recommendations'] ?? $initialInference['recommendations'];
         $defaultPicks = array_map(function($rec) {
@@ -167,7 +160,6 @@ class DraftController extends Controller
             ]);
         }, $recSource);
 
-        // 4. Default Bans murni dihitung dari statistik ban nyata turnamen di match_games (kosong bila tidak ada data)
         $bannedStats = array_values(array_filter($tournamentStats, fn($s) => ($s['bans'] ?? 0) > 0));
         usort($bannedStats, fn($a, $b) => ($b['bans'] ?? 0) <=> ($a['bans'] ?? 0));
         $defaultBans = array_map(function($s) {
@@ -185,7 +177,6 @@ class DraftController extends Controller
             ];
         }, array_slice($bannedStats, 0, 8));
 
-        // Dataset metadata nyata dari database
         $datasetTotalGames = 0;
         $datasetLastUpdated = null;
         try {

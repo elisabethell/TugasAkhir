@@ -96,7 +96,7 @@ class TeamDraftDnaService
      * - playstyle_tag (Deteksi otomatis gaya main)
      * - Matriks Sinergi & Counter internal tim untuk Association Rule Mining (ARM)
      */
-    public function getTeamDraftDna(?string $teamInput): ?array
+    public function getTeamDraftDna(?string $teamInput, ?\Illuminate\Support\Collection $preloadedMatches = null): ?array
     {
         $teamName = $this->normalizeTeamName($teamInput);
         if (!$teamName || !in_array($teamName, self::MPL_TEAMS)) {
@@ -107,31 +107,38 @@ class TeamDraftDnaService
             return self::$cache[$teamName];
         }
 
-        try {
-            if (!\Illuminate\Support\Facades\Schema::hasTable('match_datasets') || !\Illuminate\Support\Facades\Schema::hasTable('match_games')) {
+        if ($preloadedMatches !== null) {
+            $matches = $preloadedMatches->filter(function ($m) use ($teamName) {
+                return stripos((string) ($m->team_1_name ?? ''), $teamName) !== false
+                    || stripos((string) ($m->team_2_name ?? ''), $teamName) !== false;
+            })->values();
+        } else {
+            try {
+                if (!\Illuminate\Support\Facades\Schema::hasTable('match_datasets') || !\Illuminate\Support\Facades\Schema::hasTable('match_games')) {
+                    return null;
+                }
+            } catch (\Throwable $e) {
                 return null;
             }
-        } catch (\Throwable $e) {
-            return null;
-        }
 
-        // Ambil data pertandingan yang melibatkan tim ini
-        $matches = MatchDataset::with(['games' => function($q) {
-            $q->where(function($sub) {
-                $sub->whereNotNull('team_1_picks')
-                    ->where('team_1_picks', '!=', '[]')
-                    ->where('team_1_picks', '!=', '');
-            })->orWhere(function($sub) {
-                $sub->whereNotNull('team_2_picks')
-                    ->where('team_2_picks', '!=', '[]')
-                    ->where('team_2_picks', '!=', '');
-            });
-        }])
-        ->where(function($q) use ($teamName) {
-            $q->where('team_1_name', 'like', "%{$teamName}%")
-              ->orWhere('team_2_name', 'like', "%{$teamName}%");
-        })
-        ->get();
+            // Ambil data pertandingan yang melibatkan tim ini
+            $matches = MatchDataset::with(['games' => function($q) {
+                $q->where(function($sub) {
+                    $sub->whereNotNull('team_1_picks')
+                        ->where('team_1_picks', '!=', '[]')
+                        ->where('team_1_picks', '!=', '');
+                })->orWhere(function($sub) {
+                    $sub->whereNotNull('team_2_picks')
+                        ->where('team_2_picks', '!=', '[]')
+                        ->where('team_2_picks', '!=', '');
+                });
+            }])
+            ->where(function($q) use ($teamName) {
+                $q->where('team_1_name', 'like', "%{$teamName}%")
+                  ->orWhere('team_2_name', 'like', "%{$teamName}%");
+            })
+            ->get();
+        }
 
         if ($matches->isEmpty()) {
             return null;
@@ -551,9 +558,38 @@ class TeamDraftDnaService
             'Team Liquid ID',
         ];
 
+        $preloadedMatches = null;
+        $hasUncached = false;
+        foreach ($teams as $t) {
+            if (!isset(self::$cache[$t])) {
+                $hasUncached = true;
+                break;
+            }
+        }
+
+        if ($hasUncached) {
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('match_datasets') && \Illuminate\Support\Facades\Schema::hasTable('match_games')) {
+                    $preloadedMatches = MatchDataset::with(['games' => function ($q) {
+                        $q->where(function ($sub) {
+                            $sub->whereNotNull('team_1_picks')
+                                ->where('team_1_picks', '!=', '[]')
+                                ->where('team_1_picks', '!=', '');
+                        })->orWhere(function ($sub) {
+                            $sub->whereNotNull('team_2_picks')
+                                ->where('team_2_picks', '!=', '[]')
+                                ->where('team_2_picks', '!=', '');
+                        });
+                    }])->get();
+                }
+            } catch (\Throwable $e) {
+                return [];
+            }
+        }
+
         $results = [];
         foreach ($teams as $t) {
-            $dna = $this->getTeamDraftDna($t);
+            $dna = $this->getTeamDraftDna($t, $preloadedMatches);
             if ($dna) {
                 $results[] = [
                     'team_name'             => $dna['team_name'],

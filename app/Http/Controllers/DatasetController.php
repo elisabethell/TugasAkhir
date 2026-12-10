@@ -83,11 +83,9 @@ class DatasetController extends Controller
             $dbErrorMessage = $e->getMessage();
         }
 
-        // Summary metrics
         $totalSeries = $matches->count();
         $totalGames = $matches->sum(fn($m) => $m->games ? $m->games->count() : 0);
 
-        // Hitung pembagian Regular Season vs Playoffs
         $regularCount = $matches->filter(fn($m) => stripos($m->stage_name, 'regular') !== false)->count();
         $playoffsCount = $matches->filter(fn($m) => stripos($m->stage_name, 'playoff') !== false || stripos($m->stage_name, 'final') !== false)->count();
 
@@ -97,7 +95,6 @@ class DatasetController extends Controller
             $activeStage = 'regular';
         }
 
-        // Fallback CSV data untuk perbandingan historis
         $csvSummary = $this->csvService->getTournamentSummary();
         $heroPortraitsMap = $this->csvService->getCsvPortraitMap();
 
@@ -142,9 +139,6 @@ class DatasetController extends Controller
         }
     }
 
-    /**
-     * Endpoint Seed Mockup Match Alter Ego vs ONIC (Sesuai Screenshot User)
-     */
     public function seedMockup()
     {
         if (!session('admin_logged_in')) {

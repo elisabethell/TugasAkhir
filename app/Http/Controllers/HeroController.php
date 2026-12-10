@@ -16,8 +16,6 @@ class HeroController extends Controller
 
     public function index()
     {
-        // Ambil seluruh 133 hero langsung dari database/data/data_hero.csv
-        // dengan resolusi foto dari public/images/heroes/ untuk Marcel, Hirara, Sora
         $heroes = $this->csvService->getHeroes()->sortBy('hero_name')->values();
 
         return view('hero_list', compact('heroes'));

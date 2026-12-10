@@ -16,7 +16,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Seed default Superadmin user with Bcrypt password
         User::firstOrCreate(
             ['email' => 'admin@metascout.gg'],
             [
@@ -29,9 +28,5 @@ class DatabaseSeeder extends Seeder
             HeroSeeder::class,
             CoachHeroStatsSeeder::class,
         ]);
-
-        // $this->call([
-        //     DatasetSeeder::class,
-        // ]);
     }
 }

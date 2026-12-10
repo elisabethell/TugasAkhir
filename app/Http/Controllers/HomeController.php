@@ -38,7 +38,7 @@ class HomeController extends Controller
                 $totalMatches = MatchDataset::count();
             }
         } catch (\Throwable $e) {
-            // Safe fallback
+            // Gunakan default 0 bila tabel belum siap
         }
 
         return view('landing', compact('totalHeroes', 'totalGames', 'totalMatches'));
@@ -46,7 +46,6 @@ class HomeController extends Controller
 
     public function index()
     {
-        // 1. Inisialisasi database lokal jika tabel match dataset masih kosong
         try {
             if (Schema::hasTable('match_datasets') && Schema::hasTable('match_games')) {
                 if (MatchDataset::count() === 0) {
@@ -54,10 +53,8 @@ class HomeController extends Controller
                 }
             }
         } catch (\Throwable $e) {
-            // Lanjutkan jika ada kendala koneksi awal
         }
 
-        // 2. Ambil ringkasan turnamen dari database lokal / CsvDataService
         $summary = $this->csvService->getTournamentSummary();
 
         $totalGames = $summary['totalGames'] ?? 0;
@@ -69,7 +66,6 @@ class HomeController extends Controller
         $blueCount = $summary['blueWins'] ?? 0;
         $redCount = $summary['redWins'] ?? 0;
 
-        // 3. Tanggal Terakhir Diperbarui (Dinamis dari MatchDataset atau Waktu Terkini)
         $lastUpdatedDate = '09 November 2026';
         $lastUpdatedTime = '00:30 WIB';
 
@@ -92,10 +88,8 @@ class HomeController extends Controller
             $lastUpdatedTime = Carbon::now('Asia/Jakarta')->format('H:i') . ' WIB';
         }
 
-        // 4. Versi Patch Aktif Turnamen (Patch 1.9.14)
         $patchVersion = '1.9.14';
 
-        // 5. 8 Hero Terkontes Teratas (Pick + Ban) agar sejajar dengan panel Varian Map Aktif
         $topStats = $this->csvService->getTournamentStatistics();
         $topHeroesRaw = array_slice($topStats, 0, 8);
 
@@ -118,7 +112,6 @@ class HomeController extends Controller
             ];
         }, $topHeroesRaw, array_keys($topHeroesRaw));
 
-        // 6. Varian Map Aktif Turnamen Resmi (7 Varian Map termasuk Revealing Wisps, Healing Turtle, Golden Turret)
         $mapVariants = [
             [
                 'name'   => 'REVEALING WISPS',

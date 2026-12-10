@@ -94,7 +94,6 @@ class AdminController extends Controller
             return redirect()->route('login')->with('error', 'Akses terbatas. Anda harus login sebagai Admin.');
         }
 
-        // Pastikan tabel database heroes terisi jika kosong
         if (Schema::hasTable('heroes') && Hero::count() === 0) {
             try {
                 (new \Database\Seeders\HeroSeeder())->run();
@@ -134,7 +133,6 @@ class AdminController extends Controller
             'portrait'  => isset($validated['portrait']) && trim($validated['portrait']) !== '' ? trim($validated['portrait']) : $hero->portrait,
         ]);
 
-        // Bersihkan seluruh cache katalog hero & Draft DNA agar langsung sinkron
         \App\Services\CsvDataService::clearCache();
         \App\Services\TeamDraftDnaService::clearCache();
 

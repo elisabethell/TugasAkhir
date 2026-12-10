@@ -34,25 +34,21 @@ class AuthController extends Controller
         $password = is_string($rawPassword) ? $rawPassword : '';
         $pin = is_string($rawPin) ? trim($rawPin) : '';
 
-        // 1. Rate Limiting (Proteksi Brute-Force: Maksimal 5 percobaan gagal per IP dalam 1 menit)
         $throttleKey = 'admin_login_throttle:' . $request->ip();
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             return back()->withInput(['login_id' => $loginId])->with('error', "Terlalu banyak percobaan login gagal. Demi keamanan akun dikunci sementara. Silakan tunggu {$seconds} detik.");
         }
 
-        // 2. Validasi input wajib terisi
         if (empty($loginId) || empty($password)) {
             return back()->withInput(['login_id' => $loginId])->with('error', 'ID Akun / Email dan Kata Sandi wajib diisi.');
         }
 
-        // 3. Cari User Administrator di Database (users table)
-        // Mendukung login via email maupun nama user (contoh: 'Superadmin' atau 'admin@metascout.gg')
         $user = User::where('email', $loginId)
             ->orWhere('name', $loginId)
             ->first();
 
-        // Fallback otoseed jika database baru di-migrate dan record admin belum ada
+        // Auto-seed akun superadmin default bila database baru dimigrasi
         if (!$user && in_array(strtolower($loginId), ['admin', 'superadmin', 'admin@metascout.gg'], true)) {
             $defaultPassword = config('auth.admin.password', env('ADMIN_PASSWORD', '123'));
             $user = User::firstOrCreate(
@@ -64,25 +60,22 @@ class AuthController extends Controller
             );
         }
 
-        // 4. Verifikasi Password Terenkripsi Menggunakan Hash::check (Bcrypt) & PIN Keamanan
         $isPasswordValid = $user && Hash::check($password, $user->password);
         $validPin = config('auth.admin.pin', env('ADMIN_PIN', '1234'));
         $isPinValid = empty($pin) || ($pin === $validPin);
 
         if (!$user || !$isPasswordValid || !$isPinValid) {
-            RateLimiter::hit($throttleKey, 300); // Kunci 5 menit jika gagal berturut-turut
+            RateLimiter::hit($throttleKey, 300);
             $remaining = RateLimiter::remaining($throttleKey, 5);
             return back()->withInput(['login_id' => $loginId])->with('error', "Kredensial atau PIN keamanan tidak cocok. Sisa kesempatan: {$remaining} kali.");
         }
 
-        // 5. Bersihkan hitung limiter jika berhasil
         RateLimiter::clear($throttleKey);
 
-        // 6. Anti-Session Fixation: Regenerasi Session ID
+        // Anti-Session Fixation: regenerasi session ID setelah autentikasi sukses
         $request->session()->regenerate();
         Auth::login($user);
 
-        // 7. Simpan detail sesi terenkripsi dengan metadata keamanan
         session([
             'admin_logged_in'     => true,
             'admin_user_id'       => $user->id,

@@ -279,7 +279,6 @@ class CsvDataService
     {
         $clean = preg_replace('/[^a-z0-9]/', '', strtolower($heroName));
 
-        // 1. Cek secara khusus untuk Marcel, Hirara, Sora sesuai permintaan user
         if ($clean === 'marcel') {
             return asset('images/heroes/marcel.png');
         }
@@ -290,24 +289,20 @@ class CsvDataService
             return asset('images/heroes/sora.png');
         }
 
-        // 2. Cek apakah ada file lokal di public/images/heroes/
         $localFile = $clean . '.png';
         if (file_exists(public_path('images/heroes/' . $localFile))) {
             return asset('images/heroes/' . $localFile);
         }
 
-        // 3. Jika csvUrl kosong, cari dari data_hero.csv
         if (empty($csvUrl)) {
             $map = $this->getCsvPortraitMap();
             $csvUrl = $map[$clean] ?? '';
         }
 
-        // 4. Gunakan URL dari data_hero.csv jika valid (CDN Moonton)
         if (!empty($csvUrl) && str_starts_with($csvUrl, 'http') && !str_contains($csvUrl, 'deviantart') && !str_contains($csvUrl, 'mobilelegends.com')) {
             return $csvUrl;
         }
 
-        // 5. Fallback resmi CDN ByteDance / Moonton
         return "https://akm-img-a-in.tos-alisg-byteoversea.com/tos-alisg-i-0000/mlbb_{$clean}.png";
     }
 
@@ -778,7 +773,6 @@ class CsvDataService
             }
         }
 
-        // Kalkulasi persentase dan label kualitatif
         foreach ($stats as &$s) {
             $s['wr'] = $s['picks'] > 0 ? round(($s['wins'] / $s['picks']) * 100, 2) : 0.0;
             $s['pick_rate'] = round(($s['picks'] / $totalGames) * 100, 2);
@@ -802,7 +796,6 @@ class CsvDataService
         }
         unset($s);
 
-        // Urutkan berdasarkan hero yang paling banyak dikontes (Pick + Ban)
         uasort($stats, function($a, $b) {
             $contA = $a['picks'] + $a['bans'];
             $contB = $b['picks'] + $b['bans'];
@@ -812,7 +805,6 @@ class CsvDataService
             return $contB <=> $contA;
         });
 
-        // Set highlight background untuk hero urutan pertama
         $firstKey = array_key_first($stats);
         if ($firstKey && isset($stats[$firstKey])) {
             $stats[$firstKey]['initial_bg'] = 'bg-[#700B1A] text-white';

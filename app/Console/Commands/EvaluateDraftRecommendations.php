@@ -43,7 +43,6 @@ class EvaluateDraftRecommendations extends Command
         $teamFilter = $this->option('team') ? trim((string) $this->option('team')) : null;
         $showDetailed = (bool) $this->option('detailed');
 
-        // Ambil data pertandingan yang valid dari database turnamen MPL ID S18
         $query = MatchGame::with('dataset')
             ->whereNotNull('team_1_picks')
             ->where('team_1_picks', '!=', '[]')
@@ -86,7 +85,7 @@ class EvaluateDraftRecommendations extends Command
             $isTeam2Win = ($game->team_2_status === 'W');
 
             if (!$isTeam1Win && !$isTeam2Win) {
-                continue; // Skip game yang tidak memiliki status menang/kalah valid
+                continue;
             }
 
             $allyPicks = $isTeam1Win ? $game->team_1_picks : $game->team_2_picks;
@@ -102,22 +101,19 @@ class EvaluateDraftRecommendations extends Command
                 }
             }
 
-            // Pastikan kedua tim memiliki 5 hero lengkap
             if (!is_array($allyPicks) || count($allyPicks) < 5) continue;
             if (!is_array($enemyPicks) || count($enemyPicks) < 5) continue;
 
-            // 1. Leave-One-Out: Sembunyikan hero ke-5 (H5) sebagai Ground Truth
+            // Leave-One-Out: sembunyikan hero ke-5 (H5) sebagai ground truth
             $groundTruthHero = trim((string) $allyPicks[4]);
-            $allyPicksInput = array_slice($allyPicks, 0, 4); // H1..H4
-            $enemyPicksInput = array_slice($enemyPicks, 0, 5); // 5 hero lawan
+            $allyPicksInput = array_slice($allyPicks, 0, 4);
+            $enemyPicksInput = array_slice($enemyPicks, 0, 5);
 
-            // Daftar hero yang diban di game tersebut
             $bannedHeroes = array_values(array_unique(array_filter(array_map('trim', array_merge(
                 is_array($game->team_1_bans) ? $game->team_1_bans : [],
                 is_array($game->team_2_bans) ? $game->team_2_bans : []
             )))));
 
-            // 2. Kirim input ke DraftRecommendationService (SAW + Bayesian Shrinkage + Filter Lane)
             $recResult = $recommendationService->recommend(
                 allyPicks: $allyPicksInput,
                 enemyPicks: $enemyPicksInput,
@@ -139,7 +135,7 @@ class EvaluateDraftRecommendations extends Command
             $rr = 0.0;
 
             if ($rankFound !== false) {
-                $rankPos = $rankFound + 1; // 1-based rank
+                $rankPos = $rankFound + 1;
                 $rr = 1.0 / $rankPos;
 
                 if ($rankFound < 1) $isHit1 = true;
@@ -155,7 +151,6 @@ class EvaluateDraftRecommendations extends Command
             if ($isHit10) $hit10++;
             $sumReciprocalRank += $rr;
 
-            // Agregasi performa per-tim turnamen
             if (!isset($teamStats[$teamName])) {
                 $teamStats[$teamName] = ['total' => 0, 'hit1' => 0, 'hit3' => 0, 'hit5' => 0, 'hit10' => 0, 'mrr_sum' => 0.0];
             }
@@ -194,14 +189,12 @@ class EvaluateDraftRecommendations extends Command
             return Command::SUCCESS;
         }
 
-        // Kalkulasi Rasio Akurasi (Hit Rate & MRR)
         $hr1 = round(($hit1 / $totalEvaluated) * 100, 2);
         $hr3 = round(($hit3 / $totalEvaluated) * 100, 2);
         $hr5 = round(($hit5 / $totalEvaluated) * 100, 2);
         $hr10 = round(($hit10 / $totalEvaluated) * 100, 2);
         $mrr = round($sumReciprocalRank / $totalEvaluated, 4);
 
-        // 1. Tabel Ringkasan Metrik Ilmiah Utama
         $this->info("=== HASIL EVALUASI HISTORICAL BACKTESTING (LEAVE-ONE-OUT) ===");
         $this->table(
             ['Metrik Evaluasi Empiris', 'Jumlah Hit', 'Hit Rate (HR)', 'Keterangan Ilmiah'],
@@ -217,7 +210,6 @@ class EvaluateDraftRecommendations extends Command
         $this->line(" <fg=green;options=bold>✓ Waktu Komputasi:</> {$executionTime} detik (" . round(($executionTime / $totalEvaluated) * 1000, 1) . " ms/evaluasi)");
         $this->newLine();
 
-        // 2. Tabel Breakdown Performa per Tim MPL ID Season 18
         if (count($teamStats) > 1) {
             $this->info("=== PERFORMA AKURASI PER-TIM MPL ID SEASON 18 ===");
             $teamRows = [];
@@ -240,7 +232,6 @@ class EvaluateDraftRecommendations extends Command
             $this->newLine();
         }
 
-        // 3. Tabel Detail Game jika diminta via option --detailed
         if (!empty($detailedRows)) {
             $this->info("=== SAMPLE PREDIKSI HERO GROUND TRUTH (50 GAME PERTAMA) ===");
             $this->table(
@@ -249,9 +240,6 @@ class EvaluateDraftRecommendations extends Command
             );
             $this->newLine();
         }
-
-        $this->line(' <fg=yellow>Catatan Bab 4/5 Skripsi:</> Nilai HR@10 sebesar <options=bold>' . $hr10 . '%</> membuktikan kemampuan arsitektur hybrid SAW + Bayesian Shrinkage dalam menangkap preferensi signature hero pool tim MPL ID Season 18 secara presisi.');
-        $this->newLine();
 
         return Command::SUCCESS;
     }

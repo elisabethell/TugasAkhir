@@ -741,9 +741,7 @@
                         </div>
                     </div>
 
-                    <!-- Daftar Kartu Rekomendasi Pick (Style Mockup Bersih + Accordion SAW) -->
                     <div id="recommendedPicksList" class="space-y-1.5 max-h-[calc(100vh-340px)] min-h-[280px] overflow-y-auto pr-0.5">
-                        <!-- Populated via JS -->
                     </div>
                 </div>
 
@@ -853,7 +851,6 @@
                 </ul>
             </div>
             <div id="modalActiveWeightsInfo" class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-4 text-[11px]">
-                <!-- Populated via JS -->
             </div>
         </div>
         <div class="px-6 py-3 bg-[#FAF8F8] border-t border-[#F3E8E8] flex justify-end">

@@ -17,17 +17,14 @@ class StatisticsController extends Controller
 
     public function index(Request $request)
     {
-        // 1. Ambil katalog seluruh 133 hero resmi dari data_hero.csv
         $heroes = $this->csvService->getHeroes();
 
-        // 2. Filter stage pertandingan (Overall / Regular Season / Playoffs) sesuai Liquipedia
         $rawStage = $request->query('stage', 'overall');
         $activeStage = is_string($rawStage) ? strtolower(trim($rawStage)) : 'overall';
         if (!in_array($activeStage, ['overall', 'regular', 'playoffs'], true)) {
             $activeStage = 'overall';
         }
 
-        // Hitung jumlah game valid per kategori stage
         $baseValidQuery = MatchGame::whereNotNull('team_1_picks')
             ->where('team_1_picks', '!=', '[]')
             ->where('team_1_picks', '!=', '');
@@ -36,7 +33,6 @@ class StatisticsController extends Controller
         $totalRegularGames = (clone $baseValidQuery)->whereHas('dataset', fn($q) => $q->where('stage_name', 'like', '%Regular%'))->count();
         $totalPlayoffGames = (clone $baseValidQuery)->whereHas('dataset', fn($q) => $q->where('stage_name', 'like', '%Playoff%'))->count();
 
-        // Query game yang aktif sesuai tab pilihan
         $validGamesQuery = clone $baseValidQuery;
         if ($activeStage === 'regular') {
             $validGamesQuery->whereHas('dataset', fn($q) => $q->where('stage_name', 'like', '%Regular%'));
@@ -93,13 +89,11 @@ class StatisticsController extends Controller
                 $t1Side = $game->team_1_side ?: 'Blue';
                 $t2Side = $game->team_2_side ?: ($t1Side === 'Blue' ? 'Red' : 'Blue');
 
-                // Ekstraksi picks & bans per game
                 $t1Picks = is_array($game->team_1_picks) ? $game->team_1_picks : (json_decode($game->team_1_picks, true) ?: []);
                 $t2Picks = is_array($game->team_2_picks) ? $game->team_2_picks : (json_decode($game->team_2_picks, true) ?: []);
                 $t1Bans  = is_array($game->team_1_bans) ? $game->team_1_bans : (json_decode($game->team_1_bans, true) ?: []);
                 $t2Bans  = is_array($game->team_2_bans) ? $game->team_2_bans : (json_decode($game->team_2_bans, true) ?: []);
 
-                // Jika kolom JSON kosong, gunakan relasi match_details
                 if (empty($t1Picks) && $game->relationLoaded('details') && $game->details->isNotEmpty()) {
                     $t1Picks = $game->details->where('team_position', 1)->where('type', 'pick')->pluck('hero_name')->all();
                     $t2Picks = $game->details->where('team_position', 2)->where('type', 'pick')->pluck('hero_name')->all();
@@ -107,7 +101,6 @@ class StatisticsController extends Controller
                     $t2Bans  = $game->details->where('team_position', 2)->where('type', 'ban')->pluck('hero_name')->all();
                 }
 
-                // Team 1 Picks
                 foreach ($t1Picks as $hName) {
                     $k = preg_replace('/[^a-z0-9]/', '', strtolower($hName));
                     if (!isset($statsMap[$k])) {
@@ -124,7 +117,6 @@ class StatisticsController extends Controller
                     if ($t1Side === 'Blue') $statsMap[$k]['blue_picks']++; else $statsMap[$k]['red_picks']++;
                 }
 
-                // Team 2 Picks
                 foreach ($t2Picks as $hName) {
                     $k = preg_replace('/[^a-z0-9]/', '', strtolower($hName));
                     if (!isset($statsMap[$k])) {
@@ -141,7 +133,6 @@ class StatisticsController extends Controller
                     if ($t2Side === 'Blue') $statsMap[$k]['blue_picks']++; else $statsMap[$k]['red_picks']++;
                 }
 
-                // Bans (Team 1 & Team 2)
                 foreach (array_merge($t1Bans, $t2Bans) as $hName) {
                     $k = preg_replace('/[^a-z0-9]/', '', strtolower($hName));
                     if (!isset($statsMap[$k])) {
@@ -151,7 +142,6 @@ class StatisticsController extends Controller
                 }
             }
 
-            // Hitung rate: WR, Pick Rate, Blue WR, Red WR, Ban Rate, P&B Rate 100% dari database
             foreach ($statsMap as &$s) {
                 $s['wr'] = $s['picks'] > 0 ? round(($s['wins'] / $s['picks']) * 100, 2) : 0.0;
                 $s['pick_rate'] = round(($s['picks'] / $totalGames) * 100, 2);
@@ -179,7 +169,6 @@ class StatisticsController extends Controller
             unset($s);
         }
 
-        // 3. Sorting default Liquipedia: PICKS (Σ) tertinggi descending (disertai tie-breaker wr, bans, name)
         $heroRows = array_values($statsMap);
         usort($heroRows, function ($a, $b) {
             if ($a['picks'] !== $b['picks']) {
@@ -194,15 +183,13 @@ class StatisticsController extends Controller
             return strcmp($a['name'], $b['name']);
         });
 
-        // Highlight hero peringkat 1
         if (!empty($heroRows)) {
             $heroRows[0]['initial_bg'] = 'bg-[#700B1A] text-white';
         }
 
-        // Cari hero untuk insight cards
         $topBanHero = collect($heroRows)->sortByDesc('ban_rate')->first();
         $topPickHero = collect($heroRows)->sortByDesc('pick_rate')->first();
-        // Win rate dominan: prioritaskan hero dengan sample pick representatif (>= 10 game atau tertinggi)
+        // Prioritaskan hero dengan sample pick representatif agar top WR tidak bias sampel kecil
         $topWrHero = collect($heroRows)->where('picks', '>=', min(10, max(2, (int)($totalGames * 0.05))))->sortByDesc('wr')->first() 
             ?? collect($heroRows)->where('picks', '>=', 2)->sortByDesc('wr')->first() 
             ?? ($heroRows[0] ?? null);
