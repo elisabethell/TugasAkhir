@@ -48,7 +48,6 @@
     @if(!View::hasSection('custom_motion'))
         <x-motion-effects />
     @endif
-    <x-page-loader />
     @stack('scripts')
 </body>
 </html>

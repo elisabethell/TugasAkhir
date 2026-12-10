@@ -140,6 +140,5 @@
     <footer class="relative z-10 py-4 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest border-t border-[#F3E8E8]">
         METASCOUT : LAND OF DAWN • ADMIN PORTAL
     </footer>
-    <x-page-loader />
 </body>
 </html>
