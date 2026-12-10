@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\MatchDataset;
 use App\Models\MatchGame;
 use App\Models\MatchDetail;
+use App\Models\MapPool;
+use Illuminate\Support\Facades\Schema;
 use App\Services\CsvDataService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -225,15 +227,22 @@ class LiquipediaApiService
             $rawGames = [];
         }
 
-        // Kumpulkan jenis map dari games
+        // Kumpulkan jenis map dari games yang valid
         $mapTypes = [];
         foreach ($rawGames as $g) {
-            $mType = $g['map'] ?? $g['extradata']['map'] ?? null;
-            if ($mType && !in_array($mType, $mapTypes)) {
-                $mapTypes[] = is_array($mType) ? json_encode($mType) : $mType;
+            if (!is_array($g)) {
+                continue;
+            }
+            $rt = strtolower(trim((string) ($g['resulttype'] ?? $g['extradata']['resulttype'] ?? '')));
+            if ($rt === 'np' || $rt === 'not played') {
+                continue;
+            }
+            $mType = $this->resolveGameMapType($g);
+            if ($mType !== '' && !in_array($mType, $mapTypes, true)) {
+                $mapTypes[] = $mType;
             }
         }
-        $mapSummary = !empty($mapTypes) ? implode(' / ', $mapTypes) : 'Healing Turtle / Revealing Wisps';
+        $mapSummary = !empty($mapTypes) ? implode(' / ', $mapTypes) : 'Standard Map';
 
         // 5. Simpan / Perbarui Level Seri Pertandingan (Parent)
         $dataset = MatchDataset::updateOrCreate(
@@ -354,10 +363,15 @@ class LiquipediaApiService
                 $team2Side = ($team1Side === 'Blue') ? 'Red' : 'Blue';
             }
 
-            // Jenis map
-            $mapType = $gameItem['map'] ?? $gameItem['extradata']['map'] ?? $gameItem['map_type'] ?? ($mapTypes[0] ?? 'Healing Turtle');
-            if (is_array($mapType)) {
-                $mapType = json_encode($mapType);
+            // Jenis map: cek berurutan map -> extradata.mapmode -> extradata.map -> fallback 'Standard Map'
+            $mapType = $this->resolveGameMapType($gameItem);
+
+            // Daftarkan otomatis map baru ke map_pools tanpa menimpa status is_active yang sudah diatur admin
+            if (Schema::hasTable('map_pools') && $mapType !== '' && !str_starts_with($mapType, '{')) {
+                MapPool::firstOrCreate(
+                    ['name' => $mapType],
+                    ['is_active' => true]
+                );
             }
 
             // D. RELASI DATABASE: Simpan ke tabel match_games
@@ -410,6 +424,39 @@ class LiquipediaApiService
             'match_id'    => $matchId,
             'games_count' => $savedGamesCount,
         ];
+    }
+
+    /**
+     * Resolusi nama map game dari payload Liquipedia:
+     * cek berurutan string non-kosong pada map -> extradata.mapmode -> extradata.map,
+     * normalisasi Title Case, atau fallback ke 'Standard Map' (Week 6).
+     */
+    protected function resolveGameMapType(array $gameItem): string
+    {
+        $candidates = [
+            $gameItem['map'] ?? null,
+            $gameItem['extradata']['mapmode'] ?? null,
+            $gameItem['extradata']['map'] ?? null,
+            $gameItem['map_type'] ?? null,
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_array($candidate)) {
+                if (!empty($candidate)) {
+                    return json_encode($candidate, JSON_THROW_ON_ERROR);
+                }
+                continue;
+            }
+
+            if (is_string($candidate) || is_numeric($candidate)) {
+                $trimmed = trim((string) $candidate);
+                if ($trimmed !== '') {
+                    return ucwords(strtolower($trimmed));
+                }
+            }
+        }
+
+        return 'Standard Map';
     }
 
     /**

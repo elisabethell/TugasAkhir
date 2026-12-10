@@ -196,6 +196,7 @@ class DraftController extends Controller
         }
 
         $allTeamsDna = $this->teamDnaService->getAllTeamsDna();
+        $availableMaps = $this->inferenceService->getAvailableMaps();
 
         return compact(
             'heroes',
@@ -210,7 +211,8 @@ class DraftController extends Controller
             'datasetTotalGames',
             'datasetLastUpdated',
             'initialInference',
-            'allTeamsDna'
+            'allTeamsDna',
+            'availableMaps'
         );
     }
 
@@ -238,7 +240,7 @@ class DraftController extends Controller
         $myTeam = $filterScalars($request->input('my_team', $request->input('ally_team', $request->input('ally_heroes', []))));
         $enemyTeam = $filterScalars($request->input('enemy_team', $request->input('enemy_heroes', [])));
         $banned = $filterScalars($request->input('banned', $request->input('bans', $request->input('banned_heroes', []))));
-        $rawMap = $request->input('map', null);
+        $rawMap = $request->input('map_type', $request->input('map', null));
         $map = is_string($rawMap) && trim($rawMap) !== '' ? trim($rawMap) : null;
         $myLanes = $filterScalarMap($request->input('my_lanes', $request->input('ally_lanes', [])));
         $enemyLanes = $filterScalarMap($request->input('enemy_lanes', []));
@@ -261,11 +263,36 @@ class DraftController extends Controller
             'recommendations'     => $inference['recommendations'] ?? [],
             'saw_recommendations' => $inference['saw_recommendations'] ?? [],
             'saw_meta'            => $inference['saw_meta'] ?? null,
+            'map_type'            => $inference['map_type'] ?? null,
+            'best_fit_maps'       => $inference['best_fit_maps'] ?? [],
             'needed_lanes'        => $inference['needed_lanes'] ?? ($inference['saw_meta']['needed_lanes'] ?? []),
             'filled_lanes'        => $inference['filled_lanes'] ?? ($inference['saw_meta']['filled_lanes'] ?? []),
             'rbr_explanation'     => $inference['rbr_explanation'] ?? null,
             'similar_matches'     => $inference['similar_matches'] ?? [],
             'team_dna'            => $inference['team_dna'] ?? null,
+        ]);
+    }
+
+    /**
+     * Endpoint API Rekomendasi Best-Fit Map berbasis 215 game MPL ID S18 (Bayesian Shrinkage m=5).
+     */
+    public function recommendMap(Request $request)
+    {
+        $rawAlly = $request->input('ally_picks', $request->input('my_team', $request->input('ally_team', [])));
+        $allyPicks = array_values(array_filter(
+            (array) $rawAlly,
+            static fn ($v): bool => is_string($v) || is_int($v) || is_float($v)
+        ));
+        $rawTeam = $request->input('team_name', $request->input('team', 'Alter Ego'));
+        $teamName = is_string($rawTeam) && trim($rawTeam) !== '' ? trim($rawTeam) : 'Alter Ego';
+
+        $maps = $this->inferenceService->recommendBestFitMaps($allyPicks, $teamName);
+
+        return response()->json([
+            'status'        => 'success',
+            'team_name'     => $this->teamDnaService->normalizeTeamName($teamName) ?: $teamName,
+            'ally_picks'    => $allyPicks,
+            'best_fit_maps' => $maps,
         ]);
     }
 

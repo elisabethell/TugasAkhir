@@ -135,6 +135,15 @@
         }
     }
     @media (max-width: 639px) {
+        .dna-carousel-stage {
+            min-height: 345px;
+        }
+        .dna-slide-card {
+            width: calc(100% - 2.5rem);
+        }
+        .dna-slide-card[data-offset="0"] {
+            transform: translate3d(-50%, -50%, 0px) scale(1);
+        }
         .dna-slide-card[data-offset="-1"] {
             transform: translate3d(calc(-50% - 105%), -50%, -80px) scale(0.86);
             opacity: 0;
@@ -310,7 +319,8 @@
     /* Cards & Surfaces */
     body.preview-dark .card-custom,
     body.preview-dark .dna-slide-card,
-    body.preview-dark #inferenceTraceModal > div {
+    body.preview-dark #inferenceTraceModal > div,
+    body.preview-dark #mapPickerModal > div {
         background-color: #131620 !important;
         border-color: #242A3B !important;
     }
@@ -534,7 +544,7 @@
     <!-- ========================================================================= -->
     <!-- STEP 1: CAROUSEL PILIH DNA TIM (FULL VIEWPORT CENTERED, NO SCROLLING)     -->
     <!-- ========================================================================= -->
-    <section id="stepSelectDnaView" class="min-h-[calc(100vh-3rem)] flex flex-col justify-center space-y-3 sm:space-y-4 py-2 transition-all duration-300">
+    <section id="stepSelectDnaView" class="min-h-[calc(100vh-7.5rem)] sm:min-h-[calc(100vh-3rem)] flex flex-col justify-center space-y-3 sm:space-y-4 py-2 transition-all duration-300">
         <!-- Header Bar: Judul di Tengah -->
         <div class="relative flex items-center justify-center step1-rise-1">
             <div class="text-center">
@@ -580,11 +590,11 @@
 
             <button type="button"
                     id="confirmDnaBtn"
-                    onclick="enterDraftArena()"
+                    onclick="openMapPickerModal('enter')"
                     class="bg-[#700B1A] hover:bg-[#550713] text-white font-black text-xs sm:text-sm px-8 py-3 rounded-2xl shadow-[0_14px_30px_-8px_rgba(112,11,26,0.45)] hover:shadow-[0_18px_36px_-8px_rgba(112,11,26,0.55)] flex items-center gap-2.5 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
                 <span id="confirmDnaBtnText">Pakai DNA Tim</span>
                 <span class="text-base leading-none">&rarr;</span>
-                <span>Rekomendasi Draft</span>
+                <span>Pilih Map &amp; Draft</span>
             </button>
         </div>
     </section>
@@ -641,6 +651,19 @@
                     </span>
                 </div>
 
+                <!-- Selector Map Button (Membuka Popup Pilih Map / Auto) -->
+                <button type="button"
+                        id="arenaMapButton"
+                        onclick="openMapPickerModal('arena')"
+                        aria-label="Pilih Map Pertandingan"
+                        class="bg-[#FAF8F8] hover:bg-white text-[#18181B] border border-[#F3E8E8] hover:border-[#700B1A] rounded-full pl-1.5 pr-3 py-0.5 text-[11px] font-black transition cursor-pointer flex items-center gap-1.5">
+                    <span id="arenaMapThumbWrap" class="w-5 h-5 rounded-full overflow-hidden bg-[#FCECEE] text-[#700B1A] flex items-center justify-center flex-shrink-0">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    </span>
+                    <span id="arenaMapBtnLabel">Map: Auto</span>
+                    <svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+
                 <button type="button"
                         onclick="backToDnaSelector()"
                         class="bg-white hover:bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider transition cursor-pointer">
@@ -661,11 +684,34 @@
             </div>
         </div>
 
-        <!-- 2. GRID 3 KOLOM UTAMA: TIM SEKUTU (KIRI) • REKOMENDASI TENGAH • TIM MUSUH (KANAN) -->
+        <!-- 2. MOBILE COMPACT DRAFT FACE STRIP (KIRI SEKUTU • KANAN MUSUH) -->
+        <div id="mobileDraftFaceStrip" class="lg:hidden card-custom preview-card-elevated p-2.5 space-y-2 border border-[#F3E8E8]">
+            <div class="flex items-center justify-between text-[9.5px] font-black uppercase tracking-wider px-0.5">
+                <div class="flex items-center gap-1.5 text-[#700B1A]">
+                    <span class="w-2 h-2 rounded-full bg-[#700B1A]"></span>
+                    <span>SEKUTU</span>
+                    <span id="mobileAllyCountBadge" class="bg-[#FCECEE] border border-[#F8B4BD] px-1.5 py-0.2 rounded-full">0/5</span>
+                </div>
+                <span class="text-[9px] text-gray-400">TAP SLOT UNTUK ISI</span>
+                <div class="flex items-center gap-1.5 text-red-600">
+                    <span id="mobileEnemyCountBadge" class="bg-[#FEE2E2] border border-[#FECACA] px-1.5 py-0.2 rounded-full">0/5</span>
+                    <span>MUSUH</span>
+                    <span class="w-2 h-2 rounded-full bg-[#DC2626]"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+                <div id="mobileAllyMiniSlots" class="flex items-center justify-start gap-0.5 sm:gap-1"></div>
+                <span class="text-[9px] font-black text-gray-400 px-0.5 select-none">VS</span>
+                <div id="mobileEnemyMiniSlots" class="flex items-center justify-end gap-0.5 sm:gap-1"></div>
+            </div>
+        </div>
+
+        <!-- 3. GRID 3 KOLOM UTAMA: TIM SEKUTU (KIRI) • REKOMENDASI TENGAH • TIM MUSUH (KANAN) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-            <!-- KOLOM KIRI (3 cols): TIM SEKUTU (5 SLOT VERTIKAL) -->
-            <div class="lg:col-span-3 card-custom preview-card-elevated relative hover:z-30 p-4 space-y-3 border-2 border-[#700B1A]/20" id="allyTeamCard">
+            <!-- KOLOM KIRI (3 cols, Desktop Only): TIM SEKUTU (5 SLOT VERTIKAL) -->
+            <div class="hidden lg:block lg:col-span-3 card-custom preview-card-elevated relative hover:z-30 p-4 space-y-3 border-2 border-[#700B1A]/20" id="allyTeamCard">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#700B1A]"></span>
@@ -741,7 +787,11 @@
                         </div>
                     </div>
 
-                    <div id="recommendedPicksList" class="space-y-1.5 max-h-[calc(100vh-340px)] min-h-[280px] overflow-y-auto pr-0.5">
+                    <!-- Rekomendasi Map Paling Cocok (Auto / Belum Dipilih) -->
+                    <div id="bestFitMapBanner" class="hidden rounded-2xl bg-[#FAF8F8] border border-[#F8B4BD] p-3 space-y-2">
+                    </div>
+
+                    <div id="recommendedPicksList" class="space-y-1.5 max-h-[440px] lg:max-h-[calc(100vh-340px)] min-h-[260px] overflow-y-auto pr-0.5">
                     </div>
                 </div>
 
@@ -788,8 +838,8 @@
 
             </div>
 
-            <!-- KOLOM KANAN (3 cols): TIM MUSUH (5 SLOT VERTIKAL) -->
-            <div class="lg:col-span-3 card-custom preview-card-elevated relative hover:z-30 p-4 space-y-3 border border-[#F3E8E8]" id="enemyTeamCard">
+            <!-- KOLOM KANAN (3 cols, Desktop Only): TIM MUSUH (5 SLOT VERTIKAL) -->
+            <div class="hidden lg:block lg:col-span-3 card-custom preview-card-elevated relative hover:z-30 p-4 space-y-3 border border-[#F3E8E8]" id="enemyTeamCard">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span>
@@ -841,13 +891,14 @@
             <div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-4 space-y-2">
                 <div class="font-black text-[#700B1A] uppercase text-[11px]">Rumus Utama Hybrid SAW</div>
                 <p class="font-mono text-[11px] bg-white border border-[#F3E8E8] rounded-xl p-2.5 text-[#18181B]">
-                    Score(h) = w_α · S_dna(h) + w_β · S_comp(h) + w_γ · S_counter(h)
+                    Score(h) = w_α · S_dna(h) + w_β · S_comp(h) + w_γ · S_counter(h) + w_δ · S_map(h)
                 </p>
                 <ul class="list-disc pl-4 space-y-1 text-[11px] text-gray-600">
-                    <li><strong>S_dna (w_α = 1/3 • 33,3%):</strong> Bayesian Shrinkage frekuensi pick tim terpilih terhadap probabilitas global MPL ID S18 (m = 5).</li>
-                    <li><strong>S_comp (w_β = 1/3 • 33,3%):</strong> Pengurangan jarak L1 5 Atribut Coach tim sekutu menuju Target Profil pemenang T_k.</li>
-                    <li><strong>S_counter (w_γ = 1/3 • 33,3%):</strong> Bayesian Shrinkage Win Rate head-to-head kandidat terhadap hero musuh (m = 5).</li>
-                    <li><strong>Lapisan 1 Filter:</strong> Eksklusi hero pick/ban &amp; filter hero agar mengisi lane kosong tim sekutu.</li>
+                    <li><strong>S_dna (w_α = 25%):</strong> Model 3 Bayesian Shrinkage preferensi tim dengan <em>Respect Ban</em> lawan: <code class="font-mono">(picks_tim + 0,25·opp_bans + 5·p_global) / (total_eff_tim + 5)</code>.</li>
+                    <li><strong>S_comp (w_β = 25%):</strong> Pengurangan jarak L1 5 Atribut Coach tim sekutu menuju Target Profil pemenang T_k.</li>
+                    <li><strong>S_counter (w_γ = 25%):</strong> Bayesian Shrinkage Win Rate head-to-head kandidat terhadap hero musuh (m = 5).</li>
+                    <li><strong>S_map (w_δ = 25%):</strong> Varian B <em>Weighted Presence-Affinity</em> pada map aktif terpilih: <code class="font-mono">(picks_map + 0,5·bans_map + 5·p_global) / (total_weighted_map + 5)</code>.</li>
+                    <li><strong>Re-Normalisasi Otomatis:</strong> Kriteria yang belum aktif (misal Map <em>Auto</em>, atau Ally/Enemy masih kosong) dilewati sehingga total bobot aktif selalu = 100% (misal 33,3% masing-masing saat Map <em>Auto</em>).</li>
                 </ul>
             </div>
             <div id="modalActiveWeightsInfo" class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-4 text-[11px]">
@@ -855,6 +906,47 @@
         </div>
         <div class="px-6 py-3 bg-[#FAF8F8] border-t border-[#F3E8E8] flex justify-end">
             <button type="button" onclick="closeInferenceTraceModal()" class="px-4 py-1.5 bg-[#700B1A] text-white text-xs font-bold rounded-xl cursor-pointer">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PILIH MAP (POPUP WITH MAP IMAGES & AUTO OPTION) -->
+<div id="mapPickerModal"
+     onclick="if (event.target === this) closeMapPickerModal()"
+     class="fixed inset-0 bg-black/35 backdrop-blur-[3px] flex items-center justify-center p-3 sm:p-4 z-50 hidden transition-opacity duration-200">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-[#F3E8E8]">
+        <div class="px-5 py-3.5 bg-[#FAF8F8] border-b border-[#F3E8E8] flex items-center justify-between gap-3">
+            <div>
+                <h3 class="font-black text-sm text-[#18181B] uppercase tracking-wider">Pilih Kondisi Map</h3>
+                <p class="text-[11px] text-gray-500 font-medium">Pilih map pertandingan atau gunakan Auto untuk rekomendasi setelah pick hero</p>
+            </div>
+            <button type="button" onclick="closeMapPickerModal()" class="w-8 h-8 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-gray-500 flex items-center justify-center cursor-pointer flex-shrink-0">✕</button>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
+            <!-- Opsi Auto / Belum Dipilih -->
+            <button type="button"
+                    id="mapModalOptionAuto"
+                    onclick="selectMapFromModal('')"
+                    class="w-full text-left rounded-2xl p-3 border transition cursor-pointer flex items-center justify-between gap-3 bg-[#FAF8F8] hover:border-[#700B1A] border-[#F3E8E8]">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#700B1A] to-[#991B1B] text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-black text-xs sm:text-sm text-[#18181B]">Auto / Belum Dipilih</div>
+                        <div class="text-[10.5px] text-gray-500">Draft bebas dulu; saran Best-Fit Map muncul otomatis setelah hero sekutu dipilih</div>
+                    </div>
+                </div>
+                <span id="mapModalAutoBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] flex-shrink-0">Auto</span>
+            </button>
+
+            <!-- Grid 8 Map MPL ID S18 dengan Gambar -->
+            <div id="mapPickerGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <!-- Populated via JS -->
+            </div>
         </div>
     </div>
 </div>
@@ -873,6 +965,7 @@
 
     let carouselIndex = 0;
     let selectedTeamName = allTeamsDnaList.length > 0 ? allTeamsDnaList[0].team_name : '';
+    let selectedMapType = '';
 
     let latestInferenceData = initialInferenceData;
     let currentRecommendations = (initialInferenceData && (initialInferenceData.saw_recommendations || initialInferenceData.recommendations))
@@ -994,7 +1087,7 @@
             const top3Picked = (team.top_heroes || []).slice(0, 3);
             const top3Banned = (team.top_bans || []).slice(0, 3);
 
-            const pickedHtml = top3Picked.length > 0 ? top3Picked.map(h => {
+            const desktopPickedHtml = top3Picked.length > 0 ? top3Picked.map(h => {
                 const hName = escHtml(h.hero);
                 const hSrc = safeImgSrc(h.portrait, '');
                 const hWr = escHtml(h.win_rate_formatted || ((h.win_rate || 0) + '%'));
@@ -1009,7 +1102,7 @@
             `;
             }).join('') : '<div class="col-span-3 text-[11px] text-gray-400 italic">Belum ada data pick</div>';
 
-            const bannedHtml = top3Banned.length > 0 ? top3Banned.map(b => {
+            const desktopBannedHtml = top3Banned.length > 0 ? top3Banned.map(b => {
                 const bName = escHtml(b.hero);
                 const bSrc = safeImgSrc(b.portrait, '');
                 const bRate = escHtml(b.ban_rate_formatted || ((b.ban_rate || 0) + '%'));
@@ -1024,8 +1117,30 @@
             `;
             }).join('') : '<div class="col-span-3 text-[11px] text-gray-400 italic">Belum ada data ban</div>';
 
+            const mobilePickedHtml = top3Picked.length > 0 ? top3Picked.map(h => {
+                const hName = escHtml(h.hero);
+                const hSrc = safeImgSrc(h.portrait, '');
+                const hWr = escHtml(h.win_rate_formatted || ((h.win_rate || 0) + '%'));
+                return `
+                <div class="relative group flex-shrink-0" title="${hName} • ${Number(h.picks || 0)}x (${hWr})">
+                    <img src="${hSrc}" alt="${hName}" data-hero-name="${hName}" class="w-10 h-10 rounded-full object-cover border-2 border-[#F8B4BD] bg-white shadow-sm" onerror="onHeroImgError(this, '700B1A')">
+                </div>
+            `;
+            }).join('') : '<span class="text-[10.5px] text-gray-400 italic">Belum ada data pick</span>';
+
+            const mobileBannedHtml = top3Banned.length > 0 ? top3Banned.map(b => {
+                const bName = escHtml(b.hero);
+                const bSrc = safeImgSrc(b.portrait, '');
+                const bRate = escHtml(b.ban_rate_formatted || ((b.ban_rate || 0) + '%'));
+                return `
+                <div class="relative group flex-shrink-0" title="${bName} • ${Number(b.bans || 0)}x (${bRate})">
+                    <img src="${bSrc}" alt="${bName}" data-hero-name="${bName}" class="w-10 h-10 rounded-full object-cover border-2 border-red-300 bg-white shadow-sm" onerror="onHeroImgError(this, 'DC2626')">
+                </div>
+            `;
+            }).join('') : '<span class="text-[10.5px] text-gray-400 italic">Belum ada data ban</span>';
+
             return `
-                <div class="dna-slide-card bg-white border-2 border-[#F3E8E8] rounded-3xl p-4 sm:p-5 space-y-3.5 overflow-hidden select-none"
+                <div class="dna-slide-card bg-white border-2 border-[#F3E8E8] rounded-3xl p-4 sm:p-5 space-y-3 sm:space-y-3.5 overflow-hidden select-none"
                      data-slide-idx="${idx}"
                      data-win-rate="${winRate}"
                      onclick="handleSlideClick(${idx})">
@@ -1034,23 +1149,23 @@
                     <div class="dna-sheen-layer"></div>
 
                     <!-- AREA ATAS: CLEAN GAME MOOD (LOGO & NAMA TIM) -->
-                    <div class="relative flex items-center justify-between gap-3 pb-3 border-b border-[#FAF0F1]">
+                    <div class="relative flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b border-[#FAF0F1]">
                         <div class="flex items-center gap-3.5 relative z-10">
-                            <div class="team-logo-well w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-white to-[#FAF8F8] border border-[#F3E8E8] p-1.5 flex items-center justify-center shadow-[0_10px_24px_-6px_rgba(112,11,26,0.20)] flex-shrink-0">
+                            <div class="team-logo-well w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-white to-[#FAF8F8] border border-[#F3E8E8] p-1.5 flex items-center justify-center shadow-[0_10px_24px_-6px_rgba(112,11,26,0.20)] flex-shrink-0">
                                 <img src="${teamLogoSafe}" alt="${teamNameSafe}" class="w-full h-full object-contain" onerror="this.src='/images/teams/default.png'">
                             </div>
                             <div>
-                                <h2 class="text-xl sm:text-2xl font-black text-[#18181B] tracking-tight leading-none">${teamNameSafe}</h2>
+                                <h2 class="text-lg sm:text-2xl font-black text-[#18181B] tracking-tight leading-none">${teamNameSafe}</h2>
                                 <div class="dna-accent-bar h-1 rounded-full bg-gradient-to-r from-[#700B1A] to-[#F8B4BD] mt-1.5"></div>
                             </div>
                         </div>
-                        <img src="${teamLogoSafe}" alt="" aria-hidden="true" class="w-14 h-14 object-contain opacity-[0.06] pointer-events-none select-none flex-shrink-0">
+                        <img src="${teamLogoSafe}" alt="" aria-hidden="true" class="w-12 h-12 sm:w-14 sm:h-14 object-contain opacity-[0.06] pointer-events-none select-none flex-shrink-0">
                     </div>
 
-                    <!-- AREA TENGAH KE BAWAH: STAT W%/L% + MOST PICKED (3) + MOST BANNED (3) -->
-                    <div class="space-y-3">
+                    <!-- AREA TENGAH KE BAWAH: STAT W%/L% + MOST PICKED & MOST BANNED -->
+                    <div class="space-y-2.5 sm:space-y-3">
                         <!-- Stat Win & Lose Persentase -->
-                        <div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-3 space-y-1.5 shadow-[inset_0_1px_2px_rgba(24,24,27,0.03),0_4px_14px_-6px_rgba(24,24,27,0.06)]">
+                        <div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-2.5 sm:p-3 space-y-1.5 shadow-[inset_0_1px_2px_rgba(24,24,27,0.03),0_4px_14px_-6px_rgba(24,24,27,0.06)]">
                             <div class="flex items-baseline justify-between gap-2 flex-wrap">
                                 <div>
                                     <div class="text-[9px] font-black uppercase tracking-wider text-gray-400">Win Rate (W)</div>
@@ -1071,19 +1186,37 @@
                             </div>
                         </div>
 
-                        <!-- Most Picked (3 Hero) -->
-                        <div class="space-y-1">
-                            <div class="text-[9.5px] font-black uppercase tracking-wider text-gray-500">Most Picked (Top 3)</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                ${pickedHtml}
+                        <!-- Desktop (>= 640px): Tampilan Lengkap Kartu Most Pick & Most Ban -->
+                        <div class="hidden sm:block space-y-3">
+                            <div class="space-y-1">
+                                <div class="text-[9.5px] font-black uppercase tracking-wider text-gray-500">Most Picked (Top 3)</div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    ${desktopPickedHtml}
+                                </div>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="text-[9.5px] font-black uppercase tracking-wider text-red-600">Most Banned (Top 3)</div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    ${desktopBannedHtml}
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Most Banned (3 Hero) -->
-                        <div class="space-y-1">
-                            <div class="text-[9.5px] font-black uppercase tracking-wider text-red-600">Most Banned (Top 3)</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                ${bannedHtml}
+                        <!-- Mobile (< 640px): Ringkas Muka Hero Saja Side-by-Side -->
+                        <div class="grid grid-cols-2 gap-2.5 pt-0.5 sm:hidden">
+                            <div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-2 flex flex-col items-center justify-center gap-1.5">
+                                <div class="text-[9px] font-black uppercase tracking-wider text-gray-500">Most Pick</div>
+                                <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                                    ${mobilePickedHtml}
+                                </div>
+                            </div>
+
+                            <div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-2 flex flex-col items-center justify-center gap-1.5">
+                                <div class="text-[9px] font-black uppercase tracking-wider text-red-600">Most Banned</div>
+                                <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                                    ${mobileBannedHtml}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1223,6 +1356,7 @@
             if (logoEl) logoEl.src = currTeam.team_logo || '/images/teams/default.png';
             if (nameEl) nameEl.textContent = currTeam.team_name;
 
+            updateArenaMapButton();
             updateArenaHeaderDnaSummary(currTeam);
             renderArena();
             syncServerDraft();
@@ -1344,6 +1478,7 @@
         renderSideDraftStats('ally', allyTeam);
         renderSideDraftStats('enemy', enemyTeam);
         renderCenterDraftStats();
+        renderBestFitMapBanner();
         renderRecommendationsList();
         renderPickerGrid();
         renderSimilarMatches(latestInferenceData?.similar_matches || []);
@@ -1410,18 +1545,51 @@
 
     function renderSideSlots(team) {
         const container = document.getElementById(team + 'SlotsContainer');
+        const mobileContainer = document.getElementById(team === 'ally' ? 'mobileAllyMiniSlots' : 'mobileEnemyMiniSlots');
         const countBadge = document.getElementById(team + 'CountBadge');
+        const mobileCountBadge = document.getElementById(team === 'ally' ? 'mobileAllyCountBadge' : 'mobileEnemyCountBadge');
         const teamList = team === 'ally' ? allyTeam : enemyTeam;
         const laneList = team === 'ally' ? allyLanes : enemyLanes;
         const prefix = team === 'ally' ? 'S' : 'M';
 
         if (countBadge) countBadge.textContent = `${teamList.length}/5`;
-        if (!container) return;
-        container.innerHTML = '';
+        if (mobileCountBadge) mobileCountBadge.textContent = `${teamList.length}/5`;
+        if (container) container.innerHTML = '';
+        if (mobileContainer) mobileContainer.innerHTML = '';
 
         for (let i = 0; i < 5; i++) {
             const heroName = teamList[i];
             const isActive = (activeTarget.team === team && activeTarget.type === 'pick' && activeTarget.index === i);
+
+            if (mobileContainer) {
+                const mini = document.createElement('div');
+                if (heroName) {
+                    const heroObj = pickerHeroes.find(h => h.name.toLowerCase() === heroName.toLowerCase()) || {};
+                    const heroNameSafe = escHtml(heroName);
+                    const portraitSafe = safeImgSrc(heroObj.portrait, `https://ui-avatars.com/api/?name=${encodeURIComponent(heroName)}&background=700B1A&color=fff`);
+                    const ringCls = team === 'ally' ? 'border-[#700B1A]' : 'border-red-500';
+                    mini.className = 'relative flex-shrink-0';
+                    mini.innerHTML = `
+                        <button type="button" onclick="selectSpecificSlot('${team}', ${i}, 'pick')" title="${heroNameSafe}" class="w-[26px] h-[26px] sm:w-8 sm:h-8 rounded-lg overflow-hidden border-2 ${ringCls} shadow-xs block cursor-pointer">
+                            <img src="${portraitSafe}" alt="${heroNameSafe}" class="w-full h-full object-cover" onerror="onHeroImgError(this, '700B1A')">
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); removePick('${team}', ${i})" title="Hapus ${heroNameSafe}" class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-white text-red-600 border border-red-200 text-[8.5px] font-black leading-none flex items-center justify-center shadow-xs cursor-pointer">×</button>
+                    `;
+                } else {
+                    const activeRing = isActive
+                        ? (team === 'ally' ? 'border-2 border-[#700B1A] bg-[#FCECEE] text-[#700B1A]' : 'border-2 border-red-500 bg-red-50 text-red-600')
+                        : 'border border-dashed border-gray-300 bg-[#FAF8F8] text-gray-400';
+                    mini.className = 'flex-shrink-0';
+                    mini.innerHTML = `
+                        <button type="button" onclick="selectSpecificSlot('${team}', ${i}, 'pick')" title="Pilih ${team === 'ally' ? 'Sekutu' : 'Musuh'} ${i + 1}" class="w-[26px] h-[26px] sm:w-8 sm:h-8 rounded-lg ${activeRing} text-[9px] font-black flex items-center justify-center transition cursor-pointer">
+                            ${prefix}${i + 1}
+                        </button>
+                    `;
+                }
+                mobileContainer.appendChild(mini);
+            }
+
+            if (!container) continue;
             const row = document.createElement('div');
 
             if (heroName) {
@@ -1972,7 +2140,7 @@
             return;
         }
 
-        const sawWeights = latestInferenceData?.saw_meta?.weights || { alpha: 1.0, beta: 0.0, gamma: 0.0 };
+        const sawWeights = latestInferenceData?.saw_meta?.weights || { alpha: 1.0, beta: 0.0, gamma: 0.0, delta: 0.0 };
 
         listEl.innerHTML = topList.map((p, idx) => {
             const name = p.nama || p.hero;
@@ -1993,11 +2161,16 @@
             const sDna = p.s_dna || { norm: 0.5, n_team: 0, weight: sawWeights.alpha };
             const sComp = p.s_comp || { active: false, norm: null, weight: sawWeights.beta };
             const sCounter = p.s_counter || { active: false, norm: null, weight: sawWeights.gamma };
+            const sMap = p.s_map || p.map || { active: false, norm: null, weight: sawWeights.delta };
             const coachRaw = p.coach_attributes?.raw || { sustainability: 5, attack_power: 5, crowd_control: 5, mobility: 5, lane_control: 5 };
 
             const dnaPct = Math.round(Number(sDna.norm ?? 0.5) * 100);
             const compPct = sComp.active && sComp.norm != null ? Math.round(Number(sComp.norm) * 100) : null;
             const ctrPct = sCounter.active && sCounter.norm != null ? Math.round(Number(sCounter.norm) * 100) : null;
+            const mapPct = sMap.active && sMap.norm != null ? Math.round(Number(sMap.norm) * 100) : null;
+            const mapBadgeHtml = sMap.active
+                ? `<span class="bg-sky-50 text-sky-700 border border-sky-200 text-[8.5px] font-black px-1.5 py-0.2 rounded">${escHtml(sMap.map_type || selectedMapType)}: ${Number(sMap.picks_in_map || 0)}x${Number(sMap.bans_in_map || 0) > 0 ? ' + ' + Number(sMap.bans_in_map) + 'B' : ''}${sMap.win_rate_in_map != null ? ' • ' + sMap.win_rate_in_map + '% WR' : ''}</span>`
+                : '';
 
             return `
                 <div class="bg-[#FAF8F8]/70 hover:bg-white border ${isExpanded ? 'border-[#700B1A] ring-1 ring-[#700B1A]/15 bg-white' : 'border-[#F3E8E8] hover:border-[#F8B4BD]'} rounded-2xl transition overflow-hidden">
@@ -2010,14 +2183,15 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="font-black text-xs sm:text-sm text-[#18181B] truncate">${nameSafe}</span>
-                                    ${Number(sDna.n_team || 0) > 0 ? `<span class="bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] text-[8.5px] font-black px-1.5 py-0.2 rounded">DNA ${Number(sDna.n_team)}x</span>` : ''}
+                                    ${(Number(sDna.n_team || 0) > 0 || Number(sDna.respect_bans_vs_team || 0) > 0) ? `<span class="bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] text-[8.5px] font-black px-1.5 py-0.2 rounded">DNA ${Number(sDna.n_team || 0)}x${Number(sDna.respect_bans_vs_team || 0) > 0 ? ' + ' + Number(sDna.respect_bans_vs_team) + 'RB' : ''}</span>` : ''}
+                                    ${mapBadgeHtml}
                                 </div>
                                 <div class="text-[10.5px] font-bold text-[#700B1A] mt-0.5 flex items-center gap-1.5 flex-wrap">
                                     <span>${laneLabelSafe}</span>
                                     <span class="text-gray-300">•</span>
                                     <span class="text-gray-600">SAW ${totalScore.toFixed(1)}%</span>
                                     <span class="text-gray-300 hidden sm:inline">•</span>
-                                    <span class="text-[9.5px] text-gray-500 font-semibold hidden sm:inline">DNA ${dnaPct}%${compPct !== null ? ` • Comp ${compPct}%` : ''}${ctrPct !== null ? ` • Ctr ${ctrPct}%` : ''}</span>
+                                    <span class="text-[9.5px] text-gray-500 font-semibold hidden sm:inline">DNA ${dnaPct}%${compPct !== null ? ` • Comp ${compPct}%` : ''}${ctrPct !== null ? ` • Ctr ${ctrPct}%` : ''}${mapPct !== null ? ` • Map ${mapPct}%` : ''}</span>
                                 </div>
                             </div>
                         </div>
@@ -2136,11 +2310,183 @@
         }).join('');
     }
 
+    const availableMapsList = @json($availableMaps ?? []);
+    let mapPickerMode = 'arena';
+
+    function getMapImageUrl(mapName) {
+        const clean = String(mapName || '').toLowerCase().trim();
+        if (!clean || clean.includes('standard')) return '';
+        if (clean.includes('golden') || clean.includes('turret')) return '/images/maps/golden_turret.webp';
+        if (clean.includes('healing') || clean.includes('turtle')) return '/images/maps/healing_turtle.webp';
+        if (clean.includes('revealing') || clean.includes('wisp')) return '/images/maps/revealing_wisps.webp';
+        if (clean.includes('wall')) return '/images/maps/broken_wall.webp';
+        if (clean.includes('grass')) return '/images/maps/dangerous_grass.webp';
+        if (clean.includes('river')) return '/images/maps/expanding_river.webp';
+        if (clean.includes('cloud')) return '/images/maps/flying_cloud.webp';
+        return '';
+    }
+
+    function renderMapPickerGrid() {
+        const grid = document.getElementById('mapPickerGrid');
+        const autoBtn = document.getElementById('mapModalOptionAuto');
+        const autoBadge = document.getElementById('mapModalAutoBadge');
+        if (autoBtn && autoBadge) {
+            const isAuto = !selectedMapType;
+            autoBtn.className = `w-full text-left rounded-2xl p-3 border transition cursor-pointer flex items-center justify-between gap-3 ${isAuto ? 'border-[#700B1A] ring-2 ring-[#700B1A]/25 bg-[#FCECEE]/50' : 'bg-[#FAF8F8] hover:border-[#700B1A] border-[#F3E8E8]'}`;
+            autoBadge.textContent = isAuto ? 'Aktif' : 'Pilih Auto';
+        }
+        if (!grid) return;
+
+        grid.innerHTML = availableMapsList.map(m => {
+            const name = m.name || 'Standard Map';
+            const games = Number(m.games || 0);
+            const imgUrl = getMapImageUrl(name);
+            const isActive = selectedMapType && selectedMapType.toLowerCase() === name.toLowerCase();
+            const thumbHtml = imgUrl
+                ? `<img src="${escHtml(imgUrl)}" alt="${escHtml(name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                : `<div class="w-full h-full bg-gradient-to-br from-[#1E2436] via-[#272D3D] to-[#131620] flex flex-col items-center justify-center text-white/85 gap-1">
+                        <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                        <span class="text-[8.5px] font-black uppercase tracking-widest text-white/70">Classic</span>
+                   </div>`;
+
+            return `
+                <button type="button"
+                        onclick="selectMapFromModal('${escJs(name)}')"
+                        class="group relative rounded-2xl overflow-hidden border text-left transition cursor-pointer bg-[#131620] ${isActive ? 'border-[#FB7185] ring-2 ring-[#FB7185]/40' : 'border-[#F3E8E8] hover:border-[#700B1A]'}">
+                    <div class="relative aspect-[16/10] w-full overflow-hidden">
+                        ${thumbHtml}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+                        <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-black/65 text-white border border-white/15 backdrop-blur-xs tabular-nums">${games}G</span>
+                        ${isActive ? `<span class="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-[#700B1A] text-white text-[10px] font-black flex items-center justify-center shadow">✓</span>` : ''}
+                        <div class="absolute inset-x-0 bottom-0 p-2">
+                            <div class="text-[11px] font-black text-white leading-tight truncate">${escHtml(name)}</div>
+                        </div>
+                    </div>
+                </button>
+            `;
+        }).join('');
+    }
+
+    function openMapPickerModal(mode = 'arena') {
+        mapPickerMode = mode;
+        renderMapPickerGrid();
+        const modal = document.getElementById('mapPickerModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeMapPickerModal() {
+        const modal = document.getElementById('mapPickerModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function selectMapFromModal(mapName) {
+        selectedMapType = mapName ? String(mapName).trim() : '';
+        closeMapPickerModal();
+        updateArenaMapButton();
+
+        if (mapPickerMode === 'enter') {
+            enterDraftArena();
+        } else {
+            syncServerDraft();
+            if (selectedMapType) {
+                showToast(`Filter Map aktif: ${selectedMapType} (4 Kriteria SAW)`);
+            } else {
+                showToast('Mode Map Auto (Saran Best-Fit Map aktif setelah pick)');
+            }
+        }
+    }
+
+    function updateArenaMapButton() {
+        const labelEl = document.getElementById('arenaMapBtnLabel');
+        const thumbWrap = document.getElementById('arenaMapThumbWrap');
+        if (labelEl) {
+            labelEl.textContent = selectedMapType ? selectedMapType : 'Map: Auto';
+        }
+        if (thumbWrap) {
+            const imgUrl = getMapImageUrl(selectedMapType);
+            if (imgUrl) {
+                thumbWrap.innerHTML = `<img src="${escHtml(imgUrl)}" alt="${escHtml(selectedMapType)}" class="w-full h-full object-cover">`;
+            } else {
+                thumbWrap.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>`;
+            }
+        }
+    }
+
+    function applyBestFitMap(mapName) {
+        selectedMapType = mapName ? String(mapName).trim() : '';
+        updateArenaMapButton();
+        syncServerDraft();
+        if (selectedMapType) {
+            showToast(`Filter Map aktif: ${selectedMapType} (4 Kriteria SAW)`);
+        }
+    }
+
+    function renderBestFitMapBanner() {
+        const banner = document.getElementById('bestFitMapBanner');
+        if (!banner) return;
+
+        // Sembunyikan saran map bila map sudah dipilih manual ATAU belum ada hero sekutu yang di-pick
+        if (selectedMapType || allyTeam.length === 0) {
+            banner.classList.add('hidden');
+            banner.innerHTML = '';
+            return;
+        }
+
+        const bestMaps = latestInferenceData?.best_fit_maps || [];
+        if (!Array.isArray(bestMaps) || bestMaps.length === 0) {
+            banner.classList.add('hidden');
+            return;
+        }
+
+        const top = bestMaps[0];
+        const alts = bestMaps.slice(1, 4);
+        const topNameSafe = escHtml(top.map_type);
+        const topImg = getMapImageUrl(top.map_type);
+
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+            <div class="flex items-center justify-between gap-2.5 flex-wrap">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    ${topImg ? `<img src="${escHtml(topImg)}" alt="${topNameSafe}" class="w-11 h-8 rounded-lg object-cover border border-[#F3E8E8] flex-shrink-0">` : ''}
+                    <div class="min-w-0 space-y-0.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#700B1A] text-white">Best-Fit Map #1</span>
+                            <span class="text-xs font-black text-[#18181B]">${topNameSafe}</span>
+                            <span class="text-[10px] font-black text-emerald-700">${Number(top.fit_score || 0).toFixed(1)}% Fit</span>
+                        </div>
+                        <div class="text-[10.5px] text-gray-600 font-medium">${escHtml(top.reason || '')}</div>
+                    </div>
+                </div>
+                <button type="button"
+                        onclick="applyBestFitMap('${escJs(top.map_type)}')"
+                        class="px-3 py-1.5 rounded-xl bg-[#700B1A] hover:bg-[#550713] text-white text-[10.5px] font-black uppercase tracking-wider transition cursor-pointer flex-shrink-0 shadow-2xs">
+                    Terapkan Map Ini
+                </button>
+            </div>
+            ${alts.length > 0 ? `
+                <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[#F3E8E8] text-[9.5px]">
+                    <span class="font-bold text-gray-400 uppercase">Alternatif:</span>
+                    ${alts.map(m => {
+                        const altImg = getMapImageUrl(m.map_type);
+                        return `
+                            <button type="button" onclick="applyBestFitMap('${escJs(m.map_type)}')" class="px-2 py-0.5 rounded-full bg-white hover:bg-[#FCECEE] border border-[#F3E8E8] text-gray-700 hover:text-[#700B1A] font-bold transition cursor-pointer inline-flex items-center gap-1">
+                                ${altImg ? `<img src="${escHtml(altImg)}" alt="" class="w-3.5 h-3.5 rounded-full object-cover">` : ''}
+                                <span>${escHtml(m.map_type)} (${Number(m.fit_score || 0).toFixed(1)}%)</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            ` : ''}
+        `;
+    }
+
     function resetDraft() {
         allyTeam = [];
         enemyTeam = [];
         allyLanes = [];
         enemyLanes = [];
+        selectedMapType = '';
+        updateArenaMapButton();
         activeTarget = { team: 'ally', index: 0, type: 'pick' };
         expandedRecHeroId = null;
         setStatsDirtyDot(false);
@@ -2168,6 +2514,7 @@
                 my_lanes: allyLanes,
                 enemy_lanes: enemyLanes,
                 banned: [],
+                map_type: selectedMapType || null,
                 team_name: selectedTeamName
             })
         }).then(res => res.json()).then(data => {
@@ -2176,6 +2523,8 @@
                 latestInferenceData = data.inference || data;
                 if (data.needed_lanes) latestInferenceData.needed_lanes = data.needed_lanes;
                 if (data.saw_meta && !latestInferenceData.saw_meta) latestInferenceData.saw_meta = data.saw_meta;
+                if (data.best_fit_maps && !latestInferenceData.best_fit_maps) latestInferenceData.best_fit_maps = data.best_fit_maps;
+                if ('map_type' in data) latestInferenceData.map_type = data.map_type;
             }
             updateWeightsModalInfo();
             renderArena();
@@ -2193,9 +2542,16 @@
         const el = document.getElementById('modalActiveWeightsInfo');
         const w = latestInferenceData?.saw_meta?.weights;
         if (!el || !w) return;
+        const deltaVal = Number(w.delta || 0);
+        const modeLabel = deltaVal > 0 ? '4 Kriteria SAW Aktif (Equal 1/4 : 1/4 : 1/4 : 1/4)' : 'Map Auto (Re-normalisasi Equal Weighting)';
         el.innerHTML = `
-            <div class="font-black text-[#18181B] uppercase text-[10px] mb-1">Bobot Aktif Saat Ini (Equal Weighting 1/3 : 1/3 : 1/3)</div>
-            <div class="font-mono text-[#700B1A]">w_α (DNA): ${(Number(w.alpha) * 100).toFixed(1)}% (${Number(w.alpha).toFixed(4)}) • w_β (Comp): ${(Number(w.beta) * 100).toFixed(1)}% (${Number(w.beta).toFixed(4)}) • w_γ (Counter): ${(Number(w.gamma) * 100).toFixed(1)}% (${Number(w.gamma).toFixed(4)})</div>
+            <div class="font-black text-[#18181B] uppercase text-[10px] mb-1">${modeLabel}</div>
+            <div class="font-mono text-[#700B1A] leading-relaxed">
+                w_α (DNA): ${(Number(w.alpha) * 100).toFixed(1)}% (${Number(w.alpha).toFixed(4)}) •
+                w_β (Comp): ${(Number(w.beta) * 100).toFixed(1)}% (${Number(w.beta).toFixed(4)}) •
+                w_γ (Counter): ${(Number(w.gamma) * 100).toFixed(1)}% (${Number(w.gamma).toFixed(4)}) •
+                w_δ (Map): ${(deltaVal * 100).toFixed(1)}% (${deltaVal.toFixed(4)})
+            </div>
         `;
     }
 

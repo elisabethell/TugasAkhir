@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             HeroSeeder::class,
             CoachHeroStatsSeeder::class,
+            MapPoolSeeder::class,
         ]);
     }
 }

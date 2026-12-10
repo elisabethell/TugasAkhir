@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\MapPool;
 use App\Models\MatchDataset;
 use App\Services\LiquipediaApiService;
 use App\Services\CsvDataService;
@@ -97,6 +98,7 @@ class DatasetController extends Controller
 
         $csvSummary = $this->csvService->getTournamentSummary();
         $heroPortraitsMap = $this->csvService->getCsvPortraitMap();
+        $mapAnalytics = $this->buildMapAnalytics($matches);
 
         return view('dataset_list', compact(
             'matches',
@@ -109,8 +111,231 @@ class DatasetController extends Controller
             'csvSummary',
             'dbConnected',
             'dbErrorMessage',
-            'heroPortraitsMap'
+            'heroPortraitsMap',
+            'mapAnalytics'
         ));
+    }
+
+    /**
+     * Menghitung statistik Analitik Hero per Map (Pick, Ban, Presence, Role Gold/EXP Lane)
+     * secara dinamis dari tabel match_games dan difilter ke map yang berstatus is_active = true.
+     */
+    protected function buildMapAnalytics($matches): array
+    {
+        $activeMapKeys = null;
+        try {
+            if (Schema::hasTable('map_pools') && MapPool::count() > 0) {
+                $activeMapKeys = [];
+                foreach (MapPool::active()->pluck('name') as $activeName) {
+                    $mKey = preg_replace('/[^a-z0-9]/', '', strtolower((string) $activeName)) ?? '';
+                    if ($mKey !== '') {
+                        $activeMapKeys[$mKey] = trim((string) $activeName);
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            $activeMapKeys = null;
+        }
+
+        $heroRoleByKey = [];
+        foreach ($this->csvService->getHeroes() as $hero) {
+            $hKey = preg_replace('/[^a-z0-9]/', '', strtolower((string) ($hero->hero_name ?? ''))) ?? '';
+            if ($hKey !== '') {
+                $heroRoleByKey[$hKey] = trim((string) ($hero->role_1 ?? $hero->primary_class ?? 'Unknown')) ?: 'Unknown';
+            }
+        }
+
+        $globalHeroStats = [];
+        $mapBuckets = [];
+
+        foreach ($matches as $match) {
+            foreach ($match->games ?? [] as $game) {
+                $t1Picks = is_array($game->team_1_picks) ? array_values(array_filter(array_map('trim', $game->team_1_picks))) : [];
+                $t2Picks = is_array($game->team_2_picks) ? array_values(array_filter(array_map('trim', $game->team_2_picks))) : [];
+                if (empty($t1Picks) && empty($t2Picks)) {
+                    continue;
+                }
+
+                $t1Bans = is_array($game->team_1_bans) ? array_values(array_filter(array_map('trim', $game->team_1_bans))) : [];
+                $t2Bans = is_array($game->team_2_bans) ? array_values(array_filter(array_map('trim', $game->team_2_bans))) : [];
+
+                $rawMap = trim((string) ($game->map_type ?? ''));
+                if ($rawMap === '' || str_starts_with($rawMap, '{')) {
+                    $decoded = str_starts_with($rawMap, '{') ? json_decode($rawMap, true) : null;
+                    $mapName = is_array($decoded) ? trim((string) ($decoded['name'] ?? 'Standard Map')) : 'Standard Map';
+                } else {
+                    $mapName = ucwords(strtolower($rawMap));
+                }
+
+                if (!isset($mapBuckets[$mapName])) {
+                    $mapBuckets[$mapName] = [
+                        'name'        => $mapName,
+                        'total_games' => 0,
+                        'heroes'      => [],
+                        'gold_roles'  => [],
+                        'exp_roles'   => [],
+                    ];
+                }
+                $mapBuckets[$mapName]['total_games']++;
+
+                $sides = [
+                    ['picks' => $t1Picks, 'win' => ($game->team_1_status ?? '') === 'W'],
+                    ['picks' => $t2Picks, 'win' => ($game->team_2_status ?? '') === 'W'],
+                ];
+
+                foreach ($sides as $side) {
+                    foreach ($side['picks'] as $pIdx => $heroName) {
+                        $hKey = preg_replace('/[^a-z0-9]/', '', strtolower($heroName)) ?? '';
+                        if ($hKey === '') {
+                            continue;
+                        }
+
+                        if (!isset($globalHeroStats[$hKey])) {
+                            $globalHeroStats[$hKey] = ['games' => 0, 'wins' => 0];
+                        }
+                        $globalHeroStats[$hKey]['games']++;
+                        if ($side['win']) {
+                            $globalHeroStats[$hKey]['wins']++;
+                        }
+
+                        if (!isset($mapBuckets[$mapName]['heroes'][$hKey])) {
+                            $mapBuckets[$mapName]['heroes'][$hKey] = [
+                                'name'     => $heroName,
+                                'portrait' => $this->csvService->resolveHeroPortrait($heroName),
+                                'picks'    => 0,
+                                'bans'     => 0,
+                                'wins'     => 0,
+                            ];
+                        }
+                        $mapBuckets[$mapName]['heroes'][$hKey]['picks']++;
+                        if ($side['win']) {
+                            $mapBuckets[$mapName]['heroes'][$hKey]['wins']++;
+                        }
+
+                        $roleName = $heroRoleByKey[$hKey] ?? 'Unknown';
+                        if ($pIdx === 0) {
+                            if (!isset($mapBuckets[$mapName]['exp_roles'][$roleName])) {
+                                $mapBuckets[$mapName]['exp_roles'][$roleName] = ['picks' => 0, 'wins' => 0];
+                            }
+                            $mapBuckets[$mapName]['exp_roles'][$roleName]['picks']++;
+                            if ($side['win']) {
+                                $mapBuckets[$mapName]['exp_roles'][$roleName]['wins']++;
+                            }
+                        } elseif ($pIdx === 3) {
+                            if (!isset($mapBuckets[$mapName]['gold_roles'][$roleName])) {
+                                $mapBuckets[$mapName]['gold_roles'][$roleName] = ['picks' => 0, 'wins' => 0];
+                            }
+                            $mapBuckets[$mapName]['gold_roles'][$roleName]['picks']++;
+                            if ($side['win']) {
+                                $mapBuckets[$mapName]['gold_roles'][$roleName]['wins']++;
+                            }
+                        }
+                    }
+                }
+
+                foreach (array_merge($t1Bans, $t2Bans) as $banName) {
+                    $bKey = preg_replace('/[^a-z0-9]/', '', strtolower($banName)) ?? '';
+                    if ($bKey === '') {
+                        continue;
+                    }
+                    if (!isset($mapBuckets[$mapName]['heroes'][$bKey])) {
+                        $mapBuckets[$mapName]['heroes'][$bKey] = [
+                            'name'     => $banName,
+                            'portrait' => $this->csvService->resolveHeroPortrait($banName),
+                            'picks'    => 0,
+                            'bans'     => 0,
+                            'wins'     => 0,
+                        ];
+                    }
+                    $mapBuckets[$mapName]['heroes'][$bKey]['bans']++;
+                }
+            }
+        }
+
+        $m = 5;
+        $result = [];
+        foreach ($mapBuckets as $mapName => $bucket) {
+            $mapKey = preg_replace('/[^a-z0-9]/', '', strtolower($mapName)) ?? '';
+            if ($activeMapKeys !== null && !isset($activeMapKeys[$mapKey])) {
+                continue;
+            }
+
+            $totalMapGames = max(1, (int) $bucket['total_games']);
+            $heroRows = [];
+
+            foreach ($bucket['heroes'] as $hKey => $hData) {
+                $gStat = $globalHeroStats[$hKey] ?? ['games' => 0, 'wins' => 0];
+                $wGlobal = $gStat['games'] > 0 ? ($gStat['wins'] / $gStat['games']) : 0.5;
+
+                $picks = (int) $hData['picks'];
+                $bans = (int) $hData['bans'];
+                $wins = (int) $hData['wins'];
+                $presence = $picks + $bans;
+
+                $pickRate = round(($picks / $totalMapGames) * 100, 1);
+                $banRate = round(($bans / $totalMapGames) * 100, 1);
+                $presenceRate = round(($presence / $totalMapGames) * 100, 1);
+                $winRate = $picks > 0 ? round(($wins / $picks) * 100, 1) : 0.0;
+                $shrunkWr = round((($wins + ($m * $wGlobal)) / ($picks + $m)) * 100, 1);
+
+                $heroRows[] = [
+                    'name'            => $hData['name'],
+                    'portrait'        => $hData['portrait'],
+                    'picks'           => $picks,
+                    'pick_rate'       => $pickRate,
+                    'bans'            => $bans,
+                    'ban_rate'        => $banRate,
+                    'presence'        => $presence,
+                    'presence_rate'   => $presenceRate,
+                    'wins'            => $wins,
+                    'win_rate'        => $winRate,
+                    'shrunk_win_rate' => $shrunkWr,
+                ];
+            }
+
+            usort($heroRows, function (array $a, array $b) {
+                if ($b['presence'] !== $a['presence']) {
+                    return $b['presence'] <=> $a['presence'];
+                }
+                if ($b['picks'] !== $a['picks']) {
+                    return $b['picks'] <=> $a['picks'];
+                }
+                if ($b['shrunk_win_rate'] !== $a['shrunk_win_rate']) {
+                    return $b['shrunk_win_rate'] <=> $a['shrunk_win_rate'];
+                }
+                return strcmp($a['name'], $b['name']);
+            });
+
+            $formatRoles = static function (array $roleMap): array {
+                $tot = max(1, array_sum(array_column($roleMap, 'picks')));
+                $out = [];
+                foreach ($roleMap as $rName => $rs) {
+                    $pk = (int) $rs['picks'];
+                    $wn = (int) $rs['wins'];
+                    $out[] = [
+                        'role'     => $rName,
+                        'picks'    => $pk,
+                        'pct'      => round(($pk / $tot) * 100, 1),
+                        'wins'     => $wn,
+                        'win_rate' => $pk > 0 ? round(($wn / $pk) * 100, 1) : 0.0,
+                    ];
+                }
+                usort($out, fn (array $a, array $b) => $b['picks'] <=> $a['picks'] ?: strcmp($a['role'], $b['role']));
+                return $out;
+            };
+
+            $result[] = [
+                'name'            => $mapName,
+                'total_games'     => (int) $bucket['total_games'],
+                'heroes'          => $heroRows,
+                'gold_lane_roles' => $formatRoles($bucket['gold_roles']),
+                'exp_lane_roles'  => $formatRoles($bucket['exp_roles']),
+            ];
+        }
+
+        usort($result, fn (array $a, array $b) => $b['total_games'] <=> $a['total_games']);
+
+        return $result;
     }
 
     /**

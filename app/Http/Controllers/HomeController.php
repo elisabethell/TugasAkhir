@@ -7,6 +7,7 @@ use App\Services\CsvDataService;
 use App\Services\LiquipediaApiService;
 use App\Models\MatchDataset;
 use App\Models\MatchGame;
+use App\Models\MapPool;
 use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 
@@ -112,57 +113,50 @@ class HomeController extends Controller
             ];
         }, $topHeroesRaw, array_keys($topHeroesRaw));
 
-        $mapVariants = [
-            [
-                'name'   => 'REVEALING WISPS',
-                'desc'   => 'Vision wisps mengungkap area river & semak rotasi',
-                'image'  => asset('images/maps/revealing_wisps.webp'),
-                'type'   => 'wisps',
-                'is_new' => true,
-            ],
-            [
-                'name'   => 'HEALING TURTLE',
-                'desc'   => 'Regenerasi HP & shield protektif area turtle pit',
-                'image'  => asset('images/maps/healing_turtle.webp'),
-                'type'   => 'turtle',
-                'is_new' => true,
-            ],
-            [
-                'name'   => 'GOLDEN TURRET',
-                'desc'   => 'Bonus gold ekstra & pertahanan outer lane turret',
-                'image'  => asset('images/maps/golden_turret.webp'),
-                'type'   => 'turret',
-                'is_new' => true,
-            ],
-            [
-                'name'   => 'DANGEROUS GRASS',
-                'desc'   => 'Ekspansi semak lebat untuk manuver ganking tim',
-                'image'  => asset('images/maps/dangerous_grass.webp'),
-                'type'   => 'grass',
-                'is_new' => false,
-            ],
-            [
-                'name'   => 'BROKEN WALLS',
-                'desc'   => 'Celah dinding terbuka di koridor buff jungle',
-                'image'  => asset('images/maps/broken_wall.webp'),
-                'type'   => 'walls',
-                'is_new' => false,
-            ],
-            [
-                'name'   => 'EXPANDING RIVERS',
-                'desc'   => 'Akselerasi movement speed di perlintasan river',
-                'image'  => asset('images/maps/expanding_river.webp'),
-                'type'   => 'river',
-                'is_new' => false,
-            ],
-            [
-                'name'   => 'FLYING CLOUDS',
-                'desc'   => 'Zone speed boost koridor Lord pit & river crossing',
-                'image'  => asset('images/maps/flying_cloud.webp'),
-                'type'   => 'cloud',
-                'is_new' => false,
-            ],
-        ];
+        if (Schema::hasTable('map_pools') && MapPool::count() > 0) {
+            $activeMaps = MapPool::active()->orderBy('id', 'asc')->get();
+            $mapVariants = $activeMaps->map(function (MapPool $m) {
+                $clean = strtolower($m->name);
+                return [
+                    'name'   => strtoupper($m->name),
+                    'desc'   => $m->description ?: 'Varian map aktif rotasi turnamen patch terkini',
+                    'image'  => $this->csvService->getMapImage($m->name),
+                    'type'   => $clean,
+                    'is_new' => true,
+                ];
+            })->values()->all();
+        } else {
+            $mapVariants = [
+                [
+                    'name'   => 'REVEALING WISPS',
+                    'desc'   => 'Vision wisps mengungkap area river & semak rotasi',
+                    'image'  => asset('images/maps/revealing_wisps.webp'),
+                    'type'   => 'wisps',
+                    'is_new' => true,
+                ],
+                [
+                    'name'   => 'HEALING TURTLE',
+                    'desc'   => 'Regenerasi HP & shield protektif area turtle pit',
+                    'image'  => asset('images/maps/healing_turtle.webp'),
+                    'type'   => 'turtle',
+                    'is_new' => true,
+                ],
+                [
+                    'name'   => 'GOLDEN TURRET',
+                    'desc'   => 'Bonus gold ekstra & pertahanan outer lane turret',
+                    'image'  => asset('images/maps/golden_turret.webp'),
+                    'type'   => 'turret',
+                    'is_new' => true,
+                ],
+                [
+                    'name'   => 'FLYING CLOUD',
+                    'desc'   => 'Zone speed boost koridor Lord pit & river crossing',
+                    'image'  => asset('images/maps/flying_cloud.webp'),
+                    'type'   => 'cloud',
+                    'is_new' => false,
+                ],
+            ];
+        }
 
         return view('home', compact(
             'totalGames',

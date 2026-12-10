@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Hero;
+use App\Models\MapPool;
 use App\Models\MatchGame;
 use Illuminate\Support\Facades\Schema;
 
@@ -20,12 +21,34 @@ class DraftRecommendationService
     protected TeamDraftDnaService $teamDnaService;
 
     /**
-     * Konstanta Bobot SAW (Equal Weighting 1/3 : 1/3 : 1/3) & Pseudo-count Bayesian Shrinkage.
+     * Konstanta Bobot SAW (Equal Weighting 1/4 : 1/4 : 1/4 : 1/4 saat 4 kriteria aktif,
+     * dinormalisasi otomatis ke 1/3 : 1/3 : 1/3 saat map belum dipilih) & Pseudo-count Bayesian Shrinkage.
      */
-    public const ALPHA = 1 / 3;     // Bobot Draft DNA (Preferensi Tim)
-    public const BETA = 1 / 3;      // Bobot Kecocokan Komposisi (5 Atribut Coach)
-    public const GAMMA = 1 / 3;     // Bobot Counter Musuh (Head-to-Head)
+    public const ALPHA = 0.25;      // Bobot Draft DNA (Preferensi Tim)
+    public const BETA = 0.25;       // Bobot Kecocokan Komposisi (5 Atribut Coach)
+    public const GAMMA = 0.25;      // Bobot Counter Musuh (Head-to-Head)
+    public const DELTA = 0.25;      // Bobot Weighted Presence Map (S_map)
     public const M_SHRINKAGE = 5;   // Pseudo-count (m) untuk Bayesian Shrinkage
+    public const DNA_RESPECT_BAN_WEIGHT = 0.25; // Bobot Respect Ban lawan pada S_dna (Model 3)
+    public const MAP_BAN_WEIGHT = 0.50;         // Bobot Ban di Map pada S_map (Varian B)
+
+    public const STANDARD_MAPS = [
+        'Flying Cloud',
+        'Healing Turtle',
+        'Revealing Wisps',
+        'Broken Walls',
+        'Standard Map',
+        'Golden Turret',
+        'Dangerous Grass',
+        'Expanding Rivers',
+    ];
+
+    public const ACTIVE_MAPS_FALLBACK = [
+        'Flying Cloud',
+        'Healing Turtle',
+        'Revealing Wisps',
+        'Golden Turret',
+    ];
 
     public const COACH_ATTRIBUTES = [
         'sustainability',
@@ -69,7 +92,10 @@ class DraftRecommendationService
         array $bannedHeroes = [],
         ?string $teamName = null,
         int $limit = 10,
-        array $allyLanes = []
+        array $allyLanes = [],
+        ?string $mapType = null,
+        ?int $excludeMapGameId = null,
+        ?string $excludeMapHero = null
     ): array {
         $cleanAlly = $this->sanitizeNames($allyPicks);
         $cleanEnemy = $this->sanitizeNames($enemyPicks);
@@ -80,6 +106,8 @@ class DraftRecommendationService
             $normalizedTeam = $this->teamDnaService->normalizeTeamName($teamName);
         }
 
+        $normalizedMap = $this->normalizeMapName($mapType);
+
         // Ambil seluruh katalog hero (prioritaskan tabel heroes, fallback ke CsvDataService jika kosong)
         $allHeroes = $this->loadHeroCatalog();
         $heroByKey = [];
@@ -88,7 +116,7 @@ class DraftRecommendationService
         }
 
         // Agregasi data pertandingan MPL ID S18 lebih awal agar Layer 1 juga mengenal DNA lane historis tim
-        $matchAgg = $this->aggregateMplMatchStats($normalizedTeam, $heroByKey);
+        $matchAgg = $this->aggregateMplMatchStats($normalizedTeam, $heroByKey, $excludeMapGameId, $excludeMapHero);
 
         // Lapisan 1 — Filter (Hard Constraint):
         // 1. Eksklusi hero yang sudah ada di banned_heroes, ally_picks, atau enemy_picks
@@ -193,16 +221,22 @@ class DraftRecommendationService
 
         $hasComp = count($cleanAlly) > 0;
         $hasCounter = count($cleanEnemy) > 0;
+        $mapKey = $normalizedMap !== null ? $this->mapKey($normalizedMap) : null;
+        $hasMap = ($mapKey !== null);
 
-        // Normalisasi ulang bobot SAW agar total bobot komponen aktif == 1.0
+        // Normalisasi ulang bobot SAW dinamis agar total bobot komponen aktif == 1.0
+        // Saat map belum dipilih: (0.25, 0.25, 0.25, 0) -> (1/3, 1/3, 1/3, 0)
+        // Saat 4 kriteria aktif: (0.25, 0.25, 0.25, 0.25) -> (1/4, 1/4, 1/4, 1/4)
         $rawAlpha = self::ALPHA;
         $rawBeta = $hasComp ? self::BETA : 0.0;
         $rawGamma = $hasCounter ? self::GAMMA : 0.0;
-        $weightSum = max(1e-9, $rawAlpha + $rawBeta + $rawGamma);
+        $rawDelta = $hasMap ? self::DELTA : 0.0;
+        $weightSum = max(1e-9, $rawAlpha + $rawBeta + $rawGamma + $rawDelta);
 
         $wAlpha = $rawAlpha / $weightSum;
         $wBeta = $rawBeta / $weightSum;
         $wGamma = $rawGamma / $weightSum;
+        $wDelta = $rawDelta / $weightSum;
 
         // Hitung Target Profil Tim Pemenang T_k (dengan shrinkage jika sampel menang tim < 5)
         $targetProfile = $this->computeWinningTargetProfile(
@@ -226,22 +260,43 @@ class DraftRecommendationService
             $currentGap = $this->l1Distance($targetProfile, $allyProfile);
         }
 
-        // Lapisan 2 — Hitung komponen skor mentah S_dna, S_comp, S_counter per kandidat
+        // Lapisan 2 — Hitung komponen skor mentah S_dna, S_comp, S_counter, S_map per kandidat
         $rawDna = [];
         $rawComp = [];
         $rawCounter = [];
+        $rawMap = [];
         $candidateMeta = [];
 
         $m = self::M_SHRINKAGE;
-        $totalGlobalPicks = max(1, $matchAgg['total_global_picks']);
+        $wDnaBan = self::DNA_RESPECT_BAN_WEIGHT;
+        $wMapBan = self::MAP_BAN_WEIGHT;
+
+        $totalGlobalPicks = $matchAgg['total_global_picks'];
+        $totalGlobalBans = $matchAgg['total_global_bans'] ?? 0;
         $totalTeamPicks = $matchAgg['total_team_picks'];
+        $totalTeamOppBans = $matchAgg['total_team_opp_bans'] ?? 0;
+
+        $totalGlobalDnaEff = $totalGlobalPicks + ($wDnaBan * $totalGlobalBans);
+        $totalTeamDnaEff = $totalTeamPicks + ($wDnaBan * $totalTeamOppBans);
+
+        $mapTotalPicks = $hasMap ? ($matchAgg['map_total_picks'][$mapKey] ?? 0) : 0;
+        $mapTotalBans = $hasMap ? ($matchAgg['map_total_bans'][$mapKey] ?? 0) : 0;
+        $mapTotalWeighted = $mapTotalPicks + ($wMapBan * $mapTotalBans);
+        $totalGlobalMapWeighted = $totalGlobalPicks + ($wMapBan * $totalGlobalBans);
 
         foreach ($candidates as $hKey => $hero) {
-            // a. S_dna(h) — Bayesian Shrinkage Preferensi Tim
+            // a. S_dna(h) — Model 3: Bayesian Shrinkage (picks + 0.25 * respect ban lawan)
             $nGlobal = $matchAgg['global_pick_counts'][$hKey] ?? 0;
+            $nGlobalBan = $matchAgg['global_ban_counts'][$hKey] ?? 0;
             $nTeam = $matchAgg['team_pick_counts'][$hKey] ?? 0;
-            $pGlobal = $matchAgg['total_global_picks'] > 0 ? ($nGlobal / $totalGlobalPicks) : 0.0;
-            $sDna = ($nTeam + ($m * $pGlobal)) / ($totalTeamPicks + $m);
+            $nTeamOppBan = $matchAgg['team_opp_ban_counts'][$hKey] ?? 0;
+
+            $pGlobal = $totalGlobalPicks > 0 ? ($nGlobal / max(1, $totalGlobalPicks)) : 0.0;
+            $pGlobalDna = $totalGlobalDnaEff > 0
+                ? (($nGlobal + ($wDnaBan * $nGlobalBan)) / $totalGlobalDnaEff)
+                : 0.0;
+            $nTeamEff = $nTeam + ($wDnaBan * $nTeamOppBan);
+            $sDna = ($nTeamEff + ($m * $pGlobalDna)) / ($totalTeamDnaEff + $m);
             $rawDna[$hKey] = $sDna;
 
             // b. S_comp(h) — Penutupan Gap terhadap Target Profil Tim Pemenang T_k
@@ -288,15 +343,49 @@ class DraftRecommendationService
                 $rawCounter[$hKey] = $sCounter;
             }
 
+            // d. S_map(h) — Varian B: Weighted Presence-Affinity (picks_map + 0.5 * bans_map, m=5)
+            $picksInMap = 0;
+            $bansInMap = 0;
+            $weightedInMap = 0.0;
+            $winsInMap = 0;
+            $winRateInMap = null;
+            $shrunkWrInMap = $wGlobal;
+            $sMap = 0.0;
+
+            if ($hasMap) {
+                $mapStat = $matchAgg['map_hero_stats'][$mapKey][$hKey] ?? ['picks' => 0, 'wins' => 0];
+                $picksInMap = (int) $mapStat['picks'];
+                $winsInMap = (int) $mapStat['wins'];
+                $bansInMap = (int) ($matchAgg['map_ban_counts'][$mapKey][$hKey] ?? 0);
+                $weightedInMap = $picksInMap + ($wMapBan * $bansInMap);
+
+                $winRateInMap = $picksInMap > 0 ? round(($winsInMap / $picksInMap) * 100, 1) : null;
+                $shrunkWrInMap = ($winsInMap + ($m * $wGlobal)) / ($picksInMap + $m);
+
+                $pGlobalMap = $totalGlobalMapWeighted > 0
+                    ? (($nGlobal + ($wMapBan * $nGlobalBan)) / $totalGlobalMapWeighted)
+                    : 0.0;
+                $sMap = ($weightedInMap + ($m * $pGlobalMap)) / ($mapTotalWeighted + $m);
+                $rawMap[$hKey] = $sMap;
+            }
+
             $candidateMeta[$hKey] = [
-                'hero'           => $hero,
-                'attrs_norm'     => $heroAttrs,
-                'n_team'         => $nTeam,
-                'n_global'       => $nGlobal,
-                'p_global'       => $pGlobal,
-                'w_global'       => $wGlobal,
-                'gap_after'      => $gapAfter,
-                'matchup_detail' => $matchupDetails,
+                'hero'                   => $hero,
+                'attrs_norm'             => $heroAttrs,
+                'n_team'                 => $nTeam,
+                'respect_bans_vs_team'   => $nTeamOppBan,
+                'effective_dna_count'    => round($nTeamEff, 2),
+                'n_global'               => $nGlobal,
+                'p_global'               => $pGlobal,
+                'w_global'               => $wGlobal,
+                'gap_after'              => $gapAfter,
+                'matchup_detail'         => $matchupDetails,
+                'picks_in_map'           => $picksInMap,
+                'bans_in_map'            => $bansInMap,
+                'weighted_map_presence'  => round($weightedInMap, 2),
+                'wins_in_map'            => $winsInMap,
+                'win_rate_in_map'        => $winRateInMap,
+                'shrunk_wr_in_map'       => $shrunkWrInMap,
             ];
         }
 
@@ -304,14 +393,19 @@ class DraftRecommendationService
         $normDna = $this->minMaxNormalize($rawDna);
         $normComp = $hasComp ? $this->minMaxNormalize($rawComp) : [];
         $normCounter = $hasCounter ? $this->minMaxNormalize($rawCounter) : [];
+        $normMap = $hasMap ? $this->minMaxNormalize($rawMap) : [];
 
         $scoredResults = [];
         foreach ($candidates as $hKey => $hero) {
             $sDnaNorm = $normDna[$hKey] ?? 0.5;
             $sCompNorm = $hasComp ? ($normComp[$hKey] ?? 0.5) : 0.0;
             $sCounterNorm = $hasCounter ? ($normCounter[$hKey] ?? 0.5) : 0.0;
+            $sMapNorm = $hasMap ? ($normMap[$hKey] ?? 0.5) : 0.0;
 
-            $sawScore = ($wAlpha * $sDnaNorm) + ($wBeta * $sCompNorm) + ($wGamma * $sCounterNorm);
+            $sawScore = ($wAlpha * $sDnaNorm)
+                + ($wBeta * $sCompNorm)
+                + ($wGamma * $sCounterNorm)
+                + ($wDelta * $sMapNorm);
             $meta = $candidateMeta[$hKey];
 
             $rawSpec = $hero->specialties ?? $hero->specialty ?? [];
@@ -345,15 +439,18 @@ class DraftRecommendationService
                 'saw_score'   => round($sawScore, 4),
                 'total_score' => round($sawScore * 100, 1),
                 's_dna'       => [
-                    'raw'                => round($rawDna[$hKey] ?? 0.0, 4),
-                    'norm'               => round($sDnaNorm, 4),
-                    'weight'             => round($wAlpha, 4),
-                    'n_team'             => $meta['n_team'],
-                    'n_team_matched_lane'=> $matchedLaneTeamPicks,
-                    'is_team_flex_lane'  => $isTeamFlexOverride,
-                    'team_lanes'         => $teamLaneCounts,
-                    'n_global'           => $meta['n_global'],
-                    'p_global'           => round($meta['p_global'], 4),
+                    'raw'                   => round($rawDna[$hKey] ?? 0.0, 4),
+                    'norm'                  => round($sDnaNorm, 4),
+                    'weight'                => round($wAlpha, 4),
+                    'n_team'                => $meta['n_team'],
+                    'respect_bans_vs_team'  => $meta['respect_bans_vs_team'],
+                    'effective_dna_count'   => $meta['effective_dna_count'],
+                    'dna_ban_weight'        => self::DNA_RESPECT_BAN_WEIGHT,
+                    'n_team_matched_lane'   => $matchedLaneTeamPicks,
+                    'is_team_flex_lane'     => $isTeamFlexOverride,
+                    'team_lanes'            => $teamLaneCounts,
+                    'n_global'              => $meta['n_global'],
+                    'p_global'              => round($meta['p_global'], 4),
                 ],
                 's_comp'      => [
                     'active'     => $hasComp,
@@ -370,6 +467,32 @@ class DraftRecommendationService
                     'weight'   => round($wGamma, 4),
                     'w_global' => round($meta['w_global'], 4),
                     'matchups' => $meta['matchup_detail'],
+                ],
+                's_map'       => [
+                    'active'                   => $hasMap,
+                    'map_type'                 => $normalizedMap,
+                    'raw'                      => $hasMap ? round($rawMap[$hKey] ?? 0.0, 4) : null,
+                    'norm'                     => $hasMap ? round($sMapNorm, 4) : null,
+                    'weight'                   => round($wDelta, 4),
+                    'picks_in_map'             => $meta['picks_in_map'],
+                    'bans_in_map'              => $meta['bans_in_map'],
+                    'weighted_presence_in_map' => $meta['weighted_map_presence'],
+                    'map_ban_weight'           => self::MAP_BAN_WEIGHT,
+                    'wins_in_map'              => $meta['wins_in_map'],
+                    'win_rate_in_map'          => $meta['win_rate_in_map'],
+                    'shrunk_wr_in_map'         => $hasMap ? round($meta['shrunk_wr_in_map'] * 100, 1) : null,
+                ],
+                'map'         => [
+                    'active'                   => $hasMap,
+                    'map_type'                 => $normalizedMap,
+                    'raw'                      => $hasMap ? round($rawMap[$hKey] ?? 0.0, 4) : null,
+                    'norm'                     => $hasMap ? round($sMapNorm, 4) : null,
+                    'weight'                   => round($wDelta, 4),
+                    'picks_in_map'             => $meta['picks_in_map'],
+                    'bans_in_map'              => $meta['bans_in_map'],
+                    'weighted_presence_in_map' => $meta['weighted_map_presence'],
+                    'wins_in_map'              => $meta['wins_in_map'],
+                    'win_rate_in_map'          => $meta['win_rate_in_map'],
                 ],
                 'coach_attributes' => [
                     'raw' => [
@@ -402,30 +525,37 @@ class DraftRecommendationService
             $heroByKey
         );
 
+        $bestFitMaps = $this->computeBestFitMaps($cleanAlly, $normalizedTeam, $matchAgg, $heroByKey);
+
         return [
             'recommendations'  => array_slice($scoredResults, 0, max(1, $limit)),
             'total_candidates' => count($scoredResults),
             'needed_lanes'     => $neededLanes,
             'filled_lanes'     => $filledLanes,
             'team_name'        => $normalizedTeam,
+            'map_type'         => $normalizedMap,
             'weights'         => [
                 'alpha'       => round($wAlpha, 4),
                 'beta'        => round($wBeta, 4),
                 'gamma'       => round($wGamma, 4),
+                'delta'       => round($wDelta, 4),
                 'base_alpha'  => self::ALPHA,
                 'base_beta'   => self::BETA,
                 'base_gamma'  => self::GAMMA,
+                'base_delta'  => self::DELTA,
                 'm_shrinkage' => self::M_SHRINKAGE,
             ],
             'active_components' => [
                 's_dna'     => true,
                 's_comp'    => $hasComp,
                 's_counter' => $hasCounter,
+                's_map'     => $hasMap,
             ],
             'target_profile'  => $targetProfile,
             'ally_profile'    => $allyProfile,
             'current_gap'     => $hasComp ? round($currentGap, 4) : null,
             'rbr_explanation' => $rbrExplanation,
+            'best_fit_maps'   => $bestFitMaps,
         ];
     }
 
@@ -646,7 +776,7 @@ class DraftRecommendationService
         $normalizedTeam = ($sawTeam !== '') ? $this->teamDnaService->normalizeTeamName($sawTeam) : null;
         $teamDna = ($normalizedTeam !== null) ? $this->teamDnaService->getTeamDraftDna($normalizedTeam) : null;
 
-        $sawResultAll = $this->recommend($cleanAlly, $cleanEnemy, $cleanBanned, $sawTeam, 250, $allyLanes);
+        $sawResultAll = $this->recommend($cleanAlly, $cleanEnemy, $cleanBanned, $sawTeam, 250, $allyLanes, $map);
 
         // Ambil sinergi & counter historis tim/liga dari match_games
         $leagueSynCtr = $this->teamDnaService->getLeagueSynergiesAndCounters();
@@ -693,7 +823,8 @@ class DraftRecommendationService
             if (!empty($sawItem['matched_lane'])) {
                 $parts[] = "Lane: {$sawItem['matched_lane']}";
             }
-            $parts[] = "Pick tim: {$sDna['n_team']}x (global {$sDna['n_global']}x)";
+            $rBans = (int) ($sDna['respect_bans_vs_team'] ?? 0);
+            $parts[] = "Pick tim: {$sDna['n_team']}x" . ($rBans > 0 ? " + Respect Ban {$rBans}x" : '') . " (global {$sDna['n_global']}x)";
 
             if (!empty($sComp['active']) && $sComp['gap_before'] !== null && $sComp['gap_after'] !== null) {
                 $parts[] = "Gap atribut {$sComp['gap_before']} → {$sComp['gap_after']}";
@@ -706,6 +837,18 @@ class DraftRecommendationService
                     $parts[] = "H2H vs lawan: {$totalH2hWins}/{$totalH2hGames} win";
                 } else {
                     $parts[] = 'H2H vs lawan: 0 sampel (pakai prior WR global)';
+                }
+            }
+
+            $sMapItem = $sawItem['s_map'] ?? [];
+            if (!empty($sMapItem['active'])) {
+                $mPicks = (int) ($sMapItem['picks_in_map'] ?? 0);
+                $mBans = (int) ($sMapItem['bans_in_map'] ?? 0);
+                $mWr = $sMapItem['win_rate_in_map'];
+                if ($mPicks > 0 || $mBans > 0) {
+                    $parts[] = "{$sMapItem['map_type']}: {$mPicks}x pick, {$mBans}x ban" . ($mWr !== null ? " ({$mWr}% WR)" : '');
+                } else {
+                    $parts[] = "{$sMapItem['map_type']}: 0 sampel (prior global)";
                 }
             }
 
@@ -725,9 +868,10 @@ class DraftRecommendationService
                 'low_data'       => ($sDna['n_team'] ?? 0) < 3,
                 'alasan_ringkas' => implode(' • ', $parts),
                 'team_dna'       => [
-                    'in_hero_pool' => ($sDna['n_team'] ?? 0) > 0,
-                    'team_picks'   => $sDna['n_team'] ?? 0,
-                    'team_name'    => $sawResultAll['team_name'] ?? ($teamDna['team_name'] ?? null),
+                    'in_hero_pool'         => ($sDna['n_team'] ?? 0) > 0 || ($sDna['respect_bans_vs_team'] ?? 0) > 0,
+                    'team_picks'           => $sDna['n_team'] ?? 0,
+                    'respect_bans_vs_team' => $sDna['respect_bans_vs_team'] ?? 0,
+                    'team_name'            => $sawResultAll['team_name'] ?? ($teamDna['team_name'] ?? null),
                 ],
                 'breakdown' => [
                     'data' => [
@@ -756,6 +900,7 @@ class DraftRecommendationService
             'saw_meta'            => [
                 'weights'           => $sawResultAll['weights'],
                 'active_components' => $sawResultAll['active_components'],
+                'map_type'          => $sawResultAll['map_type'] ?? null,
                 'target_profile'    => $sawResultAll['target_profile'],
                 'ally_profile'      => $sawResultAll['ally_profile'],
                 'current_gap'       => $sawResultAll['current_gap'],
@@ -763,6 +908,8 @@ class DraftRecommendationService
                 'needed_lanes'      => $sawResultAll['needed_lanes'] ?? [],
                 'filled_lanes'      => $sawResultAll['filled_lanes'] ?? [],
             ],
+            'map_type'            => $sawResultAll['map_type'] ?? null,
+            'best_fit_maps'       => $sawResultAll['best_fit_maps'] ?? [],
             'rbr_explanation'     => $sawResultAll['rbr_explanation'],
             'similar_matches'     => $similarMatches,
             'team_dna'            => $teamDna ? [
@@ -926,21 +1073,39 @@ class DraftRecommendationService
     }
 
     /**
-     * Agregasi statistik pick global, pick tim, win rate, komposisi pemenang, dan H2H matchup dari match_games MPL ID S18.
+     * Agregasi statistik pick global, pick tim, win rate, komposisi pemenang, H2H matchup, dan performa map dari match_games MPL ID S18.
      */
-    protected function aggregateMplMatchStats(?string $teamName, array $heroByKey): array
-    {
+    protected function aggregateMplMatchStats(
+        ?string $teamName,
+        array $heroByKey,
+        ?int $excludeMapGameId = null,
+        ?string $excludeMapHero = null
+    ): array {
         $globalPickCounts = [];
+        $globalBanCounts = [];
         $globalGameCounts = [];
         $globalWinCounts = [];
         $teamPickCounts = [];
+        $teamOppBanCounts = [];
         $teamHeroLanes = [];
         $globalHeroLanes = [];
         $matchups = [];
         $globalWinningVectors = [];
         $teamWinningVectors = [];
         $totalGlobalPicks = 0;
+        $totalGlobalBans = 0;
         $totalTeamPicks = 0;
+        $totalTeamOppBans = 0;
+
+        $mapHeroStats = [];
+        $mapBanCounts = [];
+        $mapTotalPicks = [];
+        $mapTotalBans = [];
+        $mapDisplayNames = [];
+        $teamMapStats = [];
+        $teamTotalGames = 0;
+        $teamTotalWins = 0;
+        $excludeMapHeroKey = ($excludeMapHero !== null && trim($excludeMapHero) !== '') ? $this->heroKey($excludeMapHero) : null;
 
         try {
             if (Schema::hasTable('match_games') && Schema::hasTable('match_datasets')) {
@@ -964,19 +1129,71 @@ class DraftRecommendationService
                         continue;
                     }
 
+                    $b1 = is_array($game->team_1_bans) ? $this->sanitizeNames($game->team_1_bans) : [];
+                    $b2 = is_array($game->team_2_bans) ? $this->sanitizeNames($game->team_2_bans) : [];
+
                     $t1Win = (($game->team_1_status ?? '') === 'W');
                     $t2Win = (($game->team_2_status ?? '') === 'W');
+
+                    $gameMap = $this->normalizeMapName($game->map_type ?? null);
+                    $gMapKey = $gameMap !== null ? $this->mapKey($gameMap) : null;
+                    if ($gMapKey !== null) {
+                        $mapDisplayNames[$gMapKey] = $mapDisplayNames[$gMapKey] ?? $gameMap;
+                    }
 
                     $t1IsSelected = $teamName !== null && $this->matchesTeamName($t1Name, $teamName);
                     $t2IsSelected = $teamName !== null && $this->matchesTeamName($t2Name, $teamName);
 
                     $sides = [
-                        ['picks' => $p1, 'enemy' => $p2, 'win' => $t1Win, 'is_team' => $t1IsSelected],
-                        ['picks' => $p2, 'enemy' => $p1, 'win' => $t2Win, 'is_team' => $t2IsSelected],
+                        ['picks' => $p1, 'enemy' => $p2, 'opp_bans' => $b2, 'win' => $t1Win, 'is_team' => $t1IsSelected],
+                        ['picks' => $p2, 'enemy' => $p1, 'opp_bans' => $b1, 'win' => $t2Win, 'is_team' => $t2IsSelected],
                     ];
 
                     foreach ($sides as $side) {
                         $sideVectors = [];
+
+                        if ($side['is_team']) {
+                            $teamTotalGames++;
+                            if ($side['win']) {
+                                $teamTotalWins++;
+                            }
+                            if ($gMapKey !== null) {
+                                if (!isset($teamMapStats[$gMapKey])) {
+                                    $teamMapStats[$gMapKey] = ['games' => 0, 'wins' => 0];
+                                }
+                                $teamMapStats[$gMapKey]['games']++;
+                                if ($side['win']) {
+                                    $teamMapStats[$gMapKey]['wins']++;
+                                }
+                            }
+                        }
+
+                        if ($gMapKey !== null) {
+                            $mapDisplayNames[$gMapKey . '_games'] = ($mapDisplayNames[$gMapKey . '_games'] ?? 0);
+                        }
+
+                        foreach ($side['opp_bans'] as $banName) {
+                            $bKey = $this->heroKey($banName);
+                            if ($bKey === '') {
+                                continue;
+                            }
+
+                            $globalBanCounts[$bKey] = ($globalBanCounts[$bKey] ?? 0) + 1;
+                            $totalGlobalBans++;
+
+                            if ($side['is_team']) {
+                                $teamOppBanCounts[$bKey] = ($teamOppBanCounts[$bKey] ?? 0) + 1;
+                                $totalTeamOppBans++;
+                            }
+
+                            if ($gMapKey !== null) {
+                                $skipBanAntiLeak = ($excludeMapGameId !== null && (int) $game->id === $excludeMapGameId && $excludeMapHeroKey !== null && $bKey === $excludeMapHeroKey);
+                                if (!$skipBanAntiLeak) {
+                                    $mapBanCounts[$gMapKey][$bKey] = ($mapBanCounts[$gMapKey][$bKey] ?? 0) + 1;
+                                    $mapTotalBans[$gMapKey] = ($mapTotalBans[$gMapKey] ?? 0) + 1;
+                                }
+                            }
+                        }
 
                         foreach ($side['picks'] as $pickIdx => $pickName) {
                             $hKey = $this->heroKey($pickName);
@@ -1002,6 +1219,20 @@ class DraftRecommendationService
                                     $teamHeroLanes[$hKey][$slotLane] = ($teamHeroLanes[$hKey][$slotLane] ?? 0) + 1;
                                 }
                                 $totalTeamPicks++;
+                            }
+
+                            if ($gMapKey !== null) {
+                                $skipMapForAntiLeak = ($excludeMapGameId !== null && (int) $game->id === $excludeMapGameId && $excludeMapHeroKey !== null && $hKey === $excludeMapHeroKey);
+                                if (!$skipMapForAntiLeak) {
+                                    if (!isset($mapHeroStats[$gMapKey][$hKey])) {
+                                        $mapHeroStats[$gMapKey][$hKey] = ['picks' => 0, 'wins' => 0];
+                                    }
+                                    $mapHeroStats[$gMapKey][$hKey]['picks']++;
+                                    if ($side['win']) {
+                                        $mapHeroStats[$gMapKey][$hKey]['wins']++;
+                                    }
+                                    $mapTotalPicks[$gMapKey] = ($mapTotalPicks[$gMapKey] ?? 0) + 1;
+                                }
                             }
 
                             $sideVectors[] = $this->extractNormalizedAttributes($heroByKey[$hKey] ?? null);
@@ -1031,6 +1262,10 @@ class DraftRecommendationService
                             }
                         }
                     }
+
+                    if ($gMapKey !== null) {
+                        $mapDisplayNames[$gMapKey . '_games'] = ($mapDisplayNames[$gMapKey . '_games'] ?? 0) + 1;
+                    }
                 }
             }
         } catch (\Throwable $e) {
@@ -1039,16 +1274,28 @@ class DraftRecommendationService
 
         return [
             'global_pick_counts'     => $globalPickCounts,
+            'global_ban_counts'      => $globalBanCounts,
             'global_game_counts'     => $globalGameCounts,
             'global_win_counts'      => $globalWinCounts,
             'team_pick_counts'       => $teamPickCounts,
+            'team_opp_ban_counts'    => $teamOppBanCounts,
             'team_hero_lanes'        => $teamHeroLanes,
             'global_hero_lanes'      => $globalHeroLanes,
             'matchups'               => $matchups,
             'global_winning_vectors' => $globalWinningVectors,
             'team_winning_vectors'   => $teamWinningVectors,
             'total_global_picks'     => $totalGlobalPicks,
+            'total_global_bans'      => $totalGlobalBans,
             'total_team_picks'       => $totalTeamPicks,
+            'total_team_opp_bans'    => $totalTeamOppBans,
+            'map_hero_stats'         => $mapHeroStats,
+            'map_ban_counts'         => $mapBanCounts,
+            'map_total_picks'        => $mapTotalPicks,
+            'map_total_bans'         => $mapTotalBans,
+            'map_display_names'      => $mapDisplayNames,
+            'team_map_stats'         => $teamMapStats,
+            'team_total_games'       => $teamTotalGames,
+            'team_total_wins'        => $teamTotalWins,
         ];
     }
 
@@ -1171,6 +1418,284 @@ class DraftRecommendationService
             }
         }
         return $clean;
+    }
+
+    /**
+     * Mengambil daftar nama map yang sedang aktif dari tabel map_pools (jika tersedia & sudah di-seed).
+     * Mengembalikan null jika tabel map_pools belum terisi (agar isolated unit test tetap kompatibel).
+     */
+    public function getActiveMapPoolNames(): ?array
+    {
+        try {
+            if (Schema::hasTable('map_pools') && MapPool::count() > 0) {
+                return MapPool::active()
+                    ->orderBy('id', 'asc')
+                    ->pluck('name')
+                    ->map(fn ($n) => trim((string) $n))
+                    ->filter(fn ($n) => $n !== '')
+                    ->values()
+                    ->all();
+            }
+        } catch (\Throwable $e) {
+            // Abaikan bila tabel belum siap
+        }
+
+        return null;
+    }
+
+    /**
+     * Mengembalikan daftar map AKTIF untuk selector UI & Best-Fit Map (hanya map is_active = true).
+     */
+    public function getAvailableMaps(): array
+    {
+        $countsByKey = [];
+        try {
+            if (Schema::hasTable('match_games')) {
+                $rows = MatchGame::whereNotNull('map_type')
+                    ->where('map_type', '!=', '')
+                    ->whereNotNull('team_1_picks')
+                    ->where('team_1_picks', '!=', '[]')
+                    ->where('team_1_picks', '!=', '')
+                    ->pluck('map_type');
+
+                foreach ($rows as $raw) {
+                    $norm = $this->normalizeMapName((string) $raw);
+                    if ($norm !== null) {
+                        $mKey = $this->mapKey($norm);
+                        $countsByKey[$mKey] = [
+                            'name'  => $countsByKey[$mKey]['name'] ?? $norm,
+                            'games' => ($countsByKey[$mKey]['games'] ?? 0) + 1,
+                        ];
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // fallback ke default
+        }
+
+        $activePoolNames = $this->getActiveMapPoolNames();
+        if ($activePoolNames !== null) {
+            $maps = [];
+            foreach ($activePoolNames as $activeName) {
+                $mKey = $this->mapKey($activeName);
+                $maps[] = [
+                    'name'  => $activeName,
+                    'games' => (int) ($countsByKey[$mKey]['games'] ?? 0),
+                ];
+            }
+            usort($maps, fn (array $a, array $b) => $b['games'] <=> $a['games'] ?: strcmp($a['name'], $b['name']));
+            return $maps;
+        }
+
+        if (!empty($countsByKey)) {
+            $maps = array_values($countsByKey);
+            usort($maps, fn (array $a, array $b) => $b['games'] <=> $a['games'] ?: strcmp($a['name'], $b['name']));
+            return $maps;
+        }
+
+        $maps = [];
+        foreach (self::ACTIVE_MAPS_FALLBACK as $std) {
+            $maps[] = ['name' => $std, 'games' => 0];
+        }
+
+        return $maps;
+    }
+
+    /**
+     * Endpoint helper untuk rekomendasi Best-Fit Map berdiri sendiri.
+     */
+    public function recommendBestFitMaps(array $allyPicks = [], ?string $teamName = null): array
+    {
+        $cleanAlly = $this->sanitizeNames($allyPicks);
+        $normalizedTeam = ($teamName !== null && trim($teamName) !== '')
+            ? $this->teamDnaService->normalizeTeamName($teamName)
+            : null;
+
+        $heroByKey = [];
+        foreach ($this->loadHeroCatalog() as $hero) {
+            $heroByKey[$this->heroKey($hero->hero_name)] = $hero;
+        }
+        $matchAgg = $this->aggregateMplMatchStats($normalizedTeam, $heroByKey);
+
+        return $this->computeBestFitMaps($cleanAlly, $normalizedTeam, $matchAgg, $heroByKey);
+    }
+
+    /**
+     * Menghitung peringkat kecocokan 8 map ("Best-Fit Map") dengan Bayesian Shrinkage m=5:
+     * - Jika ally_picks kosong: berbasis shrunk win rate historis tim pada tiap map.
+     * - Jika ally_picks terisi: gabungan shrunk win rate tim + rata-rata Pick-Affinity & shrunk WR hero ally_picks di tiap map.
+     */
+    protected function computeBestFitMaps(
+        array $cleanAlly,
+        ?string $normalizedTeam,
+        array $matchAgg,
+        array $heroByKey
+    ): array {
+        $m = self::M_SHRINKAGE;
+        $wMapBan = self::MAP_BAN_WEIGHT;
+        $displayNames = $matchAgg['map_display_names'] ?? [];
+        $candidateMaps = [];
+
+        $activePoolNames = $this->getActiveMapPoolNames();
+        if ($activePoolNames !== null) {
+            foreach ($activePoolNames as $activeName) {
+                $mKey = $this->mapKey($activeName);
+                $candidateMaps[$mKey] = $activeName;
+            }
+        } else {
+            foreach ($displayNames as $k => $val) {
+                if (!str_ends_with($k, '_games') && is_string($val)) {
+                    $candidateMaps[$k] = $val;
+                }
+            }
+            if (empty($candidateMaps)) {
+                foreach (self::ACTIVE_MAPS_FALLBACK as $std) {
+                    $candidateMaps[$this->mapKey($std)] = $std;
+                }
+            }
+        }
+
+        if (empty($candidateMaps)) {
+            return [];
+        }
+
+        $teamTotalGames = max(0, (int) ($matchAgg['team_total_games'] ?? 0));
+        $teamTotalWins = max(0, (int) ($matchAgg['team_total_wins'] ?? 0));
+        $teamPriorWr = $teamTotalGames > 0 ? ($teamTotalWins / $teamTotalGames) : 0.5;
+        $totalGlobalPicks = (int) ($matchAgg['total_global_picks'] ?? 0);
+        $totalGlobalBans = (int) ($matchAgg['total_global_bans'] ?? 0);
+        $totalGlobalMapWeighted = $totalGlobalPicks + ($wMapBan * $totalGlobalBans);
+
+        $rawMapEntries = [];
+        $rawAffinities = [];
+
+        foreach ($candidateMaps as $mapKey => $mapName) {
+            $tStat = $matchAgg['team_map_stats'][$mapKey] ?? ['games' => 0, 'wins' => 0];
+            $tGames = (int) $tStat['games'];
+            $tWins = (int) $tStat['wins'];
+            $teamShrunkWr = ($tWins + ($m * $teamPriorWr)) / ($tGames + $m);
+            $teamRawWr = $tGames > 0 ? round(($tWins / $tGames) * 100, 1) : null;
+
+            $mapTotalPicks = (int) ($matchAgg['map_total_picks'][$mapKey] ?? 0);
+            $mapTotalBans = (int) ($matchAgg['map_total_bans'][$mapKey] ?? 0);
+            $mapTotalWeighted = $mapTotalPicks + ($wMapBan * $mapTotalBans);
+            $mapGamesCount = (int) ($displayNames[$mapKey . '_games'] ?? 0);
+
+            $sumHeroAff = 0.0;
+            $sumHeroShrunkWr = 0.0;
+            $sumHeroPicks = 0;
+
+            if (!empty($cleanAlly)) {
+                foreach ($cleanAlly as $allyName) {
+                    $hKey = $this->heroKey($allyName);
+                    $nGlobal = (int) ($matchAgg['global_pick_counts'][$hKey] ?? 0);
+                    $nGlobalBan = (int) ($matchAgg['global_ban_counts'][$hKey] ?? 0);
+                    $gGames = (int) ($matchAgg['global_game_counts'][$hKey] ?? 0);
+                    $gWins = (int) ($matchAgg['global_win_counts'][$hKey] ?? 0);
+                    $pGlobalWeighted = $totalGlobalMapWeighted > 0
+                        ? (($nGlobal + ($wMapBan * $nGlobalBan)) / $totalGlobalMapWeighted)
+                        : 0.0;
+                    $wGlobal = $gGames > 0 ? ($gWins / $gGames) : 0.5;
+
+                    $hMapStat = $matchAgg['map_hero_stats'][$mapKey][$hKey] ?? ['picks' => 0, 'wins' => 0];
+                    $hMapPicks = (int) $hMapStat['picks'];
+                    $hMapWins = (int) $hMapStat['wins'];
+                    $hMapBans = (int) ($matchAgg['map_ban_counts'][$mapKey][$hKey] ?? 0);
+                    $hMapWeighted = $hMapPicks + ($wMapBan * $hMapBans);
+
+                    $sumHeroPicks += $hMapPicks;
+                    $sumHeroAff += ($hMapWeighted + ($m * $pGlobalWeighted)) / ($mapTotalWeighted + $m);
+                    $sumHeroShrunkWr += ($hMapWins + ($m * $wGlobal)) / ($hMapPicks + $m);
+                }
+                $cntAlly = count($cleanAlly);
+                $avgAff = $sumHeroAff / $cntAlly;
+                $avgHeroWr = $sumHeroShrunkWr / $cntAlly;
+            } else {
+                $avgAff = 0.0;
+                $avgHeroWr = 0.0;
+            }
+
+            $rawAffinities[$mapKey] = $avgAff;
+            $rawMapEntries[$mapKey] = [
+                'map_type'           => $mapName,
+                'total_map_games'    => $mapGamesCount,
+                'team_games'         => $tGames,
+                'team_wins'          => $tWins,
+                'team_win_rate'      => $teamRawWr,
+                'team_shrunk_wr'     => round($teamShrunkWr * 100, 1),
+                'team_shrunk_raw'    => $teamShrunkWr,
+                'ally_picks_in_map'  => $sumHeroPicks,
+                'ally_shrunk_wr'     => !empty($cleanAlly) ? round($avgHeroWr * 100, 1) : null,
+                'ally_shrunk_raw'    => $avgHeroWr,
+            ];
+        }
+
+        $normAffinities = !empty($cleanAlly) ? $this->minMaxNormalize($rawAffinities) : [];
+        $ranked = [];
+
+        foreach ($rawMapEntries as $mapKey => $entry) {
+            if (!empty($cleanAlly)) {
+                $affNorm = $normAffinities[$mapKey] ?? 0.5;
+                $composite = ($entry['team_shrunk_raw'] + $entry['ally_shrunk_raw'] + $affNorm) / 3.0;
+                $fitScore = round($composite * 100, 1);
+                $reason = ($entry['team_games'] > 0 ? "WR Tim {$entry['team_win_rate']}% ({$entry['team_wins']}/{$entry['team_games']})" : 'Prior tim netral')
+                    . " • {$entry['ally_picks_in_map']}x pick sekutu ({$entry['ally_shrunk_wr']}% shrunk WR)";
+            } else {
+                $fitScore = $entry['team_shrunk_wr'];
+                $reason = $entry['team_games'] > 0
+                    ? "Win Rate historis tim {$entry['team_win_rate']}% ({$entry['team_wins']}/{$entry['team_games']} game)"
+                    : 'Belum ada sampel tim (pakai prior tim)';
+            }
+
+            $ranked[] = [
+                'map_type'          => $entry['map_type'],
+                'fit_score'         => $fitScore,
+                'team_games'        => $entry['team_games'],
+                'team_wins'         => $entry['team_wins'],
+                'team_win_rate'     => $entry['team_win_rate'],
+                'team_shrunk_wr'    => $entry['team_shrunk_wr'],
+                'ally_picks_in_map' => $entry['ally_picks_in_map'],
+                'ally_shrunk_wr'    => $entry['ally_shrunk_wr'],
+                'total_map_games'   => $entry['total_map_games'],
+                'reason'            => $reason,
+            ];
+        }
+
+        usort($ranked, function (array $a, array $b) {
+            if ($b['fit_score'] !== $a['fit_score']) {
+                return $b['fit_score'] <=> $a['fit_score'];
+            }
+            if ($b['team_games'] !== $a['team_games']) {
+                return $b['team_games'] <=> $a['team_games'];
+            }
+            return $b['total_map_games'] <=> $a['total_map_games'];
+        });
+
+        return $ranked;
+    }
+
+    public function normalizeMapName(?string $mapType): ?string
+    {
+        if ($mapType === null) {
+            return null;
+        }
+        $trimmed = trim($mapType);
+        if ($trimmed === '' || in_array(strtolower($trimmed), ['auto', 'all', 'none', 'null'], true)) {
+            return null;
+        }
+
+        foreach (self::STANDARD_MAPS as $std) {
+            if (strcasecmp($trimmed, $std) === 0 || $this->mapKey($trimmed) === $this->mapKey($std)) {
+                return $std;
+            }
+        }
+
+        return ucwords(strtolower($trimmed));
+    }
+
+    protected function mapKey(string $name): string
+    {
+        return preg_replace('/[^a-z0-9]/', '', strtolower(trim($name))) ?? '';
     }
 
     protected function heroKey(string $name): string

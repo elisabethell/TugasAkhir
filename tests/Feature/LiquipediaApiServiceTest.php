@@ -44,3 +44,40 @@ test('Liquipedia array payload and map values are stored as JSON strings', funct
         ->and(json_decode($dataset->map_summary, true))->toBe($item['match2games'][0]['map'])
         ->and(json_decode($game->map_type, true))->toBe($item['match2games'][0]['map']);
 });
+
+test('Liquipedia extradata mapmode is normalized to Title Case and Week 6 empty falls back to Standard Map', function () {
+    $item = [
+        'match2id' => 'MPLIDS18_MAP_TEST',
+        'match2opponents' => [
+            ['name' => 'Alter Ego', 'score' => 1],
+            ['name' => 'ONIC', 'score' => 1],
+        ],
+        'extradata' => [],
+        'match2games' => [
+            [
+                'match2gameid' => 1,
+                'map' => '',
+                'winner' => 1,
+                'team_1_picks' => ['Paquito', 'Suyou', 'Zhuxin', 'Claude', 'Kalea'],
+                'team_2_picks' => ['Belerick', 'Fanny', 'Pharsa', 'Moskov', 'Tigreal'],
+                'extradata' => ['mapmode' => 'flying cloud'],
+            ],
+            [
+                'match2gameid' => 2,
+                'map' => '',
+                'winner' => 2,
+                'team_1_picks' => ['Paquito', 'Suyou', 'Zhuxin', 'Claude', 'Kalea'],
+                'team_2_picks' => ['Belerick', 'Fanny', 'Pharsa', 'Moskov', 'Tigreal'],
+                'extradata' => [],
+            ],
+        ],
+    ];
+
+    app(LiquipediaApiService::class)->parseAndSaveMatchSeries($item);
+
+    $g1 = MatchGame::where('match_id', 'MPLIDS18_MAP_TEST')->where('game_number', 1)->first();
+    $g2 = MatchGame::where('match_id', 'MPLIDS18_MAP_TEST')->where('game_number', 2)->first();
+
+    expect($g1->map_type)->toBe('Flying Cloud')
+        ->and($g2->map_type)->toBe('Standard Map');
+});

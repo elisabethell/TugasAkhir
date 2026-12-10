@@ -269,6 +269,16 @@ class CsvDataService
             fclose($file);
         }
 
+        // Prioritaskan file PNG lokal di public/images/heroes/ (termasuk Hirara, Sora, Marcel, dll.)
+        $localFiles = glob(public_path('images/heroes/*.png')) ?: [];
+        foreach ($localFiles as $filePath) {
+            $basename = basename($filePath);
+            $cKey = preg_replace('/[^a-z0-9]/', '', strtolower(pathinfo($basename, PATHINFO_FILENAME)));
+            if ($cKey !== '') {
+                self::$csvPortraitMap[$cKey] = asset('images/heroes/' . $basename);
+            }
+        }
+
         return self::$csvPortraitMap;
     }
 

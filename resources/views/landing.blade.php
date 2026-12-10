@@ -38,14 +38,27 @@
             transform: scale(1.04);
         }
     }
+    @media (max-width: 639px) {
+        #landingFlowRoot {
+            margin-left: -0.75rem;
+            margin-right: -0.75rem;
+        }
+        #landingFlowRoot .landing-seamless-card {
+            border-radius: 0 !important;
+            border-left-width: 0 !important;
+            border-right-width: 0 !important;
+            border-top-width: 0 !important;
+            box-shadow: none !important;
+        }
+    }
 </style>
 @endpush
 
 @section('content')
-<div class="space-y-16 sm:space-y-20 py-2">
+<div id="landingFlowRoot" class="space-y-0 sm:space-y-20 py-0 sm:py-2 overflow-hidden sm:overflow-visible">
 
     <!-- 1. HERO SECTION BANNER -->
-    <section id="landingHeroSection" class="card-custom landing-hero-surface min-h-[calc(100vh-3rem)] p-6 sm:p-10 md:px-14 md:py-16 relative overflow-hidden bg-[#0B0D13] border border-[#F3E8E8] flex flex-col justify-center">
+    <section id="landingHeroSection" class="card-custom landing-seamless-card landing-hero-surface min-h-[390px] sm:min-h-[calc(100vh-4rem)] p-5 sm:p-10 md:px-14 md:py-16 relative overflow-hidden bg-[#0B0D13] border border-[#F3E8E8] flex flex-col justify-center">
         <!-- Hero Stage Background Image + Parallax & Ken Burns Drift -->
         <div id="landingHeroParallaxLayer" class="absolute inset-0 z-0 pointer-events-none transition-transform duration-300 ease-out" style="transform: scale(1.06);">
             <img src="/images/backgrounds/landing-hero-bg.jpg"
@@ -97,7 +110,7 @@
     <!-- 2. SECTION: JELAJAHI FITUR UTAMA (ASYMMETRIC BENTO) -->
     <section>
         <!-- Bento Showcase Utama (Sesuai Pola Gambar 2: 1 Big Maroon Card Kiri + 2 Stacked Card Kanan) -->
-        <div data-motion-group="features" class="card-custom p-4 sm:p-5 bg-white border border-[#F3E8E8]">
+        <div data-motion-group="features" class="card-custom landing-seamless-card p-4 sm:p-5 bg-white border border-[#F3E8E8]">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
                 <!-- Left Big Featured Maroon Card (Spans 2 stacked cards on right) -->
@@ -197,7 +210,7 @@
     </section>
 
     <!-- 3. SECTION: CARA KERJA SISTEM (ASYMMETRIC BENTO WORKFLOW) -->
-    <section class="card-custom p-5 sm:p-7 bg-white border border-[#F3E8E8]">
+    <section class="card-custom landing-seamless-card p-5 sm:p-7 bg-white border border-[#F3E8E8]">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
             <!-- Left Column (5 cols): Editorial Intro Card -->
@@ -272,7 +285,7 @@
 
     <!-- 4. SECTION: REQUEST AKSES ADMIN -->
     <section data-motion-group="callout">
-        <div data-motion-card="callout" class="card-custom p-6 sm:p-8 bg-gradient-to-r from-[#18181B] to-[#27272A] text-white border-0 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md">
+        <div data-motion-card="callout" class="card-custom landing-seamless-card p-6 sm:p-8 bg-gradient-to-r from-[#18181B] to-[#27272A] text-white border-0 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md">
             <div class="space-y-2 max-w-2xl">
                 <div data-gsap-fade class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>

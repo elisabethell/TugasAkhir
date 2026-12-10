@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\CsvDataService;
 use App\Models\MatchDataset;
+use App\Models\MatchGame;
 use App\Models\Hero;
+use App\Models\MapPool;
 use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
@@ -137,5 +139,114 @@ class AdminController extends Controller
         \App\Services\TeamDraftDnaService::clearCache();
 
         return redirect()->route('admin.heroes')->with('success', "Atribut hero {$hero->hero_name} berhasil diperbarui.");
+    }
+
+    /**
+     * Manajemen Rotasi Map (Active Map Pool) Admin
+     */
+    public function maps(Request $request)
+    {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Akses terbatas. Anda harus login sebagai Admin.');
+        }
+
+        if (Schema::hasTable('map_pools') && MapPool::count() === 0) {
+            try {
+                (new \Database\Seeders\MapPoolSeeder())->run();
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Gagal auto-seed MapPoolSeeder: ' . $e->getMessage());
+            }
+        }
+
+        $maps = Schema::hasTable('map_pools')
+            ? MapPool::orderByDesc('is_active')->orderBy('id', 'asc')->get()
+            : collect();
+
+        $mapGameCounts = [];
+        $totalHistoricalGames = 0;
+
+        if (Schema::hasTable('match_games')) {
+            $rows = MatchGame::whereNotNull('team_1_picks')
+                ->where('team_1_picks', '!=', '[]')
+                ->where('team_1_picks', '!=', '')
+                ->whereNotNull('team_2_picks')
+                ->where('team_2_picks', '!=', '[]')
+                ->where('team_2_picks', '!=', '')
+                ->pluck('map_type');
+
+            foreach ($rows as $raw) {
+                $totalHistoricalGames++;
+                $trimmed = trim((string) $raw);
+                $label = ($trimmed === '' || str_starts_with($trimmed, '{'))
+                    ? 'Standard Map'
+                    : ucwords(strtolower($trimmed));
+                $k = preg_replace('/[^a-z0-9]/', '', strtolower($label)) ?? '';
+                if ($k !== '') {
+                    $mapGameCounts[$k] = ($mapGameCounts[$k] ?? 0) + 1;
+                }
+            }
+        }
+
+        return view('admin_maps', compact('maps', 'mapGameCounts', 'totalHistoricalGames'));
+    }
+
+    /**
+     * Toggle status aktif/nonaktif map di map_pools (1-klik)
+     */
+    public function toggleMap(Request $request, MapPool $mapPool)
+    {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Sesi login admin tidak sah.');
+        }
+
+        $mapPool->is_active = !$mapPool->is_active;
+        $mapPool->save();
+
+        \App\Services\CsvDataService::clearCache();
+        \App\Services\TeamDraftDnaService::clearCache();
+
+        $statusLabel = $mapPool->is_active ? 'diaktifkan' : 'dinonaktifkan';
+        return redirect()->route('admin.maps')->with('success', "Map {$mapPool->name} berhasil {$statusLabel}.");
+    }
+
+    /**
+     * Tambah nama map baru ke daftar rotasi map_pools
+     */
+    public function storeMap(Request $request)
+    {
+        if (!session('admin_logged_in')) {
+            return redirect()->route('login')->with('error', 'Sesi login admin tidak sah.');
+        }
+
+        $validated = $request->validate([
+            'name'        => ['required', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'is_active'   => ['nullable', 'boolean'],
+        ]);
+
+        $cleanName = ucwords(strtolower(trim(strip_tags((string) $validated['name']))));
+        if ($cleanName === '') {
+            return redirect()->route('admin.maps')->with('error', 'Nama map tidak boleh kosong.');
+        }
+
+        $exists = MapPool::whereRaw('LOWER(name) = ?', [strtolower($cleanName)])->exists();
+        if ($exists) {
+            return redirect()->route('admin.maps')->with('error', "Map {$cleanName} sudah terdaftar di rotasi map.");
+        }
+
+        $cleanDesc = isset($validated['description']) && trim((string) $validated['description']) !== ''
+            ? strip_tags(trim((string) $validated['description']))
+            : null;
+
+        MapPool::create([
+            'name'        => $cleanName,
+            'is_active'   => $request->boolean('is_active', true),
+            'description' => $cleanDesc,
+        ]);
+
+        \App\Services\CsvDataService::clearCache();
+        \App\Services\TeamDraftDnaService::clearCache();
+
+        return redirect()->route('admin.maps')->with('success', "Map {$cleanName} berhasil ditambahkan ke rotasi map.");
     }
 }

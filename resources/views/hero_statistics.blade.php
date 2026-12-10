@@ -40,12 +40,10 @@
     </div>
 
     <!-- 2. FILTER TOOLBAR -->
-    <div class="card-custom p-4 flex flex-col md:flex-row items-center justify-between gap-3 flex-wrap">
-        
-        <!-- Dropdowns & Actions -->
-        <div class="flex items-center gap-2 flex-wrap w-full justify-start">
+    <div class="card-custom p-3.5 sm:p-4">
+        <div class="flex items-center gap-2 flex-nowrap w-full">
             <!-- Role Dropdown -->
-            <select id="roleSelect" onchange="filterStatsTable()" class="bg-[#FAF8F8] border border-[#F3E8E8] text-gray-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-[#700B1A] cursor-pointer">
+            <select id="roleSelect" onchange="filterStatsTable()" aria-label="Filter Role" class="flex-1 sm:flex-initial min-w-0 bg-[#FAF8F8] border border-[#F3E8E8] text-gray-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-[#700B1A] cursor-pointer">
                 <option value="">ROLE (ALL)</option>
                 <option value="Mage">Mage</option>
                 <option value="Marksman">Marksman</option>
@@ -56,7 +54,7 @@
             </select>
 
             <!-- Lane Dropdown -->
-            <select id="laneSelect" onchange="filterStatsTable()" class="bg-[#FAF8F8] border border-[#F3E8E8] text-gray-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-[#700B1A] cursor-pointer">
+            <select id="laneSelect" onchange="filterStatsTable()" aria-label="Filter Lane" class="flex-1 sm:flex-initial min-w-0 bg-[#FAF8F8] border border-[#F3E8E8] text-gray-700 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-[#700B1A] cursor-pointer">
                 <option value="">LANE (ALL)</option>
                 <option value="Gold Lane">Gold Lane</option>
                 <option value="Mid">Mid Lane</option>
@@ -65,15 +63,13 @@
                 <option value="Roam">Roam</option>
             </select>
 
-            <!-- Reset Button -->
-            <button type="button" onclick="resetStatsFilters()" class="bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-600 hover:text-[#700B1A] border border-[#F3E8E8] rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <!-- Reset Icon Button -->
+            <button type="button" onclick="resetStatsFilters()" title="Reset Filter" aria-label="Reset Filter" class="w-9 h-9 flex-shrink-0 bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-600 hover:text-[#700B1A] border border-[#F3E8E8] rounded-xl flex items-center justify-center transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                 </svg>
-                <span>RESET FILTERS</span>
             </button>
         </div>
-
     </div>
 
     <!-- 3. LIQUIPEDIA STYLE HERO STATISTICS TABLE -->
@@ -84,7 +80,7 @@
                     <!-- LEVEL 1 HEADER: KATEGORI METRIK -->
                     <tr class="bg-[#FAF8F8] border-b border-[#F3E8E8] text-[10px] font-black uppercase text-gray-500 tracking-wider select-none text-center">
                         <th rowspan="2" class="py-2.5 px-3 w-10 text-center border-r border-[#F3E8E8]">#</th>
-                        <th rowspan="2" class="py-2.5 px-3.5 text-left border-r border-[#F3E8E8] cursor-pointer hover:text-[#700B1A] transition select-none" onclick="sortTable('name')">
+                        <th rowspan="2" class="sticky-hero-col sticky left-0 z-20 bg-[#FAF8F8] py-2.5 px-3.5 text-left border-r border-[#F3E8E8] cursor-pointer hover:text-[#700B1A] transition select-none shadow-[4px_0_10px_-4px_rgba(0,0,0,0.12)]" onclick="sortTable('name')">
                             HERO <span id="sort-icon-name" class="text-gray-400">⇅</span>
                         </th>
                         <th colspan="5" class="py-2 px-3 border-r border-[#F3E8E8] bg-amber-50/50 text-amber-900">
@@ -189,8 +185,8 @@
                                 {{ $idx + 1 }}
                             </td>
 
-                            <!-- Hero Name with Avatar Box -->
-                            <td class="py-1.5 px-3 align-middle border-r border-[#F3E8E8] whitespace-nowrap">
+                            <!-- Hero Name with Avatar Box (Sticky saat scroll horizontal) -->
+                            <td class="sticky-hero-col sticky left-0 z-10 {{ $idx % 2 === 1 ? 'bg-[#FCFAFA]' : 'bg-white' }} py-1.5 px-3 align-middle border-r border-[#F3E8E8] whitespace-nowrap shadow-[4px_0_10px_-4px_rgba(0,0,0,0.10)]">
                                 <div class="flex items-center gap-2">
                                     @if(!empty($row['portrait']))
                                         <img src="{{ $row['portrait'] }}" 

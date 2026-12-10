@@ -27,9 +27,10 @@ class DraftRecommendationServiceTest extends TestCase
 
     public function test_saw_constants_and_shrinkage_are_exposed(): void
     {
-        $this->assertEqualsWithDelta(1 / 3, DraftRecommendationService::ALPHA, 1e-6);
-        $this->assertEqualsWithDelta(1 / 3, DraftRecommendationService::BETA, 1e-6);
-        $this->assertEqualsWithDelta(1 / 3, DraftRecommendationService::GAMMA, 1e-6);
+        $this->assertEqualsWithDelta(0.25, DraftRecommendationService::ALPHA, 1e-6);
+        $this->assertEqualsWithDelta(0.25, DraftRecommendationService::BETA, 1e-6);
+        $this->assertEqualsWithDelta(0.25, DraftRecommendationService::GAMMA, 1e-6);
+        $this->assertEqualsWithDelta(0.25, DraftRecommendationService::DELTA, 1e-6);
         $this->assertSame(5, DraftRecommendationService::M_SHRINKAGE);
     }
 
@@ -341,5 +342,109 @@ class DraftRecommendationServiceTest extends TestCase
             ['EXP Lane', 'Jungle', 'Mid Lane', 'Roaming']
         );
         $this->assertNull(collect($onicGold['recommendations'])->firstWhere('hero', 'Freya'));
+    }
+
+    public function test_four_criteria_s_map_and_best_fit_map_recommendation(): void
+    {
+        Hero::create(['hero_id' => 'h_t', 'hero_name' => 'Tigreal', 'laning' => 'roaming', 'lane_1' => 'Roaming', 'role_1' => 'Tank', 'sustainability' => 9, 'attack_power' => 3, 'crowd_control' => 10, 'mobility' => 4, 'lane_control' => 5]);
+        Hero::create(['hero_id' => 'h_k', 'hero_name' => 'Kalea', 'laning' => 'roaming', 'lane_1' => 'Roaming', 'role_1' => 'Support', 'sustainability' => 8, 'attack_power' => 4, 'crowd_control' => 9, 'mobility' => 6, 'lane_control' => 5]);
+        Hero::create(['hero_id' => 'h_p', 'hero_name' => 'Paquito', 'laning' => 'exp lane', 'lane_1' => 'EXP Lane', 'role_1' => 'Fighter', 'sustainability' => 7, 'attack_power' => 8, 'crowd_control' => 6, 'mobility' => 8, 'lane_control' => 7]);
+        Hero::create(['hero_id' => 'h_s', 'hero_name' => 'Suyou', 'laning' => 'jungle', 'lane_1' => 'Jungle', 'role_1' => 'Assassin', 'sustainability' => 6, 'attack_power' => 9, 'crowd_control' => 4, 'mobility' => 9, 'lane_control' => 6]);
+
+        $ds1 = MatchDataset::create([
+            'match_id' => 'm_map_1', 'team_1_name' => 'Alter Ego', 'team_2_name' => 'ONIC',
+            'team_1_score' => 2, 'team_2_score' => 0, 'stage_name' => 'Regular Season',
+        ]);
+        MatchGame::create([
+            'match_dataset_id' => $ds1->id, 'match_id' => 'm_map_1', 'game_number' => 1, 'map_type' => 'Flying Cloud',
+            'team_1_picks' => ['Paquito', 'Suyou', 'Zhuxin', 'Claude', 'Kalea'],
+            'team_2_picks' => ['Belerick', 'Fanny', 'Pharsa', 'Moskov', 'Tigreal'],
+            'team_1_status' => 'W', 'team_2_status' => 'L',
+        ]);
+        MatchGame::create([
+            'match_dataset_id' => $ds1->id, 'match_id' => 'm_map_1', 'game_number' => 2, 'map_type' => 'Standard Map',
+            'team_1_picks' => ['Paquito', 'Suyou', 'Zhuxin', 'Claude', 'Tigreal'],
+            'team_2_picks' => ['Belerick', 'Fanny', 'Pharsa', 'Moskov', 'Kalea'],
+            'team_1_status' => 'L', 'team_2_status' => 'W',
+        ]);
+
+        // Saat map_type dipilih + ally + enemy aktif -> 4 bobot = 0.25 masing-masing
+        $fourCriteria = $this->service->recommend(['Paquito'], ['Fanny'], [], 'Alter Ego', 10, [], 'Flying Cloud');
+        $this->assertEqualsWithDelta(0.25, $fourCriteria['weights']['alpha'], 1e-4);
+        $this->assertEqualsWithDelta(0.25, $fourCriteria['weights']['beta'], 1e-4);
+        $this->assertEqualsWithDelta(0.25, $fourCriteria['weights']['gamma'], 1e-4);
+        $this->assertEqualsWithDelta(0.25, $fourCriteria['weights']['delta'], 1e-4);
+        $this->assertTrue($fourCriteria['active_components']['s_map']);
+        $this->assertSame('Flying Cloud', $fourCriteria['map_type']);
+        $this->assertNotEmpty($fourCriteria['best_fit_maps']);
+        $this->assertSame('Flying Cloud', $fourCriteria['best_fit_maps'][0]['map_type']);
+
+        // Strict anti-leak LOO: saat excludeMapHero = Kalea di game 1, Kalea tidak mendapat pick_in_map dari game 1
+        $antiLeak = $this->service->recommend(['Paquito'], ['Fanny'], [], 'Alter Ego', 10, [], 'Flying Cloud', (int) MatchGame::where('map_type', 'Flying Cloud')->value('id'), 'Kalea');
+        $kaleaAntiLeak = collect($antiLeak['recommendations'])->firstWhere('hero', 'Kalea');
+        $this->assertNotNull($kaleaAntiLeak);
+        $this->assertSame(0, $kaleaAntiLeak['s_map']['picks_in_map']);
+    }
+
+    public function test_model3_respect_ban_dna_and_weighted_map_presence_with_active_pool(): void
+    {
+        $this->assertSame(0.25, DraftRecommendationService::DNA_RESPECT_BAN_WEIGHT);
+        $this->assertSame(0.50, DraftRecommendationService::MAP_BAN_WEIGHT);
+
+        Hero::create(['hero_id' => 'h_fanny', 'hero_name' => 'Fanny', 'laning' => 'jungle', 'lane_1' => 'Jungle', 'role_1' => 'Assassin', 'sustainability' => 4, 'attack_power' => 9, 'crowd_control' => 3, 'mobility' => 10, 'lane_control' => 5]);
+        Hero::create(['hero_id' => 'h_suyou', 'hero_name' => 'Suyou', 'laning' => 'jungle', 'lane_1' => 'Jungle', 'role_1' => 'Assassin', 'sustainability' => 6, 'attack_power' => 8, 'crowd_control' => 4, 'mobility' => 9, 'lane_control' => 6]);
+        Hero::create(['hero_id' => 'h_masha', 'hero_name' => 'Masha', 'laning' => 'roaming', 'lane_1' => 'Roaming', 'role_1' => 'Fighter', 'sustainability' => 8, 'attack_power' => 8, 'crowd_control' => 4, 'mobility' => 7, 'lane_control' => 6]);
+
+        (new \Database\Seeders\MapPoolSeeder())->run();
+
+        $ds = MatchDataset::create([
+            'match_id' => 'm_model3_1', 'team_1_name' => 'Bigetron By Vitality', 'team_2_name' => 'ONIC',
+            'team_1_score' => 2, 'team_2_score' => 0, 'stage_name' => 'Regular Season',
+        ]);
+
+        // Game 1 & 2 di Healing Turtle: lawan BTR (team_2) mem-ban Fanny 2x (respect ban) & Masha di-ban di map ini
+        MatchGame::create([
+            'match_dataset_id' => $ds->id, 'match_id' => 'm_model3_1', 'game_number' => 1, 'map_type' => 'Healing Turtle',
+            'team_1_picks' => ['Paquito', 'Suyou', 'Zhuxin', 'Claude', 'Kalea'],
+            'team_2_picks' => ['Belerick', 'Ling', 'Pharsa', 'Moskov', 'Tigreal'],
+            'team_1_bans'  => ['Masha', 'Freya'],
+            'team_2_bans'  => ['Fanny', 'Masha'],
+            'team_1_status' => 'W', 'team_2_status' => 'L',
+        ]);
+
+        // Game di Standard Map (nonaktif di MapPoolSeeder) tetap dipakai untuk statistik umum & evaluasi historis
+        MatchGame::create([
+            'match_dataset_id' => $ds->id, 'match_id' => 'm_model3_1', 'game_number' => 2, 'map_type' => 'Standard Map',
+            'team_1_picks' => ['Paquito', 'Suyou', 'Zhuxin', 'Claude', 'Kalea'],
+            'team_2_picks' => ['Belerick', 'Ling', 'Pharsa', 'Moskov', 'Tigreal'],
+            'team_1_bans'  => [],
+            'team_2_bans'  => ['Fanny'],
+            'team_1_status' => 'W', 'team_2_status' => 'L',
+        ]);
+
+        $res = $this->service->recommend([], [], [], 'Bigetron By Vitality', 10, [], 'Healing Turtle');
+
+        // S_dna menghitung 0.25 * respect ban lawan (Fanny 2x diban lawan -> respect_bans_vs_team = 2)
+        $fanny = collect($res['recommendations'])->firstWhere('hero', 'Fanny');
+        $this->assertNotNull($fanny);
+        $this->assertSame(2, $fanny['s_dna']['respect_bans_vs_team']);
+        $this->assertEqualsWithDelta(0.5, $fanny['s_dna']['effective_dna_count'], 1e-4);
+
+        // S_map Varian B menghitung picks + 0.5 * bans (Masha diban 2x di Healing Turtle -> bans_in_map = 2, weighted = 1.0)
+        $masha = collect($res['recommendations'])->firstWhere('hero', 'Masha');
+        $this->assertNotNull($masha);
+        $this->assertSame(0, $masha['s_map']['picks_in_map']);
+        $this->assertSame(2, $masha['s_map']['bans_in_map']);
+        $this->assertEqualsWithDelta(1.0, $masha['s_map']['weighted_presence_in_map'], 1e-4);
+
+        // Best-Fit Map dan getAvailableMaps hanya mengembalikan 4 map aktif (Standard Map tidak masuk)
+        $bestFitNames = array_column($res['best_fit_maps'], 'map_type');
+        $this->assertCount(4, $bestFitNames);
+        $this->assertNotContains('Standard Map', $bestFitNames);
+
+        // Namun pemanggilan langsung map arsip Standard Map tetap berjalan untuk evaluasi historis 215 game
+        $histEval = $this->service->recommend([], [], [], 'Bigetron By Vitality', 10, [], 'Standard Map');
+        $this->assertTrue($histEval['active_components']['s_map']);
+        $this->assertSame('Standard Map', $histEval['map_type']);
     }
 }

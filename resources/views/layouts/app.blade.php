@@ -31,12 +31,12 @@
 </head>
 <body class="min-h-screen py-4 sm:py-6 px-3 sm:px-6">
 
-    <div class="max-w-[1360px] mx-auto flex items-start gap-4 sm:gap-5">
+    <div class="max-w-[1360px] mx-auto flex flex-col md:flex-row items-stretch md:items-start gap-3 md:gap-5">
         @if(!View::hasSection('hide_navbar'))
             <x-sidebar />
         @endif
 
-        <main class="flex-1 min-w-0 space-y-5">
+        <main class="flex-1 min-w-0 w-full space-y-5">
             @yield('content')
 
             @if(!View::hasSection('hide_footer'))

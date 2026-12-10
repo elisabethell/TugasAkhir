@@ -119,7 +119,10 @@ class EvaluateDraftRecommendations extends Command
                 enemyPicks: $enemyPicksInput,
                 bannedHeroes: $bannedHeroes,
                 teamName: $teamName,
-                limit: 10
+                limit: 10,
+                mapType: $game->map_type ?? null,
+                excludeMapGameId: (int) $game->id,
+                excludeMapHero: $groundTruthHero
             );
 
             $top10Candidates = $recResult['recommendations'] ?? [];

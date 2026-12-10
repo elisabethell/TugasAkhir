@@ -18,6 +18,7 @@ Route::get('/rekomendasi-draft', [DraftController::class, 'draftRecommendation']
 Route::get('/rekomendasi-draft-preview', [DraftController::class, 'draftRecommendationPreview'])->name('draft.recommendation.preview');
 Route::get('/draft-recommendation', [DraftController::class, 'draftRecommendation'])->name('draft.analyzer');
 Route::post('/api/analyze-draft', [DraftController::class, 'analyze'])->name('draft.analyze.api');
+Route::match(['get', 'post'], '/api/recommend-map', [DraftController::class, 'recommendMap'])->name('api.recommend.map');
 
 Route::get('/api/teams/{team}/dna', [DraftController::class, 'getTeamDraftDna'])->name('api.team.dna');
 Route::get('/api/team-dna', [DraftController::class, 'getTeamDraftDna'])->name('api.team.dna.query');
@@ -46,6 +47,9 @@ Route::prefix('admin')->middleware([\App\Http\Middleware\AdminAuthMiddleware::cl
     Route::post('/datasets/seed-mockup', [DatasetController::class, 'seedMockup'])->name('admin.datasets.seed');
     Route::get('/heroes', [AdminController::class, 'heroes'])->name('admin.heroes');
     Route::post('/heroes/{id}/update', [AdminController::class, 'updateHero'])->name('admin.heroes.update');
+    Route::get('/maps', [AdminController::class, 'maps'])->name('admin.maps');
+    Route::post('/maps', [AdminController::class, 'storeMap'])->name('admin.maps.store');
+    Route::patch('/maps/{mapPool}/toggle', [AdminController::class, 'toggleMap'])->name('admin.maps.toggle');
 });
 
 Route::get('/admin', function() {
