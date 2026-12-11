@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\CsvDataService;
 use App\Services\LiquipediaApiService;
+use App\Models\Hero;
 use App\Models\MatchDataset;
 use App\Models\MatchGame;
 use App\Models\MapPool;
@@ -149,6 +150,22 @@ class HomeController extends Controller
         $fastestFormatted = $summary['fastestFormatted'] ?? '11:00';
         $longestFormatted = $summary['longestFormatted'] ?? '29:28';
         $avgFormatted = $summary['avgFormatted'] ?? '16:10';
+
+        $parseSec = static function (string $mmss): int {
+            $parts = explode(':', $mmss);
+            if (count($parts) === 2 && is_numeric($parts[0]) && is_numeric($parts[1])) {
+                return ((int) $parts[0] * 60) + (int) $parts[1];
+            }
+            return 0;
+        };
+
+        $fastestSec = (int) ($summary['fastestSec'] ?? $parseSec($fastestFormatted));
+        $longestSec = (int) ($summary['longestSec'] ?? $parseSec($longestFormatted));
+        $avgSec = (int) ($summary['avgSec'] ?? $parseSec($avgFormatted));
+        $avgScalePct = ($longestSec > $fastestSec)
+            ? round(max(4.0, min(96.0, (($avgSec - $fastestSec) / ($longestSec - $fastestSec)) * 100.0)), 1)
+            : 50.0;
+
         $bluePct = $summary['bluePct'] ?? 50.0;
         $redPct = $summary['redPct'] ?? 50.0;
         $blueCount = $summary['blueWins'] ?? 0;
@@ -179,25 +196,81 @@ class HomeController extends Controller
         $patchVersion = '1.9.14';
 
         $topStats = $this->csvService->getTournamentStatistics();
-        $topHeroesRaw = array_slice($topStats, 0, 8);
+        $totalHeroCount = 0;
+        try {
+            if (Schema::hasTable('heroes')) {
+                $totalHeroCount = Hero::count();
+            }
+        } catch (\Throwable $e) {
+            $totalHeroCount = 0;
+        }
+        if ($totalHeroCount === 0) {
+            $totalHeroCount = count($this->csvService->getHeroes());
+        }
 
-        $topHeroes = array_map(function($h, $idx) {
+        $formatHeroBar = static fn (array $h): array => [
+            'initial'   => $h['initial'] ?? strtoupper(substr((string) ($h['name'] ?? 'H'), 0, 1)),
+            'name'      => $h['name'],
+            'portrait'  => $h['portrait'],
+            'role'      => strtoupper($h['primary_role'] ?: ($h['role'] ?: 'HERO')),
+            'picks'     => (int) ($h['picks'] ?? 0),
+            'bans'      => (int) ($h['bans'] ?? 0),
+            'wins'      => (int) ($h['wins'] ?? 0),
+            'ban_num'   => round((float) ($h['ban_rate'] ?? 0), 1),
+            'pick_num'  => round((float) ($h['pick_rate'] ?? 0), 1),
+            'win_num'   => round((float) ($h['wr'] ?? 0), 1),
+            'ban_rate'  => number_format((float) ($h['ban_rate'] ?? 0), 1) . '%',
+            'pick_rate' => number_format((float) ($h['pick_rate'] ?? 0), 1) . '%',
+            'win_rate'  => number_format((float) ($h['wr'] ?? 0), 1) . '%',
+        ];
+
+        $bannedSorted = $topStats;
+        usort($bannedSorted, fn (array $a, array $b) =>
+            ($b['ban_rate'] <=> $a['ban_rate'])
+            ?: ($b['bans'] <=> $a['bans'])
+            ?: ($b['contest_rate'] <=> $a['contest_rate'])
+        );
+        $topBannedHeroes = array_map($formatHeroBar, array_slice($bannedSorted, 0, 5));
+
+        $pickedSorted = $topStats;
+        usort($pickedSorted, fn (array $a, array $b) =>
+            ($b['pick_rate'] <=> $a['pick_rate'])
+            ?: ($b['picks'] <=> $a['picks'])
+            ?: ($b['wr'] <=> $a['wr'])
+        );
+        $topPickedHeroes = array_map($formatHeroBar, array_slice($pickedSorted, 0, 5));
+
+        $wrCandidates = array_values(array_filter($topStats, fn (array $h) => ($h['picks'] ?? 0) >= 10));
+        if (count($wrCandidates) < 5) {
+            $wrCandidates = array_values(array_filter($topStats, fn (array $h) => ($h['picks'] ?? 0) >= 3));
+        }
+        if (count($wrCandidates) < 5) {
+            $wrCandidates = array_values(array_filter($topStats, fn (array $h) => ($h['picks'] ?? 0) > 0));
+        }
+        if (empty($wrCandidates)) {
+            $wrCandidates = $topStats;
+        }
+        usort($wrCandidates, fn (array $a, array $b) =>
+            ($b['wr'] <=> $a['wr'])
+            ?: ($b['picks'] <=> $a['picks'])
+            ?: ($b['wins'] <=> $a['wins'])
+        );
+        $topWinRateHeroes = array_map($formatHeroBar, array_slice($wrCandidates, 0, 5));
+
+        $initialUniqueTopCount = count(array_unique(array_merge(
+            array_column($topBannedHeroes, 'name'),
+            array_column($topPickedHeroes, 'name')
+        )));
+
+        $topHeroesRaw = array_slice($topStats, 0, 8);
+        $topHeroes = array_map(function($h, $idx) use ($formatHeroBar) {
             $highlight = match($idx) {
                 0 => 'ban',
                 1 => 'pick',
                 2 => 'win',
                 default => 'normal',
             };
-            return [
-                'initial'   => $h['initial'],
-                'name'      => $h['name'],
-                'portrait'  => $h['portrait'],
-                'role'      => strtoupper($h['role'] ?: 'HERO'),
-                'ban_rate'  => number_format($h['ban_rate'], 1) . '%',
-                'pick_rate' => number_format($h['pick_rate'], 1) . '%',
-                'win_rate'  => number_format($h['wr'], 1) . '%',
-                'highlight' => $highlight,
-            ];
+            return array_merge($formatHeroBar($h), ['highlight' => $highlight]);
         }, $topHeroesRaw, array_keys($topHeroesRaw));
 
         // Hitung metadata dinamis tiap map dari tabel match_games (jumlah game & hero top presence)
@@ -272,36 +345,59 @@ class HomeController extends Controller
             ];
         };
 
+        $mapColorPalette = [
+            'flying cloud'    => ['color' => '#38BDF8', 'dot_class' => 'bg-sky-400'],
+            'healing turtle'  => ['color' => '#34D399', 'dot_class' => 'bg-emerald-400'],
+            'revealing wisps' => ['color' => '#A78BFA', 'dot_class' => 'bg-violet-400'],
+            'golden turret'   => ['color' => '#FBBF24', 'dot_class' => 'bg-amber-400'],
+        ];
+
         if (Schema::hasTable('map_pools') && MapPool::count() > 0) {
             $activeMaps = MapPool::active()->orderBy('id', 'asc')->get();
-            $mapVariants = $activeMaps->map(function (MapPool $m) use ($resolveMapMeta) {
-                $clean = strtolower($m->name);
+            $mapVariants = $activeMaps->map(function (MapPool $m) use ($resolveMapMeta, $mapColorPalette) {
+                $clean = strtolower(trim($m->name));
                 $meta = $resolveMapMeta($m->name);
+                $pal = $mapColorPalette[$clean] ?? ['color' => '#F43F5E', 'dot_class' => 'bg-rose-400'];
                 return array_merge([
-                    'name'   => strtoupper($m->name),
-                    'desc'   => $m->description ?: 'Varian map aktif rotasi turnamen patch terkini.',
-                    'image'  => $this->csvService->getMapImage($m->name),
-                    'type'   => $clean,
-                    'is_new' => true,
+                    'name'      => $m->name,
+                    'desc'      => $m->description ?: 'Varian map aktif rotasi turnamen patch terkini.',
+                    'image'     => $this->csvService->getMapImage($m->name),
+                    'type'      => $clean,
+                    'color'     => $pal['color'],
+                    'dot_class' => $pal['dot_class'],
+                    'is_new'    => true,
                 ], $meta);
             })->values()->all();
         } else {
             $defaults = [
-                ['name' => 'REVEALING WISPS', 'desc' => 'Vision wisps mengungkap area river & semak rotasi dari gank.', 'image' => asset('images/maps/revealing_wisps.webp'), 'type' => 'wisps'],
-                ['name' => 'HEALING TURTLE',  'desc' => 'Regenerasi HP & shield protektif di area pit Turtle.', 'image' => asset('images/maps/healing_turtle.webp'), 'type' => 'turtle'],
-                ['name' => 'GOLDEN TURRET',   'desc' => 'Bonus gold ekstra dan ketahanan pada outer lane turret.', 'image' => asset('images/maps/golden_turret.webp'), 'type' => 'turret'],
-                ['name' => 'FLYING CLOUD',    'desc' => 'Zone speed boost koridor Lord pit & river crossing untuk rotasi cepat.', 'image' => asset('images/maps/flying_cloud.webp'), 'type' => 'cloud'],
+                ['name' => 'Flying Cloud',    'desc' => 'Memperkuat rotasi dan kontrol area river serta kontes Lord.', 'image' => asset('images/maps/flying_cloud.webp'),    'type' => 'flying cloud'],
+                ['name' => 'Healing Turtle',  'desc' => 'Regenerasi HP & shield protektif di area pit Turtle.',       'image' => asset('images/maps/healing_turtle.webp'),  'type' => 'healing turtle'],
+                ['name' => 'Revealing Wisps', 'desc' => 'Vision wisps mengungkap area river & semak rotasi.',         'image' => asset('images/maps/revealing_wisps.webp'), 'type' => 'revealing wisps'],
+                ['name' => 'Golden Turret',   'desc' => 'Bonus gold ekstra dan ketahanan pada outer lane turret.',     'image' => asset('images/maps/golden_turret.webp'),   'type' => 'golden turret'],
             ];
-            $mapVariants = array_map(function (array $d) use ($resolveMapMeta) {
-                return array_merge($d, ['is_new' => true], $resolveMapMeta($d['name']));
+            $mapVariants = array_map(function (array $d) use ($resolveMapMeta, $mapColorPalette) {
+                $pal = $mapColorPalette[$d['type']] ?? ['color' => '#F43F5E', 'dot_class' => 'bg-rose-400'];
+                return array_merge($d, $pal, ['is_new' => true], $resolveMapMeta($d['name']));
             }, $defaults);
         }
+
+        $activeMapTotalGames = array_sum(array_map(fn (array $m) => (int) ($m['games_count'] ?? 0), $mapVariants));
+        $mapVariants = array_map(function (array $m) use ($activeMapTotalGames, $totalGames) {
+            $cnt = (int) ($m['games_count'] ?? 0);
+            $m['pct_bar'] = $activeMapTotalGames > 0 ? round(($cnt / $activeMapTotalGames) * 100, 1) : 25.0;
+            $m['pct_total'] = $totalGames > 0 ? round(($cnt / $totalGames) * 100, 1) : 0.0;
+            return $m;
+        }, $mapVariants);
 
         return view('home', compact(
             'totalGames',
             'fastestFormatted',
             'longestFormatted',
             'avgFormatted',
+            'fastestSec',
+            'longestSec',
+            'avgSec',
+            'avgScalePct',
             'bluePct',
             'redPct',
             'blueCount',
@@ -309,6 +405,11 @@ class HomeController extends Controller
             'lastUpdatedDate',
             'lastUpdatedTime',
             'patchVersion',
+            'totalHeroCount',
+            'initialUniqueTopCount',
+            'topBannedHeroes',
+            'topPickedHeroes',
+            'topWinRateHeroes',
             'topHeroes',
             'mapVariants'
         ));

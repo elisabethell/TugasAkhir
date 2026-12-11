@@ -1071,6 +1071,9 @@ class CsvDataService
 
         return [
             'totalGames'       => $totalGames,
+            'fastestSec'       => $fastestSec,
+            'longestSec'       => $longestSec,
+            'avgSec'           => $avgSec,
             'fastestFormatted' => sprintf('%02d:%02d', floor($fastestSec / 60), $fastestSec % 60),
             'longestFormatted' => sprintf('%02d:%02d', floor($longestSec / 60), $longestSec % 60),
             'avgFormatted'     => sprintf('%02d:%02d', floor($avgSec / 60), $avgSec % 60),
