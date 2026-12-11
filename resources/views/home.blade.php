@@ -11,46 +11,6 @@
         overflow-x: clip !important;
     }
 
-    /* Full-bleed Unified Deep Crimson Header on Mobile (< lg / 1024px) */
-    .mobile-crimson-header-bleed {
-        background:
-            radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22) 0%, transparent 52%),
-            linear-gradient(155deg, #4A0D1E 0%, #6E1029 44%, #881337 78%, #9F1239 100%);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow:
-            inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-            0 22px 46px -20px rgba(136, 19, 55, 0.55);
-    }
-    @media (max-width: 639px) {
-        .mobile-crimson-header-bleed {
-            margin-left: -0.75rem;
-            margin-right: -0.75rem;
-            width: calc(100% + 1.5rem);
-            margin-top: -1.05rem;
-            padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
-        }
-    }
-    @media (min-width: 640px) and (max-width: 1023px) {
-        .mobile-crimson-header-bleed {
-            margin-left: -1.5rem;
-            margin-right: -1.5rem;
-            width: calc(100% + 3rem);
-            margin-top: -1.55rem;
-            padding-top: calc(1.75rem + env(safe-area-inset-top, 0px));
-        }
-    }
-
-    /* Explicit White Pill CTA (overrides dark-theme .bg-white rule cleanly) */
-    .cta-white-pill {
-        background-color: #FFFFFF !important;
-        color: #0B0E17 !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
-    }
-    .cta-white-pill:hover {
-        background-color: #F1F5F9 !important;
-        color: #0B0E17 !important;
-    }
-
     .gsap-word-wrap {
         display: inline-block;
         overflow: hidden;
@@ -63,48 +23,17 @@
         will-change: transform, opacity;
     }
 
-    /* Bento Cockpit Surfaces (MetaScout Dark Navy + Slate Indigo + iOS Liquid Glass) */
-    .bento-surface {
-        background: linear-gradient(155deg, rgba(22, 29, 49, 0.88) 0%, rgba(14, 18, 30, 0.96) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.08),
-            0 18px 40px -24px rgba(0, 0, 0, 0.85);
-        transition: border-color 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
-    }
-    .bento-surface:hover {
-        border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .bento-overview-card {
-        background:
-            radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.12) 0%, transparent 48%),
-            radial-gradient(circle at 12% 88%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
-            linear-gradient(160deg, rgba(22, 29, 49, 0.94) 0%, rgba(12, 16, 28, 0.98) 100%);
+    /* MetaScout Glass Cards */
+    .cockpit-card {
+        background: rgba(17, 23, 40, 0.90);
         border: 1px solid rgba(255, 255, 255, 0.10);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.11),
-            0 24px 54px -26px rgba(0, 0, 0, 0.9);
+            inset 0 1px 0 rgba(255, 255, 255, 0.07),
+            0 20px 44px -26px rgba(0, 0, 0, 0.90);
+        transition: border-color 220ms ease;
     }
-
-    .bento-crimson-cta {
-        background:
-            radial-gradient(circle at 92% 14%, rgba(255, 255, 255, 0.18) 0%, transparent 45%),
-            linear-gradient(145deg, rgba(159, 18, 57, 0.92) 0%, rgba(225, 29, 72, 0.78) 100%);
-        backdrop-filter: blur(20px) saturate(180%);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        border: 1px solid rgba(251, 113, 133, 0.42);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.25),
-            0 18px 38px -18px rgba(225, 29, 72, 0.72);
-        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease, box-shadow 220ms ease;
-    }
-    .bento-crimson-cta:hover {
-        transform: translateY(-2px);
-        filter: brightness(1.06);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.32),
-            0 22px 44px -16px rgba(244, 63, 94, 0.85);
+    .cockpit-card:hover {
+        border-color: rgba(255, 255, 255, 0.17);
     }
 
     .bento-slate-glass {
@@ -117,16 +46,15 @@
             0 14px 30px -20px rgba(0, 0, 0, 0.8);
     }
 
-    /* Segmented Map Wave & Proportion Pieces */
-    .map-seg-piece {
-        transition: opacity 200ms ease, filter 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    /* Explicit White Pill CTA (prevents dark-theme .bg-white override) */
+    .cta-white-pill {
+        background-color: #FFFFFF !important;
+        color: #0B0E17 !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
     }
-    .map-seg-piece.is-dimmed {
-        opacity: 0.32;
-    }
-    .map-seg-piece.is-focused {
-        filter: brightness(1.18);
-        transform: scaleY(1.14);
+    .cta-white-pill:hover {
+        background-color: #F1F5F9 !important;
+        color: #0B0E17 !important;
     }
 
     /* Interactive Arc SVG Gauge Segments */
@@ -151,7 +79,6 @@
         filter: brightness(1.18);
     }
 
-    /* Staggered Entrance Initial State */
     [data-bento-card] {
         will-change: transform, opacity;
     }
@@ -181,16 +108,17 @@
     $defaultFocusSide = $bluePct >= $redPct ? 'blue' : 'red';
     $defaultFocusPct = $defaultFocusSide === 'blue' ? $blueWinLabel : $redWinLabel;
     $defaultFocusWins = $defaultFocusSide === 'blue' ? $blueCount : $redCount;
-    $defaultFocusText = $defaultFocusSide === 'blue' ? 'BLUE' : 'RED';
+    $defaultFocusLead = $defaultFocusSide === 'blue' ? 'BLUE LEAD' : 'RED LEAD';
 
-    // Semi-circle Arc geometry (desktop mini arc r=44, mobile arc r=54)
-    $deskArcR = 44;
+    // Desktop Arc geometry (r=64, semi-circle=201.06)
+    $deskArcR = 64;
     $deskHalfArc = M_PI * $deskArcR;
-    $deskArcGap = 5;
+    $deskArcGap = 6;
     $deskUsableArc = max(1, $deskHalfArc - $deskArcGap);
     $deskBlueLen = round(($bluePct / 100) * $deskUsableArc, 2);
     $deskRedLen = round(($redPct / 100) * $deskUsableArc, 2);
 
+    // Mobile Arc geometry (r=56, semi-circle=175.93)
     $mobArcR = 56;
     $mobHalfArc = M_PI * $mobArcR;
     $mobArcGap = 6;
@@ -206,7 +134,7 @@
 @endphp
 
 @section('content')
-<div class="w-full space-y-4 pb-4">
+<div class="w-full space-y-5 pb-4">
 
     <!-- FLASH NOTIFICATIONS -->
     @if(session('success_request'))
@@ -223,57 +151,57 @@
     @endif
 
     <!-- =================================================================== -->
-    <!-- DESKTOP LAYOUT (lg+): 4-LAYER POP-OUT HERO + ASYMMETRIC BENTO       -->
+    <!-- DESKTOP LAYOUT (lg+): GRID 2x2 SIMETRIS (8+4 & 8+4)                 -->
     <!-- =================================================================== -->
-    <div id="desktopBentoDashboard" class="hidden lg:grid lg:grid-cols-12 gap-4 items-stretch">
+    <div id="desktopBentoDashboard" class="hidden lg:block">
 
-        <!-- TOP COCKPIT HEADER BAR + 4-LAYER HIRARA 3D POP-OUT HERO BANNER -->
-        <div class="lg:col-span-12 space-y-2">
-            <header class="flex items-end justify-between gap-4 px-1">
-                <div>
-                    <h1 data-gsap-words="hero"
-                        class="text-3xl xl:text-[36px] font-black text-white tracking-tight uppercase leading-none">
-                        DASHBOARD
-                    </h1>
+        <!-- Header Atas (Terpisah Rapi dengan mb-10 agar Hirara pop-out aman dari UTC+7) -->
+        <header class="flex items-center justify-between gap-4 mb-10 px-1">
+            <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-rose-400/90 mb-1">
+                    METASCOUT : LAND OF DAWN
                 </div>
+                <h1 data-gsap-words="hero"
+                    class="text-3xl xl:text-[36px] font-black text-white tracking-tight uppercase leading-none">
+                    DASHBOARD
+                </h1>
+            </div>
 
-                <div class="text-right flex-shrink-0">
-                    <div class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.14em]">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>Terakhir Diperbarui</span>
-                    </div>
-                    <div class="text-[11px] font-bold text-slate-200 tabular-nums mt-0.5">
-                        UTC+7 &middot; {{ $lastUpdatedDate }} &middot; {{ $lastUpdatedTime }}
-                    </div>
-                </div>
-            </header>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-bold text-slate-300 tabular-nums flex-shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>MPL ID S18 &middot; UTC+7 &middot; {{ $lastUpdatedDate }} &middot; {{ $lastUpdatedTime }}</span>
+            </div>
+        </header>
 
-            <!-- Hero Banner Wrapper (z-20, mt-14 top breathing room so Hirara pop-out clears DASHBOARD) -->
-            <section data-bento-card class="relative z-20 mt-14">
-                <!-- LAYER 1 (z-10): Container Card WITHOUT overflow-hidden so Hirara can pop top & right -->
-                <div class="relative z-10 rounded-[26px] border border-white/15 shadow-[0_24px_54px_-22px_rgba(136,19,55,0.62)]"
+        <!-- BARIS 1: KIRI 8 KOLOM (HERO BANNER 3D POP-OUT) | KANAN 4 KOLOM (STATISTIK TURNAMEN) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch mb-5">
+
+            <!-- KIRI (lg:col-span-8): HERO BANNER REKOMENDASI DRAFT PICK + HIRARA 3D POP-OUT -->
+            <div data-bento-card class="lg:col-span-8 relative h-full min-h-[260px]">
+                <!-- LAYER 1 (z-10): Container Deep Crimson tanpa overflow-hidden -->
+                <div class="relative z-10 h-full rounded-[26px] border border-white/15 shadow-[0_24px_54px_-22px_rgba(136,19,55,0.62)] flex items-center"
                      style="background: linear-gradient(135deg, #520B21 0%, #7C0E2E 52%, #9F1239 100%);">
 
-                    <!-- LAYER 2 (z-20): Hirara 3D Pop-Out (Top -115px & Right +133px free, Bottom clipped at 26px radius) -->
+                    <!-- LAYER 2 (z-20): Hirara 3D Pop-Out (atas & kanan bebas, bawah sejajar 26px radius) -->
                     <div class="pointer-events-none absolute inset-0 z-20"
-                         style="-webkit-clip-path: inset(-180px -90px 0px 0px round 0 0 26px 26px); clip-path: inset(-180px -90px 0px 0px round 0 0 26px 26px);">
+                         style="-webkit-clip-path: inset(-150px -30px 0px 0px round 0 0 26px 26px); clip-path: inset(-150px -30px 0px 0px round 0 0 26px 26px);">
                         <img src="{{ $hiraraRenderAsset }}"
                              alt="Hirara"
-                             class="absolute right-[-133px] top-[-115px] h-[132%] min-h-[calc(100%+115px)] w-auto max-w-none object-contain select-none"
-                             style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 20%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 20%, black 100%); filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));">
+                             class="absolute right-[-36px] top-[-96px] h-[calc(100%+96px)] w-auto max-w-none object-contain select-none"
+                             style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 22%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 22%, black 100%); filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));">
                     </div>
 
-                    <!-- LAYER 3 (z-30): Smooth Feathered Radial Dark Scrim Behind Text Only -->
+                    <!-- LAYER 3 (z-30): Smooth Feathered Radial Dark Scrim -->
                     <div class="pointer-events-none absolute inset-0 z-30 rounded-[26px] overflow-hidden"
-                         style="background: radial-gradient(ellipse 68% 125% at 18% 54%, rgba(14, 6, 14, 0.80) 0%, rgba(14, 6, 14, 0.54) 44%, rgba(14, 6, 14, 0.18) 72%, rgba(14, 6, 14, 0) 100%);"></div>
+                         style="background: radial-gradient(ellipse 68% 125% at 18% 54%, rgba(14, 6, 14, 0.82) 0%, rgba(14, 6, 14, 0.52) 45%, rgba(14, 6, 14, 0.14) 74%, transparent 100%);"></div>
 
                     <!-- LAYER 4 (z-40): Foreground Text & CTAs -->
-                    <div class="relative z-40 p-6 xl:p-7 max-w-[580px] space-y-4">
+                    <div class="relative z-40 p-6 xl:p-7 max-w-[490px] space-y-4">
                         <div class="space-y-1.5">
                             <span class="inline-block text-[10px] font-black uppercase tracking-[0.18em] text-rose-200/90">
                                 Draft Arena &middot; MPL ID S18
                             </span>
-                            <h2 class="text-2xl xl:text-[28px] font-black text-white tracking-tight uppercase leading-tight">
+                            <h2 class="text-2xl xl:text-[26px] font-black text-white tracking-tight uppercase leading-tight">
                                 REKOMENDASI DRAFT PICK
                             </h2>
                             <p class="text-xs sm:text-[13px] font-medium text-rose-100/95 leading-relaxed max-w-md">
@@ -283,243 +211,146 @@
 
                         <div class="flex items-center gap-2.5 flex-wrap pt-1">
                             <a href="{{ route('draft.recommendation') }}"
-                               class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center gap-2 shadow-[0_8px_24px_rgba(0,0,0,0.30)] active:scale-95 transition-all group">
+                               class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center gap-2 active:scale-95 transition-all group">
                                 <span>Mulai Draft</span>
                                 <span class="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
                             </a>
 
                             <a href="{{ route('hero.statistics') }}"
-                               class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[11px] font-extrabold text-white/95 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors">
+                               class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[11px] font-extrabold text-white/95 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors">
                                 <span>Statistik Hero</span>
                                 <span>&rarr;</span>
                             </a>
 
                             <a href="{{ route('matches') }}"
-                               class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[11px] font-extrabold text-white/95 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors">
+                               class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[11px] font-extrabold text-white/95 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors">
                                 <span>Data Turnamen</span>
                                 <span>&rarr;</span>
                             </a>
                         </div>
                     </div>
                 </div>
-            </section>
-        </div>
+            </div>
 
-        <!-- ZONA KIRI + TENGAH BENTO COCKPIT (9 KOLOM) -->
-        <div class="lg:col-span-9 flex flex-col gap-4 min-w-0">
-
-            <!-- KARTU OVERVIEW UTAMA (FOCAL POINT) -->
+            <!-- KANAN (lg:col-span-4): KARTU STATISTIK TURNAMEN (TINGGI 100% SEJAJAR HERO BANNER) -->
             <section data-bento-card
-                     class="bento-overview-card rounded-[28px] p-6 flex flex-col justify-between gap-5 min-w-0">
-
-                <!-- Header Overview + Quick Stats Meta -->
-                <div class="flex items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-lg xl:text-xl font-black text-white tracking-tight uppercase leading-none">
-                            OVERVIEW
+                     class="lg:col-span-4 h-full rounded-[26px] bg-[#111728]/90 border border-white/10 p-6 flex flex-col justify-between min-w-0">
+                <!-- Header -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
+                        <h2 class="text-[11px] font-black text-white uppercase tracking-[0.15em]">
+                            STATISTIK TURNAMEN
                         </h2>
-                        <p class="text-[11px] font-semibold text-slate-400 mt-1">
-                            MetaScout Tournament Cockpit &middot; MPL ID S18
-                        </p>
                     </div>
-                    <span class="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider tabular-nums">
-                        {{ $totalHeroCount }} Hero &middot; {{ $totalGames }} Game
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10">
+                        Arc
                     </span>
                 </div>
 
-                <!-- Visual Proporsi 4 Map Aktif (Interactive Soft Wave + Segmented Bar) -->
-                <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2 text-[11px]">
-                        <span class="font-bold uppercase tracking-wider text-slate-400">Proporsi 4 Map Aktif</span>
-                        <span class="map-prop-readout font-bold text-slate-200 tabular-nums truncate">
-                            Hover segmen map
-                        </span>
-                    </div>
-
-                    <div class="relative pt-1">
-                        <svg viewBox="0 0 400 34" preserveAspectRatio="none" class="w-full h-7 opacity-60 pointer-events-none" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="overviewWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
-                                    <stop offset="35%" stop-color="#34D399" stop-opacity="0.45"/>
-                                    <stop offset="68%" stop-color="#A78BFA" stop-opacity="0.45"/>
-                                    <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.45"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M 0 26 C 50 8, 95 28, 145 14 C 195 2, 240 28, 295 15 C 340 5, 375 22, 400 11 L 400 34 L 0 34 Z"
-                                  fill="url(#overviewWaveGrad)" opacity="0.28"/>
-                            <path d="M 0 26 C 50 8, 95 28, 145 14 C 195 2, 240 28, 295 15 C 340 5, 375 22, 400 11"
-                                  fill="none" stroke="url(#overviewWaveGrad)" stroke-width="2" stroke-linecap="round"/>
+                <!-- Tengah: Grafik Arc Semi-Circle Blue Side vs Red Side -->
+                <div class="py-3 flex flex-col items-center">
+                    <div class="relative w-[170px] h-[96px] flex items-end justify-center">
+                        <svg viewBox="0 0 160 92" class="w-full h-full overflow-visible">
+                            <path d="M 16 80 A 64 64 0 0 1 144 80"
+                                  fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11" stroke-linecap="round"/>
+                            <path d="M 16 80 A 64 64 0 0 1 144 80"
+                                  fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round"
+                                  stroke-dasharray="{{ $deskBlueLen }} {{ round($deskHalfArc + 18, 2) }}"
+                                  stroke-dashoffset="0"
+                                  class="faction-arc-seg text-sky-400"
+                                  data-gauge-group="desktop" data-side="blue"/>
+                            <path d="M 16 80 A 64 64 0 0 1 144 80"
+                                  fill="none" stroke="#F43F5E" stroke-width="11" stroke-linecap="round"
+                                  stroke-dasharray="{{ $deskRedLen }} {{ round($deskHalfArc + 18, 2) }}"
+                                  stroke-dashoffset="-{{ round($deskBlueLen + $deskArcGap, 2) }}"
+                                  class="faction-arc-seg text-rose-500"
+                                  data-gauge-group="desktop" data-side="red"/>
                         </svg>
-
-                        <div class="w-full h-2 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05] -mt-1.5 relative z-10">
-                            @foreach($mapVariants as $idx => $map)
-                                <div class="map-seg-piece h-full cursor-pointer"
-                                     data-map-group="desktop"
-                                     data-map-seg-idx="{{ $idx }}"
-                                     data-map-name="{{ $map['name'] }}"
-                                     data-map-games="{{ $map['games_count'] ?? 0 }}"
-                                     data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}"
-                                     style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"></div>
-                            @endforeach
+                        <div class="pointer-events-none absolute inset-x-0 bottom-1 text-center leading-none">
+                            <span class="faction-readout-pct text-2xl font-black text-white tabular-nums"
+                                  data-gauge-group="desktop"
+                                  data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
+                            <span class="faction-readout-label block text-[9.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-1"
+                                  data-gauge-group="desktop">{{ $defaultFocusLead }}</span>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-                        @foreach($mapVariants as $idx => $map)
-                            <button type="button"
-                                    class="map-seg-legend inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
-                                    data-map-group="desktop"
-                                    data-map-seg-idx="{{ $idx }}"
-                                    data-map-name="{{ $map['name'] }}"
-                                    data-map-games="{{ $map['games_count'] ?? 0 }}"
-                                    data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}">
-                                <span class="w-2 h-2 rounded-full flex-shrink-0 {{ $map['dot_class'] ?? 'bg-rose-400' }}"></span>
-                                <span>{{ $map['name'] }}</span>
-                                <span class="text-slate-500 tabular-nums">({{ $map['games_count'] ?? 0 }})</span>
-                            </button>
-                        @endforeach
+                    <div class="w-full flex items-center justify-center gap-5 pt-2 text-[11px] font-bold">
+                        <button type="button"
+                                class="faction-side-btn inline-flex items-center gap-1.5 text-slate-300 hover:text-sky-300 transition-colors cursor-pointer"
+                                data-gauge-group="desktop" data-side="blue">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                            <span>Blue Side</span>
+                            <span class="text-white font-black tabular-nums" data-count-pct="{{ number_format($bluePct, 1, '.', '') }}">{{ $blueWinLabel }}</span>
+                        </button>
+                        <button type="button"
+                                class="faction-side-btn inline-flex items-center gap-1.5 text-slate-300 hover:text-rose-300 transition-colors cursor-pointer"
+                                data-gauge-group="desktop" data-side="red">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                            <span>Red Side</span>
+                            <span class="text-white font-black tabular-nums" data-count-pct="{{ number_format($redPct, 1, '.', '') }}">{{ $redWinLabel }}</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Bagian Bawah Kartu Overview: 3 Metrik Sejajar -->
-                <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/[0.08] items-end">
-
-                    <!-- Metrik 1: Total Game -->
+                <!-- Bawah: 2 Metrik Sejajar (TOTAL GAME | AVG DURASI) -->
+                <div class="border-t border-white/[0.07] pt-4 grid grid-cols-2 gap-3">
                     <div class="min-w-0">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-1.5">
-                            Total Game
-                        </span>
-                        <div class="flex items-baseline gap-1.5">
-                            <span data-count-int="{{ $totalGames }}"
-                                  class="text-3xl xl:text-[34px] font-black text-white tracking-tight tabular-nums leading-none">{{ $totalGames }}</span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Game</span>
-                        </div>
-                        <p class="text-[10.5px] font-medium text-slate-500 mt-2 truncate">
-                            Dataset MPL ID S18
-                        </p>
+                        <div class="text-xl font-black text-white tabular-nums leading-none" data-count-int="{{ $totalGames }}">{{ $totalGames }}</div>
+                        <div class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 mt-1.5">TOTAL GAME</div>
                     </div>
-
-                    <!-- Metrik 2: Rata-Rata Durasi + Mini Skala Fastest-Longest -->
-                    <div class="min-w-0">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-1.5">
-                            Rata-Rata Durasi
-                        </span>
-                        <div class="flex items-baseline gap-1.5">
-                            <span data-count-time="{{ $avgFormatted }}"
-                                  class="text-3xl xl:text-[34px] font-black text-white tracking-tight tabular-nums leading-none">{{ $avgFormatted }}</span>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">MENIT</span>
-                        </div>
-                        <div class="mt-2.5 space-y-1">
-                            <div class="relative h-2 flex items-center">
-                                <div class="w-full h-1 rounded-full bg-white/[0.09] overflow-hidden">
-                                    <div class="h-full rounded-full bg-gradient-to-r from-sky-400/75 to-rose-500"
-                                         style="width: {{ $avgScalePct }}%;"></div>
-                                </div>
-                                <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#F43F5E] border border-white shadow-[0_0_10px_rgba(244,63,94,0.9)]"
-                                      style="left: {{ $avgScalePct }}%;"></span>
-                            </div>
-                            <div class="flex justify-between text-[9.5px] font-bold text-slate-400 tabular-nums">
-                                <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span>
-                                <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Metrik 3: Map Faction Bias (Grafik Arc SVG Interaktif) -->
-                    <div class="min-w-0 flex items-center justify-between gap-2.5">
-                        <div class="relative w-[108px] h-[66px] flex-shrink-0 flex items-end justify-center">
-                            <svg viewBox="0 0 112 66" class="w-full h-full overflow-visible">
-                                <path d="M 12 56 A 44 44 0 0 1 100 56"
-                                      fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" stroke-linecap="round"/>
-                                <path d="M 12 56 A 44 44 0 0 1 100 56"
-                                      fill="none" stroke="#38BDF8" stroke-width="9" stroke-linecap="round"
-                                      stroke-dasharray="{{ $deskBlueLen }} {{ round($deskHalfArc + 16, 2) }}"
-                                      stroke-dashoffset="0"
-                                      class="faction-arc-seg text-sky-400"
-                                      data-gauge-group="desktop" data-side="blue"/>
-                                <path d="M 12 56 A 44 44 0 0 1 100 56"
-                                      fill="none" stroke="#F43F5E" stroke-width="9" stroke-linecap="round"
-                                      stroke-dasharray="{{ $deskRedLen }} {{ round($deskHalfArc + 16, 2) }}"
-                                      stroke-dashoffset="-{{ round($deskBlueLen + $deskArcGap, 2) }}"
-                                      class="faction-arc-seg text-rose-500"
-                                      data-gauge-group="desktop" data-side="red"/>
-                            </svg>
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0.5 text-center leading-none">
-                                <span class="faction-readout-pct text-xs font-black text-white tabular-nums"
-                                      data-gauge-group="desktop"
-                                      data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
-                                <span class="faction-readout-label block text-[8.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-0.5"
-                                      data-gauge-group="desktop">{{ $defaultFocusText }} {{ $defaultFocusWins }}W</span>
-                            </div>
-                        </div>
-
-                        <div class="min-w-0 flex-1 space-y-1.5 text-[10px]">
-                            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block">Faction Bias</span>
-                            <button type="button"
-                                    class="faction-side-btn w-full flex items-center justify-between gap-1 text-left hover:text-sky-300 transition-colors cursor-pointer"
-                                    data-gauge-group="desktop" data-side="blue">
-                                <span class="inline-flex items-center gap-1 font-bold text-slate-300">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Blue
-                                </span>
-                                <span class="font-black text-white tabular-nums" data-count-pct="{{ number_format($bluePct, 1, '.', '') }}">{{ $blueWinLabel }}</span>
-                            </button>
-                            <button type="button"
-                                    class="faction-side-btn w-full flex items-center justify-between gap-1 text-left hover:text-rose-300 transition-colors cursor-pointer"
-                                    data-gauge-group="desktop" data-side="red">
-                                <span class="inline-flex items-center gap-1 font-bold text-slate-300">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Red
-                                </span>
-                                <span class="font-black text-white tabular-nums" data-count-pct="{{ number_format($redPct, 1, '.', '') }}">{{ $redWinLabel }}</span>
-                            </button>
+                    <div class="min-w-0 text-right">
+                        <div class="text-xl font-black text-white tabular-nums leading-none" data-count-time="{{ $avgFormatted }}">{{ $avgFormatted }}</div>
+                        <div class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 mt-1.5">AVG DURASI</div>
+                        <div class="text-[9px] font-semibold text-slate-500 tabular-nums mt-0.5">
+                            <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span> &ndash; <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
                         </div>
                     </div>
                 </div>
             </section>
+        </div>
 
-            <!-- ZONA BAWAH: 3 KARTU GRAFIK BATANG TOP 5 SEJAJAR + FOOTER DINAMIS -->
-            <div class="flex-1 flex flex-col justify-between gap-3.5">
-                <div class="grid grid-cols-3 gap-4 items-stretch flex-1">
+        <!-- BARIS 2: KIRI 8 KOLOM (1 KARTU TOP 5 META DENGAN TOGGLE) | KANAN 4 KOLOM (KARTU MAP) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
-                    <!-- Kartu 1: Top 5 Most Banned (Crimson) -->
-                    <div data-bento-card class="bento-surface rounded-[24px] p-4 xl:p-5 flex flex-col justify-between min-w-0">
-                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                            <h3 class="text-[11px] font-black uppercase tracking-[0.12em] text-white truncate">
-                                Top 5 Most Banned
-                            </h3>
-                            <span class="w-2 h-2 rounded-full bg-[#F43F5E] shadow-[0_0_8px_rgba(244,63,94,0.85)] flex-shrink-0"></span>
+            <!-- KIRI (lg:col-span-8): 1 KARTU TOP 5 META TURNAMEN DENGAN TOGGLE -->
+            <section data-bento-card
+                     class="lg:col-span-8 h-full rounded-[26px] bg-[#111728]/90 border border-white/10 p-6 flex flex-col justify-between min-w-0">
+                <div>
+                    <!-- Header Kartu: Judul Kiri + 1 Baris Toggle Kanan -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
+                            <h2 class="text-xs font-black text-white uppercase tracking-[0.15em]">
+                                TOP 5 META TURNAMEN
+                            </h2>
                         </div>
-                        <div id="desktopBarBanned" class="pt-4 flex-1 flex flex-col justify-end"></div>
+
+                        <div class="inline-flex items-center rounded-xl bg-white/[0.04] border border-white/[0.08] p-1 gap-1 self-start sm:self-auto">
+                            <button type="button" data-desk-tab="banned"
+                                    class="desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold bg-[#9F1239] text-white transition-colors cursor-pointer">
+                                Most Banned
+                            </button>
+                            <button type="button" data-desk-tab="picked"
+                                    class="desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-colors cursor-pointer">
+                                Most Picked
+                            </button>
+                            <button type="button" data-desk-tab="winrate"
+                                    class="desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-colors cursor-pointer">
+                                Win Rate
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Kartu 2: Top 5 Most Picked (Sky/Blue) -->
-                    <div data-bento-card class="bento-surface rounded-[24px] p-4 xl:p-5 flex flex-col justify-between min-w-0">
-                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                            <h3 class="text-[11px] font-black uppercase tracking-[0.12em] text-white truncate">
-                                Top 5 Most Picked
-                            </h3>
-                            <span class="w-2 h-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_rgba(56,189,248,0.85)] flex-shrink-0"></span>
-                        </div>
-                        <div id="desktopBarPicked" class="pt-4 flex-1 flex flex-col justify-end"></div>
-                    </div>
-
-                    <!-- Kartu 3: Top 5 Win Rate (Emerald) -->
-                    <div data-bento-card class="bento-surface rounded-[24px] p-4 xl:p-5 flex flex-col justify-between min-w-0">
-                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                            <h3 class="text-[11px] font-black uppercase tracking-[0.12em] text-white truncate">
-                                Top 5 Win Rate
-                            </h3>
-                            <span class="w-2 h-2 rounded-full bg-[#10B981] shadow-[0_0_8px_rgba(16,185,129,0.85)] flex-shrink-0"></span>
-                        </div>
-                        <div id="desktopBarWinrate" class="pt-4 flex-1 flex flex-col justify-end"></div>
-                    </div>
-
+                    <!-- Area Grafik 5 Batang Kapsul Vertikal Ramping -->
+                    <div id="desktopBarStage" class="pt-7 pb-2"></div>
                 </div>
 
-                <!-- Dynamic Footer Bar Below 3 Top-5 Cards -->
-                <div class="px-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <!-- Footer Dinamis -->
+                <div class="border-t border-white/[0.08] pt-4 mt-4 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     <span class="tabular-nums">
-                        Menampilkan <strong class="text-white" data-count-int="{{ $allThreeUniqueTopCount }}">{{ $allThreeUniqueTopCount }}</strong> dari <strong class="text-white" data-count-int="{{ $totalHeroCount }}">{{ $totalHeroCount }}</strong> hero
+                        Menampilkan <strong id="desktopMetaVisibleCount" class="text-white">5</strong> dari <strong class="text-white" data-count-int="{{ $totalHeroCount }}">{{ $totalHeroCount }}</strong> hero
                     </span>
                     <a href="{{ route('hero.statistics') }}"
                        class="text-rose-400 hover:text-rose-300 font-extrabold inline-flex items-center gap-1.5 transition-colors">
@@ -527,78 +358,86 @@
                         <span>&rarr;</span>
                     </a>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <!-- ZONA KANAN PENUH (FULL-HEIGHT RIGHT RAIL - 3 KOLOM): PANEL MAP -->
-        <aside data-bento-card
-               class="lg:col-span-3 bento-surface rounded-[28px] p-5 flex flex-col min-w-0 h-full">
-            <div class="pb-3.5 border-b border-white/[0.08] flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
-                <h2 data-gsap-words="scroll" class="text-xs font-black text-white uppercase tracking-[0.16em]">
-                    MAP
-                </h2>
-            </div>
+            <!-- KANAN (lg:col-span-4): KARTU MAP (TINGGI 100% SEJAJAR TOP 5 META) -->
+            <aside data-bento-card
+                   class="lg:col-span-4 h-full rounded-[26px] bg-[#111728]/90 border border-white/10 p-6 flex flex-col justify-between min-w-0">
+                <div class="pb-3.5 border-b border-white/[0.08] flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
+                    <h2 class="text-xs font-black text-white uppercase tracking-[0.16em]">
+                        MAP
+                    </h2>
+                </div>
 
-            <div class="flex-1 flex flex-col justify-between divide-y divide-white/[0.07] pt-1">
-                @foreach($mapVariants as $map)
-                    <div class="py-3.5 flex-1 flex items-center gap-3 min-w-0 hover:bg-white/[0.025] -mx-2 px-2 rounded-xl transition-colors">
-                        <img src="{{ $map['image'] }}"
-                             alt="{{ $map['name'] }}"
-                             class="w-11 h-11 rounded-xl object-cover border border-white/10 flex-shrink-0"
-                             onerror="this.onerror=null; this.src='/images/maps/healing_turtle.webp';">
-                        <div class="min-w-0 flex-1">
-                            <h3 class="text-xs font-extrabold text-white tracking-tight truncate">
-                                {{ $map['name'] }}
-                            </h3>
-                            <p class="text-[11px] text-slate-400 font-medium leading-snug mt-0.5 line-clamp-3">
-                                {{ $map['desc'] }}
-                            </p>
+                <div class="flex-1 flex flex-col justify-between divide-y divide-white/[0.07] pt-1">
+                    @foreach($mapVariants as $map)
+                        <div class="py-3.5 flex-1 flex items-center gap-3.5 min-w-0 hover:bg-white/[0.025] -mx-2 px-2 rounded-xl transition-colors">
+                            <img src="{{ $map['image'] }}"
+                                 alt="{{ $map['name'] }}"
+                                 class="w-12 h-12 rounded-xl object-cover border border-white/10 flex-shrink-0"
+                                 onerror="this.onerror=null; this.src='/images/maps/healing_turtle.webp';">
+                            <div class="min-w-0 flex-1">
+                                <h3 class="text-xs font-extrabold text-white tracking-tight truncate">
+                                    {{ $map['name'] }}
+                                </h3>
+                                <p class="text-[11px] text-slate-400 font-medium leading-snug mt-0.5 line-clamp-2">
+                                    {{ $map['desc'] }}
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                @endforeach
-            </div>
-        </aside>
+                    @endforeach
+                </div>
+            </aside>
+        </div>
 
     </div>
 
     <!-- =================================================================== -->
-    <!-- MOBILE LAYOUT (< lg): FULL-BLEED 4-LAYER HIRARA HEADER + BENTO      -->
+    <!-- MOBILE LAYOUT (< lg): KARTU TERPISAH DI ATAS KANVAS GELAP #0B0E17   -->
     <!-- =================================================================== -->
-    <div id="mobileBentoDashboard" class="lg:hidden space-y-3.5">
+    <div id="mobileBentoDashboard" class="lg:hidden px-1 space-y-4">
 
-        <!-- 1. Unified Full-Bleed Deep Crimson Header + 4-Layer Hirara -->
-        <section class="mobile-crimson-header-bleed relative rounded-b-[28px] overflow-hidden px-5 pb-6">
-            <!-- LAYER 1 (z-10): Deep Crimson Gradient Base (via .mobile-crimson-header-bleed) -->
-            <div class="pointer-events-none absolute inset-0 z-10" aria-hidden="true"></div>
-
-            <!-- LAYER 2 (z-20): Large Hirara PNG on Right + Fade Mask on Left Edge -->
-            <div class="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-b-[28px]" aria-hidden="true">
-                <img src="{{ $hiraraRenderAsset }}"
-                     alt="Hirara"
-                     class="absolute right-[-32px] bottom-[-14%] h-[150%] w-auto max-w-none object-contain select-none"
-                     style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 28%, black 100%); mask-image: linear-gradient(to right, transparent 0%, black 28%, black 100%);">
+        <!-- Header Atas Mobile Ringkas (pr-14 clears top-right floating burger) -->
+        <header data-bento-card class="pr-14 pt-0.5">
+            <div class="text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-rose-400">
+                METASCOUT
             </div>
+            <div class="flex items-baseline justify-between gap-2 flex-wrap mt-0.5">
+                <h1 class="text-2xl font-black text-white tracking-tight uppercase leading-none">
+                    DASHBOARD
+                </h1>
+                <span class="text-[10px] font-semibold text-slate-400 tabular-nums">
+                    {{ $lastUpdatedDate }}
+                </span>
+            </div>
+        </header>
 
-            <!-- LAYER 3 (z-30): Smooth Feathered Dark Scrim on Left (~92% fading smoothly to transparent) -->
-            <div class="pointer-events-none absolute inset-0 z-30 rounded-b-[28px] overflow-hidden"
-                 style="background: radial-gradient(ellipse 85% 115% at 12% 58%, rgba(11, 14, 23, 0.92) 0%, rgba(14, 6, 14, 0.72) 45%, rgba(14, 6, 14, 0.28) 74%, rgba(14, 6, 14, 0) 100%);"
-                 aria-hidden="true"></div>
+        <!-- 1. Kartu Hero Crimson Terpisah (rounded-[24px] mt-8) + Hirara 3D Pop-Out -->
+        <section data-bento-card class="relative mt-8">
+            <!-- LAYER 1 (z-10): Kotak Kartu Crimson (tanpa overflow-hidden agar Hirara mencuat ke atas) -->
+            <div class="relative z-10 rounded-[24px] border border-white/15 shadow-[0_20px_44px_-18px_rgba(136,19,55,0.60)]"
+                 style="background: linear-gradient(135deg, #520B21 0%, #7C0E2E 52%, #9F1239 100%);">
 
-            <!-- LAYER 4 (z-40): Foreground Text, Update Badge (pr-14 clears top-right floating burger) & White CTA -->
-            <div data-bento-card class="relative z-40 space-y-4">
-                <div class="flex items-center justify-between gap-2 pt-0.5 pr-14 flex-wrap">
-                    <h1 class="text-2xl font-black text-white tracking-tight uppercase leading-none">
-                        DASHBOARD
-                    </h1>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/30 border border-white/15 text-[10px] font-bold text-rose-100 tabular-nums">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>{{ $lastUpdatedDate }}</span>
-                    </div>
+                <!-- LAYER 2 (z-20): Hirara Pop-Out Atas Kanan + Fade Mask Kiri -->
+                <div class="pointer-events-none absolute inset-0 z-20"
+                     style="-webkit-clip-path: inset(-90px 0px 0px 0px round 0 0 24px 24px); clip-path: inset(-90px 0px 0px 0px round 0 0 24px 24px);">
+                    <img src="{{ $hiraraRenderAsset }}"
+                         alt="Hirara"
+                         class="absolute right-[-22px] top-[-54px] h-[calc(100%+54px)] w-auto max-w-none object-contain select-none"
+                         style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 14%, black 30%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 14%, black 30%, black 100%);">
                 </div>
 
-                <div class="pt-2 border-t border-white/15 space-y-3.5 max-w-[85%]">
+                <!-- LAYER 3 (z-30): Feathered Dark Scrim Kiri -->
+                <div class="pointer-events-none absolute inset-0 z-30 rounded-[24px] overflow-hidden"
+                     style="background: radial-gradient(ellipse 84% 118% at 14% 56%, rgba(11, 14, 23, 0.90) 0%, rgba(14, 6, 14, 0.68) 46%, rgba(14, 6, 14, 0.24) 75%, transparent 100%);"></div>
+
+                <!-- LAYER 4 (z-40): Teks & CTA Putih Solid -->
+                <div class="relative z-40 p-5 max-w-[78%] space-y-3.5">
                     <div>
+                        <span class="text-[9.5px] font-black uppercase tracking-[0.16em] text-rose-200/90 block mb-1">
+                            Draft Arena
+                        </span>
                         <h2 class="text-lg font-black text-white tracking-tight uppercase leading-snug">
                             REKOMENDASI DRAFT PICK
                         </h2>
@@ -609,7 +448,7 @@
 
                     <div>
                         <a href="{{ route('draft.recommendation') }}"
-                           class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(0,0,0,0.30)] active:scale-95 transition-all">
+                           class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center justify-center gap-2 active:scale-95 transition-all">
                             <span>Mulai Draft</span>
                             <span>&rarr;</span>
                         </a>
@@ -618,99 +457,71 @@
             </div>
         </section>
 
-        <!-- 2. Dua Kartu Akses Cepat Sejajar di Atas Kanvas Gelap (#0B0E17) -->
+        <!-- 2. Dua Tile Akses Cepat Sejajar -->
         <div class="grid grid-cols-2 gap-3">
             <a href="{{ route('hero.statistics') }}"
                data-bento-card
-               class="bento-slate-glass rounded-2xl p-3.5 flex items-center justify-between gap-2.5 hover:border-rose-400/35 transition-colors group">
+               class="bento-slate-glass rounded-2xl p-3.5 flex items-center justify-between gap-2 hover:border-rose-400/35 transition-colors group">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/10 text-rose-400 flex items-center justify-center flex-shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A2.25 2.25 0 013 18.75v-5.625zM16.5 7.5V18.75m0 0A2.25 2.25 0 0114.25 21h-2.25a2.25 2.25 0 01-2.25-2.25V9.75m6 9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-2.25a2.25 2.25 0 00-2.25 2.25v1.5m6 0v7.5"/>
                         </svg>
                     </span>
-                    <span class="text-xs font-extrabold text-white tracking-tight leading-tight">
-                        Statistik Hero
-                    </span>
+                    <span class="text-xs font-extrabold text-white tracking-tight leading-tight">Statistik Hero</span>
                 </div>
-                <span class="text-slate-400 group-hover:text-white text-base font-bold leading-none flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">&rsaquo;</span>
+                <span class="text-slate-400 text-base font-bold leading-none flex-shrink-0">&rsaquo;</span>
             </a>
 
             <a href="{{ route('matches') }}"
                data-bento-card
-               class="bento-slate-glass rounded-2xl p-3.5 flex items-center justify-between gap-2.5 hover:border-rose-400/35 transition-colors group">
+               class="bento-slate-glass rounded-2xl p-3.5 flex items-center justify-between gap-2 hover:border-rose-400/35 transition-colors group">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/10 text-sky-400 flex items-center justify-center flex-shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.003 0H9.497m5.003 0a3 3 0 002.993-2.658L18 7.5H6l.507 5.217A3 3 0 009.497 15.375m7.5-7.875v-1.5a2.25 2.25 0 00-2.25-2.25h-5.25a2.25 2.25 0 00-2.25 2.25v1.5m9.75 0H4.5"/>
                         </svg>
                     </span>
-                    <span class="text-xs font-extrabold text-white tracking-tight leading-tight">
-                        Data Turnamen
-                    </span>
+                    <span class="text-xs font-extrabold text-white tracking-tight leading-tight">Data Turnamen</span>
                 </div>
-                <span class="text-slate-400 group-hover:text-white text-base font-bold leading-none flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">&rsaquo;</span>
+                <span class="text-slate-400 text-base font-bold leading-none flex-shrink-0">&rsaquo;</span>
             </a>
         </div>
 
-        <!-- 3. Bento 2 Kolom Berdampingan (Total Game | Durasi Match) -->
+        <!-- 3. Bento 2 Kolom (Total Game | Durasi Match) -->
         <div class="grid grid-cols-2 gap-3 items-stretch">
-            <!-- Kiri: Total Game + Mini Bar Proporsi 4 Map -->
-            <div data-bento-card class="bento-surface rounded-2xl p-3.5 flex flex-col justify-between gap-3 min-w-0">
-                <div>
-                    <span class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400 block">Total Game</span>
-                    <div class="flex items-baseline gap-1 mt-1">
-                        <span data-count-int="{{ $totalGames }}"
-                              class="text-2xl font-black text-white tabular-nums leading-none">{{ $totalGames }}</span>
-                        <span class="text-[9.5px] font-bold text-slate-400 uppercase">S18</span>
-                    </div>
+            <div data-bento-card class="cockpit-card rounded-2xl p-4 flex flex-col justify-between gap-2.5 min-w-0">
+                <span class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400 block">Total Game</span>
+                <div class="flex items-baseline gap-1.5">
+                    <span data-count-int="{{ $totalGames }}"
+                          class="text-2xl font-black text-white tabular-nums leading-none">{{ $totalGames }}</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">S18</span>
                 </div>
-                <div class="space-y-1.5">
-                    <div class="w-full h-1.5 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05]">
-                        @foreach($mapVariants as $idx => $map)
-                            <div class="h-full"
-                                 style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"></div>
-                        @endforeach
-                    </div>
-                    <div class="flex items-center justify-between text-[9px] font-bold text-slate-400 tabular-nums">
-                        <span>4 Map Aktif</span>
-                        <span>100%</span>
-                    </div>
+                <div class="w-full h-1.5 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05]">
+                    @foreach($mapVariants as $map)
+                        <div class="h-full" style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"></div>
+                    @endforeach
                 </div>
             </div>
 
-            <!-- Kanan: Durasi Match + Mini Range Fastest - Longest -->
-            <div data-bento-card class="bento-surface rounded-2xl p-3.5 flex flex-col justify-between gap-3 min-w-0">
-                <div>
-                    <span class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400 block">Durasi Match</span>
-                    <div class="flex items-baseline gap-1 mt-1">
-                        <span data-count-time="{{ $avgFormatted }}"
-                              class="text-2xl font-black text-white tabular-nums leading-none">{{ $avgFormatted }}</span>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase">MIN</span>
-                    </div>
+            <div data-bento-card class="cockpit-card rounded-2xl p-4 flex flex-col justify-between gap-2.5 min-w-0">
+                <span class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400 block">Durasi Match</span>
+                <div class="flex items-baseline gap-1">
+                    <span data-count-time="{{ $avgFormatted }}"
+                          class="text-2xl font-black text-white tabular-nums leading-none">{{ $avgFormatted }}</span>
+                    <span class="text-[9.5px] font-bold text-slate-400 uppercase">MIN</span>
                 </div>
-                <div class="space-y-1.5">
-                    <div class="relative h-2 flex items-center">
-                        <div class="w-full h-1 rounded-full bg-white/[0.08] overflow-hidden">
-                            <div class="h-full rounded-full bg-gradient-to-r from-sky-400/75 to-rose-500"
-                                 style="width: {{ $avgScalePct }}%;"></div>
-                        </div>
-                        <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#F43F5E] border border-white shadow-[0_0_8px_rgba(244,63,94,0.9)]"
-                              style="left: {{ $avgScalePct }}%;"></span>
-                    </div>
-                    <div class="flex items-center justify-between text-[9px] font-bold text-slate-400 tabular-nums">
-                        <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span>
-                        <span>&ndash;</span>
-                        <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
-                    </div>
+                <div class="flex items-center justify-between text-[9.5px] font-bold text-slate-400 tabular-nums">
+                    <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span>
+                    <span>&ndash;</span>
+                    <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
                 </div>
             </div>
         </div>
 
-        <!-- 4. Kartu Map Faction Bias (Grafik Arc di Kiri + Blue vs Red di Kanan) -->
-        <div data-bento-card class="bento-surface rounded-2xl p-4">
+        <!-- 4. Kartu MAP FACTION BIAS (Arc Kiri + Blue vs Red Kanan) -->
+        <div data-bento-card class="cockpit-card rounded-2xl p-4">
             <div class="flex items-center justify-between gap-4">
-                <!-- Kiri: Arc Semi-Circle SVG -->
                 <div class="relative w-[132px] h-[78px] flex-shrink-0 flex items-end justify-center">
                     <svg viewBox="0 0 140 80" class="w-full h-full overflow-visible">
                         <path d="M 14 70 A 56 56 0 0 1 126 70"
@@ -733,14 +544,13 @@
                               data-gauge-group="mobile"
                               data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
                         <span class="faction-readout-label block text-[8.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-0.5"
-                              data-gauge-group="mobile">{{ $defaultFocusText }} &middot; {{ $defaultFocusWins }}W</span>
+                              data-gauge-group="mobile">{{ $defaultFocusLead }}</span>
                     </div>
                 </div>
 
-                <!-- Kanan: Rincian Blue Side vs Red Side -->
                 <div class="flex-1 min-w-0 space-y-2">
                     <span class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400 block">
-                        Map Faction Bias
+                        MAP FACTION BIAS
                     </span>
                     <button type="button"
                             class="faction-side-btn w-full flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.07] text-left cursor-pointer"
@@ -768,14 +578,12 @@
             </div>
         </div>
 
-        <!-- 5. Kartu Top 5 Meta (1 Baris Tab Filter + Batang Kapsul Ber-Track) -->
-        <div data-bento-card class="bento-surface rounded-2xl p-4 pb-5">
+        <!-- 5. Kartu TOP 5 META TURNAMEN (Toggle 1 Baris + 5 Batang Kapsul + Footer) -->
+        <div data-bento-card class="cockpit-card rounded-2xl p-4 pb-5">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                <h2 class="text-xs font-black text-white uppercase tracking-[0.12em]">Top 5 Meta</h2>
-                <span class="text-[10px] font-bold text-slate-400">Tap batang</span>
+                <h2 class="text-xs font-black text-white uppercase tracking-[0.12em]">TOP 5 META TURNAMEN</h2>
             </div>
 
-            <!-- 1 Row Tab Filter -->
             <div class="grid grid-cols-3 gap-1.5 mt-3 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
                 <button type="button" data-mobile-tab="banned"
                         class="mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold bg-[#9F1239] text-white transition-colors cursor-pointer">
@@ -791,7 +599,7 @@
                 </button>
             </div>
 
-            <div id="mobileBarStage" class="pt-4 pb-2"></div>
+            <div id="mobileBarStage" class="pt-5 pb-2"></div>
 
             <div class="pt-3 mt-3 border-t border-white/[0.07] flex items-center justify-between gap-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
                 <span class="tabular-nums">
@@ -804,8 +612,8 @@
             </div>
         </div>
 
-        <!-- 6. Kartu MAP (4 Map Bersih tanpa AKTIF & tanpa baris meta) -->
-        <div data-bento-card class="bento-surface rounded-2xl p-4">
+        <!-- 6. Kartu MAP (4 Map Bersih) -->
+        <div data-bento-card class="cockpit-card rounded-2xl p-4">
             <div class="pb-3 border-b border-white/[0.08] flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
                 <h2 class="text-xs font-black text-white uppercase tracking-[0.14em]">MAP</h2>
@@ -834,10 +642,10 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- ADMIN CALLOUT STRIP (PRESERVES ACCESS REQUEST MODAL & LOGIN)        -->
+    <!-- ADMIN CALLOUT STRIP                                                 -->
     <!-- =================================================================== -->
     <section data-bento-card
-             class="bento-surface rounded-2xl px-4 py-3.5 sm:px-5 flex items-center justify-between flex-wrap gap-3">
+             class="cockpit-card rounded-2xl px-4 py-3.5 sm:px-5 flex items-center justify-between flex-wrap gap-3">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-400/25 text-rose-400 flex items-center justify-center flex-shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1014,38 +822,10 @@
     document.addEventListener('DOMContentLoaded', () => {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // 1. Segmented Map Proportion Hover / Tap
-        const segPieces = Array.from(document.querySelectorAll('.map-seg-piece'));
-        const segLegends = Array.from(document.querySelectorAll('.map-seg-legend'));
-        const readoutEl = document.querySelector('.map-prop-readout');
-
-        const highlightMapSeg = (targetIdx) => {
-            if (targetIdx === null) {
-                segPieces.forEach((p) => p.classList.remove('is-dimmed', 'is-focused'));
-                if (readoutEl) readoutEl.textContent = 'Hover segmen map';
-                return;
-            }
-            segPieces.forEach((p) => {
-                const match = p.dataset.mapSegIdx === targetIdx;
-                p.classList.toggle('is-dimmed', !match);
-                p.classList.toggle('is-focused', match);
-                if (match && readoutEl) {
-                    readoutEl.textContent = p.dataset.mapName + ': ' + p.dataset.mapGames + ' game (' + p.dataset.mapPct + '%)';
-                }
-            });
-        };
-
-        [...segPieces, ...segLegends].forEach((el) => {
-            const idx = el.dataset.mapSegIdx;
-            el.addEventListener('mouseenter', () => highlightMapSeg(idx));
-            el.addEventListener('mouseleave', () => highlightMapSeg(null));
-            el.addEventListener('click', () => highlightMapSeg(idx));
-        });
-
-        // 2. Interactive Arc SVG Gauge (Desktop & Mobile)
+        // 1. Interactive Arc SVG Gauge (Desktop & Mobile)
         const factionStats = {
-            blue: { pct: @json($blueWinLabel), wins: @json($blueCount), shortLabel: 'BLUE', colorClass: 'text-sky-400' },
-            red:  { pct: @json($redWinLabel),  wins: @json($redCount),  shortLabel: 'RED',  colorClass: 'text-rose-400' },
+            blue: { pct: @json($blueWinLabel), wins: @json($blueCount), lead: 'BLUE LEAD', colorClass: 'text-sky-400' },
+            red:  { pct: @json($redWinLabel),  wins: @json($redCount),  lead: 'RED LEAD',  colorClass: 'text-rose-400' },
         };
         const defaultFactionSide = @json($defaultFocusSide);
 
@@ -1056,12 +836,12 @@
             const lblEl = document.querySelector('.faction-readout-label[data-gauge-group="' + group + '"]');
             if (pctEl && lblEl && info) {
                 pctEl.textContent = info.pct;
-                lblEl.textContent = (group === 'mobile' ? info.shortLabel + ' · ' + info.wins + 'W' : info.shortLabel + ' ' + info.wins + 'W');
-                lblEl.className = 'faction-readout-label block text-[8.5px] font-extrabold uppercase tracking-wider mt-0.5 ' + info.colorClass;
+                lblEl.textContent = side ? (info.lead + ' (' + info.wins + 'W)') : info.lead;
+                lblEl.className = 'faction-readout-label block text-[8.5px] sm:text-[9.5px] font-extrabold uppercase tracking-wider mt-1 ' + info.colorClass;
             }
-            const baseStroke = group === 'mobile' ? '11' : '9';
-            const activeStroke = group === 'mobile' ? '14' : '12';
-            const dimStroke = group === 'mobile' ? '9' : '7.5';
+            const baseStroke = '11';
+            const activeStroke = '14';
+            const dimStroke = '9';
             document.querySelectorAll('.faction-arc-seg[data-gauge-group="' + group + '"]').forEach((seg) => {
                 if (!side) {
                     seg.classList.remove('is-dimmed', 'is-active');
@@ -1083,11 +863,16 @@
             el.addEventListener('click', () => setFactionGroupFocus(group, side));
         });
 
-        // 3. Slim Capsule Vertical Bar Charts + Liquid Glass Tooltip
+        // 2. Slim Capsule Vertical Bar Charts (Desktop Single Card Toggle + Mobile Toggle)
         const chartDatasets = {
             banned:  @json($topBannedHeroes),
             picked:  @json($topPickedHeroes),
             winrate: @json($topWinRateHeroes),
+        };
+        const chartConfig = {
+            banned:  { key: 'ban_num',  grad: 'linear-gradient(180deg, #FB7185 0%, #F43F5E 55%, #9F1239 100%)', cls: 'text-rose-400',    tabCls: 'bg-[#9F1239] text-white' },
+            picked:  { key: 'pick_num', grad: 'linear-gradient(180deg, #7DD3FC 0%, #38BDF8 55%, #0284C7 100%)', cls: 'text-sky-400',     tabCls: 'bg-sky-600 text-white' },
+            winrate: { key: 'win_num',  grad: 'linear-gradient(180deg, #6EE7B7 0%, #10B981 55%, #047857 100%)', cls: 'text-emerald-400', tabCls: 'bg-emerald-600 text-white' },
         };
 
         const tooltip = document.getElementById('metaChartTooltip');
@@ -1154,12 +939,12 @@
             });
         };
 
-        const renderCapsuleChart = (container, items, metricKey, fillGradient, pctColorClass, trackHeightClass) => {
+        const renderCapsuleChart = (container, items, metricKey, fillGradient, pctColorClass, barWidthClass, trackHeightClass, showRole) => {
             if (!container) return;
             container.replaceChildren();
 
             const grid = document.createElement('div');
-            grid.className = 'grid grid-cols-5 gap-1.5 sm:gap-2 items-end';
+            grid.className = 'grid grid-cols-5 gap-2 sm:gap-4 items-end';
 
             const maxVal = Math.max(20, ...items.map((h) => Number(h[metricKey] || 0)));
 
@@ -1172,11 +957,11 @@
                 attachBarTooltip(col, hero);
 
                 const pctLabel = document.createElement('span');
-                pctLabel.className = 'text-[9.5px] xl:text-[10px] font-black tabular-nums mb-1.5 ' + pctColorClass;
+                pctLabel.className = 'text-[10.5px] sm:text-xs font-black tabular-nums mb-2 ' + pctColorClass;
                 pctLabel.textContent = rawVal.toFixed(1) + '%';
 
                 const track = document.createElement('div');
-                track.className = 'w-2.5 sm:w-3 ' + trackHeightClass + ' rounded-full bg-white/[0.06] p-px flex items-end overflow-hidden';
+                track.className = barWidthClass + ' ' + trackHeightClass + ' rounded-full bg-white/[0.06] p-px flex items-end overflow-hidden';
 
                 const fill = document.createElement('div');
                 fill.className = 'capsule-bar-fill w-full rounded-full';
@@ -1188,27 +973,35 @@
                 const avatar = document.createElement('img');
                 avatar.src = hero.portrait || '';
                 avatar.alt = hero.name || '';
-                avatar.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-white/15 mt-2 flex-shrink-0';
+                avatar.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-white/15 mt-2.5 flex-shrink-0';
                 avatar.onerror = () => {
                     avatar.onerror = null;
                     avatar.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(hero.name || 'H') + '&background=700B1A&color=fff';
                 };
 
                 const nm = document.createElement('span');
-                nm.className = 'text-[9.5px] xl:text-[10px] font-bold text-slate-200 truncate w-full mt-1 leading-tight';
+                nm.className = 'text-[10.5px] sm:text-[11px] font-extrabold text-white truncate w-full mt-1.5 leading-tight';
                 nm.textContent = hero.name || '';
 
                 col.appendChild(pctLabel);
                 col.appendChild(track);
                 col.appendChild(avatar);
                 col.appendChild(nm);
+
+                if (showRole) {
+                    const rl = document.createElement('span');
+                    rl.className = 'text-[9px] font-bold uppercase tracking-wider text-slate-500 truncate w-full mt-0.5';
+                    rl.textContent = hero.role || '';
+                    col.appendChild(rl);
+                }
+
                 grid.appendChild(col);
 
                 if (!prefersReducedMotion) {
                     requestAnimationFrame(() => {
                         window.setTimeout(() => {
                             fill.style.height = pctH.toFixed(1) + '%';
-                        }, 90 + (idx * 55));
+                        }, 80 + (idx * 50));
                     });
                 }
             });
@@ -1216,56 +1009,53 @@
             container.appendChild(grid);
         };
 
-        // Render all 3 Desktop Capsule Charts simultaneously
-        renderCapsuleChart(
-            document.getElementById('desktopBarBanned'),
-            chartDatasets.banned,
-            'ban_num',
-            'linear-gradient(180deg, #FB7185 0%, #F43F5E 55%, #9F1239 100%)',
-            'text-rose-400',
-            'h-36 xl:h-40'
-        );
-        renderCapsuleChart(
-            document.getElementById('desktopBarPicked'),
-            chartDatasets.picked,
-            'pick_num',
-            'linear-gradient(180deg, #7DD3FC 0%, #38BDF8 55%, #0284C7 100%)',
-            'text-sky-400',
-            'h-36 xl:h-40'
-        );
-        renderCapsuleChart(
-            document.getElementById('desktopBarWinrate'),
-            chartDatasets.winrate,
-            'win_num',
-            'linear-gradient(180deg, #6EE7B7 0%, #10B981 55%, #047857 100%)',
-            'text-emerald-400',
-            'h-36 xl:h-40'
-        );
+        // Desktop Top 5 Single Card Toggle
+        const desktopStage = document.getElementById('desktopBarStage');
+        const desktopVisibleEl = document.getElementById('desktopMetaVisibleCount');
+        const desktopTabs = Array.from(document.querySelectorAll('.desk-meta-tab'));
 
-        // Mobile Tabbed Capsule Chart (Most Banned | Most Picked | Win Rate)
+        const renderDesktopTab = (tabKey) => {
+            const items = chartDatasets[tabKey] || [];
+            const cfg = chartConfig[tabKey] || chartConfig.banned;
+            renderCapsuleChart(desktopStage, items, cfg.key, cfg.grad, cfg.cls, 'w-3.5 sm:w-4', 'h-44', true);
+            if (desktopVisibleEl) desktopVisibleEl.textContent = String(items.length);
+        };
+
+        desktopTabs.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.deskTab;
+                const activeCls = (chartConfig[mode] || chartConfig.banned).tabCls;
+                desktopTabs.forEach((b) => {
+                    const active = b.dataset.deskTab === mode;
+                    b.className = 'desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ' +
+                        (active ? activeCls : 'text-slate-400 hover:text-white');
+                });
+                hideHeroTooltip();
+                renderDesktopTab(mode);
+            });
+        });
+        renderDesktopTab('banned');
+
+        // Mobile Top 5 Toggle
         const mobileStage = document.getElementById('mobileBarStage');
         const mobileVisibleEl = document.getElementById('mobileMetaVisibleCount');
         const mobileTabs = Array.from(document.querySelectorAll('.mob-meta-tab'));
-        const mobileConfig = {
-            banned:  { key: 'ban_num',  grad: 'linear-gradient(180deg, #FB7185 0%, #F43F5E 100%)', cls: 'text-rose-400' },
-            picked:  { key: 'pick_num', grad: 'linear-gradient(180deg, #7DD3FC 0%, #38BDF8 100%)', cls: 'text-sky-400' },
-            winrate: { key: 'win_num',  grad: 'linear-gradient(180deg, #6EE7B7 0%, #10B981 100%)', cls: 'text-emerald-400' },
-        };
 
         const renderMobileTab = (tabKey) => {
             const items = chartDatasets[tabKey] || [];
-            const cfg = mobileConfig[tabKey] || mobileConfig.banned;
-            renderCapsuleChart(mobileStage, items, cfg.key, cfg.grad, cfg.cls, 'h-32');
+            const cfg = chartConfig[tabKey] || chartConfig.banned;
+            renderCapsuleChart(mobileStage, items, cfg.key, cfg.grad, cfg.cls, 'w-3', 'h-32', false);
             if (mobileVisibleEl) mobileVisibleEl.textContent = String(items.length);
         };
 
         mobileTabs.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const mode = btn.dataset.mobileTab;
+                const activeCls = (chartConfig[mode] || chartConfig.banned).tabCls;
                 mobileTabs.forEach((b) => {
                     const active = b.dataset.mobileTab === mode;
                     b.className = 'mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold transition-colors cursor-pointer ' +
-                        (active ? 'bg-[#9F1239] text-white' : 'text-slate-400');
+                        (active ? activeCls : 'text-slate-400');
                 });
                 hideHeroTooltip();
                 renderMobileTab(mode);
@@ -1275,7 +1065,7 @@
 
         if (prefersReducedMotion) return;
 
-        // 4. Staggered Entrance Animation for Bento Cards (on visible layout)
+        // 3. Staggered Entrance Animation for Visible Cards
         const isDesktopView = window.innerWidth >= 1024;
         const bentoCards = Array.from(document.querySelectorAll('[data-bento-card]')).filter((el) => {
             if (el.closest('#desktopBentoDashboard')) return isDesktopView;
@@ -1300,7 +1090,6 @@
                 );
             }
 
-            // Word Reveal on Headings
             document.querySelectorAll('[data-gsap-words]').forEach((heading) => {
                 if (heading.offsetParent === null) return;
                 const words = [];
@@ -1338,7 +1127,7 @@
             });
         }
 
-        // 5. Count-Up Animation (Integer, MM:SS Time, & Percentage)
+        // 4. Count-Up Animation (Integer, MM:SS Time, & Percentage)
         const animateValue = (durationMs, delayMs, onStep) => {
             window.setTimeout(() => {
                 const start = performance.now();
@@ -1383,7 +1172,7 @@
             });
         });
 
-        // 6. Lenis Smooth Scroll
+        // 5. Lenis Smooth Scroll
         if (typeof Lenis !== 'undefined') {
             const lenis = new Lenis({
                 duration: 1.1,
