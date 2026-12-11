@@ -72,8 +72,9 @@ class HomeController extends Controller
     {
         $validated = $request->validate([
             'reviewer_name' => 'required|string|min:2|max:80',
-            'reviewer_role' => 'nullable|string|max:80',
+            'reviewer_role' => 'nullable|string|max:60',
             'quote'         => 'required|string|min:2|max:360',
+            'rating'        => 'nullable|integer|min:1|max:5',
         ]);
 
         $name  = trim(strip_tags((string) $validated['reviewer_name']));
@@ -97,12 +98,18 @@ class HomeController extends Controller
         $created = null;
 
         if (Schema::hasTable('coach_reviews')) {
-            $created = CoachReview::create([
+            $attributes = [
                 'reviewer_name' => $name,
                 'reviewer_role' => $finalRole,
                 'quote'         => $quote,
                 'is_visible'    => true,
-            ]);
+            ];
+
+            if (Schema::hasColumn('coach_reviews', 'rating')) {
+                $attributes['rating'] = (int) ($validated['rating'] ?? 5);
+            }
+
+            $created = CoachReview::create($attributes);
         }
 
         if ($request->expectsJson()) {
@@ -114,6 +121,7 @@ class HomeController extends Controller
                     'author' => $name,
                     'role'   => $finalRole,
                     'quote'  => $quote,
+                    'rating' => $created?->rating ?? 5,
                     'time'   => 'Baru saja',
                     'isUser' => true,
                 ],

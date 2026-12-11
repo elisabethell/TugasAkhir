@@ -11,10 +11,12 @@ class CoachReview extends Model
         'reviewer_name',
         'reviewer_role',
         'quote',
+        'rating',
         'is_visible',
     ];
 
     protected $casts = [
+        'rating'     => 'integer',
         'is_visible' => 'boolean',
     ];
 

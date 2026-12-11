@@ -633,7 +633,7 @@
 
                     <div id="absenAjaxAlert" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold"></div>
 
-                    <form id="absenDuluForm" action="{{ route('reviews.store') }}" method="POST" class="space-y-4">
+                    <form id="absenDuluForm" action="{{ route('reviews.store', [], false) }}" method="POST" class="space-y-4">
                         @csrf
                         <div>
                             <label for="reviewer_name" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
@@ -657,7 +657,7 @@
                                    type="text"
                                    name="reviewer_role"
                                    value="{{ old('reviewer_role') }}"
-                                   maxlength="80"
+                                   maxlength="60"
                                    placeholder="Contoh: Proplayer, Coach, Player"
                                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D13]/90 border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
                         </div>
@@ -682,6 +682,7 @@
                                     class="w-full bg-[#700B1A] hover:bg-[#550713] text-white px-6 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-[#700B1A]/25 cursor-pointer flex items-center justify-center gap-2">
                                 <span>Kirim &amp; Absen</span>
                             </button>
+                            <div id="absenSubmitFeedback" role="status" aria-live="polite" class="hidden mt-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold"></div>
                         </div>
                     </form>
                 </div>
@@ -1408,6 +1409,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const quoteInput = document.getElementById('review_quote');
     const submitBtn = document.getElementById('absenSubmitBtn');
     const ajaxAlert = document.getElementById('absenAjaxAlert');
+    const submitFeedback = document.getElementById('absenSubmitFeedback');
 
     if (statusClock) {
         const updateClock = () => {
@@ -1676,47 +1678,92 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 2800);
         }
 
-        // AJAX submit without page reload so new message flies into iPhone bottom immediately
+        // AJAX submit via relative JSON endpoint + CSRF header/meta without page reload
         if (absenForm) {
+            const showFeedback = (kind, msg) => {
+                const targetBox = submitFeedback || ajaxAlert;
+                if (!targetBox) return;
+                targetBox.className = kind === 'success'
+                    ? 'mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300'
+                    : 'mt-3 px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-300';
+                targetBox.textContent = String(msg);
+                targetBox.classList.remove('hidden');
+            };
+
             absenForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (!submitBtn) return;
 
-                const csrfMeta = absenForm.querySelector('input[name="_token"]');
-                const formData = new FormData(absenForm);
+                const metaCsrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                const inputCsrf = absenForm.querySelector('input[name="_token"]')?.value || '';
+                const csrfToken = metaCsrf || inputCsrf;
+
+                let submitPath = '/reviews';
+                const rawAction = absenForm.getAttribute('action') || '/reviews';
+                try {
+                    const parsedUrl = new URL(rawAction, window.location.origin);
+                    submitPath = parsedUrl.pathname + parsedUrl.search;
+                } catch (_) {
+                    submitPath = rawAction.startsWith('/') ? rawAction : '/reviews';
+                }
+
+                const payloadBody = {
+                    _token: csrfToken,
+                    reviewer_name: nameInput ? nameInput.value.trim() : '',
+                    reviewer_role: roleInput ? roleInput.value.trim() : '',
+                    quote: quoteInput ? quoteInput.value.trim() : '',
+                };
+
                 const origBtnHtml = submitBtn.innerHTML;
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Mengirim...';
                 if (ajaxAlert) ajaxAlert.classList.add('hidden');
+                if (submitFeedback) submitFeedback.classList.add('hidden');
 
                 try {
-                    const response = await fetch(absenForm.action, {
+                    const response = await fetch(submitPath, {
                         method: 'POST',
+                        credentials: 'same-origin',
                         headers: {
                             'Accept': 'application/json',
+                            'Content-Type': 'application/json',
                             'X-Requested-With': 'XMLHttpRequest',
-                            ...(csrfMeta ? { 'X-CSRF-TOKEN': csrfMeta.value } : {}),
+                            ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
                         },
-                        body: formData,
+                        body: JSON.stringify(payloadBody),
                     });
 
-                    const payload = await response.json();
+                    const rawText = await response.text();
+                    let payload = null;
+                    try {
+                        payload = rawText ? JSON.parse(rawText) : null;
+                    } catch (_) {
+                        payload = null;
+                    }
+
                     if (!response.ok) {
-                        const firstError = payload?.errors
+                        let detail = payload?.errors
                             ? Object.values(payload.errors).flat()[0]
-                            : (payload?.message || 'Gagal mengirim pesan. Periksa input Anda.');
-                        if (ajaxAlert) {
-                            ajaxAlert.className = 'mb-4 px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-300';
-                            ajaxAlert.textContent = String(firstError);
-                            ajaxAlert.classList.remove('hidden');
+                            : (payload?.message || '');
+
+                        if (response.status === 419) {
+                            detail = 'Sesi halaman atau token CSRF kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+                        } else if (response.status === 429) {
+                            detail = 'Terlalu banyak percobaan pengiriman. Silakan tunggu 1 menit.';
+                        } else if (!detail) {
+                            detail = response.status >= 500
+                                ? 'Terjadi kesalahan pada server database.'
+                                : 'Gagal mengirim pesan. Periksa input Anda.';
                         }
+
+                        showFeedback('error', 'Gagal mengirim pesan (HTTP ' + response.status + '): ' + detail);
                         return;
                     }
 
-                    const newItem = payload.review || {
-                        author: nameInput?.value.trim() || 'Kamu',
-                        role: roleInput?.value.trim() || 'Player',
-                        quote: quoteInput?.value.trim() || '',
+                    const newItem = payload?.review || {
+                        author: payloadBody.reviewer_name || 'Kamu',
+                        role: payloadBody.reviewer_role || 'Player',
+                        quote: payloadBody.quote || '',
                         time: 'Baru saja',
                         isUser: true,
                     };
@@ -1733,19 +1780,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (userTypingTimer) window.clearTimeout(userTypingTimer);
                     setTypingIndicator(false, 'Absen kamu sudah masuk!');
 
-                    if (ajaxAlert) {
-                        ajaxAlert.className = 'mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300';
-                        ajaxAlert.textContent = payload.message || 'Absen dan masukan berhasil ditampilkan.';
-                        ajaxAlert.classList.remove('hidden');
-                    }
-
+                    showFeedback('success', payload?.message || 'Absen dan masukan berhasil ditambahkan.');
                     absenForm.reset();
                 } catch (err) {
-                    if (ajaxAlert) {
-                        ajaxAlert.className = 'mb-4 px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-300';
-                        ajaxAlert.textContent = 'Terjadi gangguan jaringan. Silakan coba lagi.';
-                        ajaxAlert.classList.remove('hidden');
-                    }
+                    showFeedback('error', 'Gagal mengirim pesan (Jaringan): Koneksi terputus atau diblokir browser. Silakan coba lagi.');
                 } finally {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = origBtnHtml;
