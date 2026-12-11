@@ -580,11 +580,7 @@
     <!-- 5. SECTION: ABSEN DULU (2-COLUMN: LIQUID GLASS INPUT + IPHONE LIVE CHAT MOCKUP) -->
     @php
         $seedChats = [
-            ['author' => 'Aa',    'role' => 'Ex Proplayer', 'quote' => 'Lorem ipsum dolor sit amet, Drafting pakai acuan Draft DNA tim bikin baca komposisi jauh lebih cepat.', 'time' => '5m lalu', 'isUser' => false],
-            ['author' => 'Ii',    'role' => 'Coach',        'quote' => 'Sed do eiusmod tempor incididunt, cek kecocokan map sebelum lock jungler kebantu banget sih.', 'time' => '4m lalu', 'isUser' => false],
-            ['author' => 'Uu',    'role' => 'Analyst',      'quote' => 'Ut enim ad minim veniam, referensi match asli MPL ID bikin evaluasi draft lebih kebayang.', 'time' => '3m lalu', 'isUser' => false],
-            ['author' => 'Oo',    'role' => 'Player',       'quote' => 'Duis aute irure dolor in reprehenderit, clean tampilannya dan gampang dipake pas scrim!', 'time' => '2m lalu', 'isUser' => false],
-            ['author' => 'Ilham', 'role' => 'Coach',        'quote' => 'Hadir! Siap bantu uji coba komposisi buat turnamen minggu ini.', 'time' => '1m lalu', 'isUser' => false],
+            ['author' => 'Ilham', 'role' => 'Proplayer', 'quote' => 'aku telat gk bang', 'time' => 'Baru saja', 'isUser' => false],
         ];
 
         $dbChats = $coachReviews->map(fn ($r) => [
@@ -596,7 +592,7 @@
         ])->values()->all();
 
         $initialChatFeed = !empty($dbChats)
-            ? array_values(array_merge(array_reverse($dbChats), count($dbChats) < 5 ? $seedChats : []))
+            ? array_values(array_merge($seedChats, array_reverse($dbChats)))
             : $seedChats;
 
         $initialAttendanceCount = count($initialChatFeed);
@@ -1602,7 +1598,9 @@ document.addEventListener('DOMContentLoaded', () => {
         chatViewport.scrollTop = chatViewport.scrollHeight;
 
         if (!prefersReducedMotion) {
-            const starterFractions = window.innerWidth < 1024 ? [0.28] : [0.18, 0.52, 0.78];
+            const starterFractions = feedPool.length <= 1
+                ? [0.35]
+                : (window.innerWidth < 1024 ? [0.28] : [0.18, 0.52, 0.78]);
             starterFractions.forEach((frac, i) => {
                 spawnBgBubble(feedPool[(i + initialCount) % feedPool.length], frac);
             });
@@ -1657,10 +1655,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Periodic live chat stream (~2.8s per bubble, pauses on hover / Pause button / reduced motion)
+        // Periodic live chat stream (~2.8s per bubble when >= 2 messages exist; skips looping single message)
         if (!prefersReducedMotion) {
             window.setInterval(() => {
-                if (isPaused || isHovered || !feedPool.length) return;
+                if (isPaused || isHovered || feedPool.length <= 1) return;
                 const incoming = feedPool[nextIndex];
                 nextIndex = (nextIndex + 1) % feedPool.length;
 
