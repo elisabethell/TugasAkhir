@@ -50,7 +50,7 @@ class HomeController extends Controller
                 })->values()->all();
             }
             if (Schema::hasTable('coach_reviews')) {
-                $coachReviews = CoachReview::visible()->latest()->limit(6)->get();
+                $coachReviews = CoachReview::visible()->latest()->limit(15)->get();
             }
         } catch (\Throwable $e) {
             // Gunakan default aman bila tabel belum tersedia
@@ -73,7 +73,7 @@ class HomeController extends Controller
         $validated = $request->validate([
             'reviewer_name' => 'required|string|min:2|max:80',
             'reviewer_role' => 'nullable|string|max:80',
-            'quote'         => 'required|string|min:8|max:360',
+            'quote'         => 'required|string|min:2|max:360',
         ]);
 
         $name  = trim(strip_tags((string) $validated['reviewer_name']));
@@ -81,22 +81,47 @@ class HomeController extends Controller
         $quote = trim(strip_tags((string) $validated['quote']));
 
         if ($name === '' || $quote === '') {
-            return redirect(route('landing') . '#coachReviewFormSection')
-                ->withErrors(['quote' => 'Nama dan ulasan wajib diisi dengan teks yang valid.'])
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'Nama dan pesan wajib diisi dengan teks yang valid.',
+                ], 422);
+            }
+
+            return redirect(route('landing') . '#absenDuluSection')
+                ->withErrors(['quote' => 'Nama dan pesan wajib diisi dengan teks yang valid.'])
                 ->withInput();
         }
 
+        $finalRole = $role !== '' ? $role : 'Player';
+        $created = null;
+
         if (Schema::hasTable('coach_reviews')) {
-            CoachReview::create([
+            $created = CoachReview::create([
                 'reviewer_name' => $name,
-                'reviewer_role' => $role !== '' ? $role : 'Coach / Analyst',
+                'reviewer_role' => $finalRole,
                 'quote'         => $quote,
                 'is_visible'    => true,
             ]);
         }
 
-        return redirect(route('landing') . '#coachReviewQuotesSection')
-            ->with('review_success', 'Terima kasih, ulasan berhasil ditampilkan.');
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Absen dan masukan berhasil ditambahkan.',
+                'review'  => [
+                    'id'     => $created?->id,
+                    'author' => $name,
+                    'role'   => $finalRole,
+                    'quote'  => $quote,
+                    'time'   => 'Baru saja',
+                    'isUser' => true,
+                ],
+            ], 201);
+        }
+
+        return redirect(route('landing') . '#absenDuluSection')
+            ->with('review_success', 'Terima kasih, absen dan masukan berhasil ditampilkan.');
     }
 
     public function index()

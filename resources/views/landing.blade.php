@@ -163,55 +163,54 @@
         overflow: hidden;
     }
 
-    /* Dual-Row Opposing Marquee Cards */
-    @keyframes reviewMarqueeLoop {
-        0%   { transform: translate3d(0%, 0, 0); }
-        100% { transform: translate3d(-50%, 0, 0); }
+    /* ABSEN DULU: iPhone Floating Mockup + Live Chat Bubbles + Typing Dots */
+    @keyframes iphoneFloat {
+        0%, 100% { transform: translate3d(0, 0px, 0); }
+        50%      { transform: translate3d(0, -6px, 0); }
     }
-    .review-marquee-mask {
-        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
-        mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
-        overflow: hidden;
-    }
-    .review-track-rtl {
-        display: flex;
-        width: max-content;
-        animation: reviewMarqueeLoop 38s linear infinite;
+    .iphone-float-wrapper {
+        animation: iphoneFloat 6s ease-in-out infinite;
         will-change: transform;
     }
-    .review-track-ltr {
-        display: flex;
-        width: max-content;
-        animation: reviewMarqueeLoop 42s linear infinite reverse;
-        will-change: transform;
+    .iphone-tilt-chassis {
+        transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 380ms ease;
     }
-    .review-marquee-mask:hover .review-track-rtl,
-    .review-marquee-mask:hover .review-track-ltr {
-        animation-play-state: paused;
+    @media (hover: hover) {
+        .iphone-float-wrapper:hover .iphone-tilt-chassis {
+            transform: translateY(-2px) rotate(-0.6deg) scale(1.01);
+        }
     }
-    .review-card-slate {
-        background-color: #131724 !important;
-        border: 1px solid #242C42 !important;
+    .absen-chat-mask {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
     }
-    .review-card-crimson {
-        background-color: #1A1320 !important;
-        border: 1px solid #381C2C !important;
+    @keyframes chatBubblePopIn {
+        0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.95); }
+        70%  { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.01); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    .review-card-quote {
-        color: #E5E7EB !important;
+    .chat-bubble-enter {
+        animation: chatBubblePopIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .review-card-author {
-        color: #FFFFFF !important;
+    @keyframes typingBounce {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+        30%           { transform: translateY(-3.5px); opacity: 1; }
     }
-    .review-card-role {
-        color: #9CA3AF !important;
+    .absen-typing-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 9999px;
+        background-color: #FB7185;
+        animation: typingBounce 1.15s ease-in-out infinite;
     }
+    .absen-typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .absen-typing-dot:nth-child(3) { animation-delay: 0.32s; }
 
     @media (prefers-reduced-motion: reduce) {
         #mapOrbitSpinner,
         .map-orbit-counter,
-        .review-track-rtl,
-        .review-track-ltr {
+        .iphone-float-wrapper,
+        .absen-typing-dot {
             animation: none !important;
         }
         #mapCircleSweepLayer {
@@ -504,153 +503,66 @@
         </div>
     </section>
 
-    <!-- 5. SECTION: DUAL-ROW OPPOSING MARQUEE REVIEW CARDS + INPUT REVIEW -->
+    <!-- 5. SECTION: ABSEN DULU (2-COLUMN: LIQUID GLASS INPUT + IPHONE LIVE CHAT MOCKUP) -->
     @php
-        $dummyRowOne = [
-            ['quote' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio praesent libero cursus ante.', 'author' => 'Coach Adrian', 'role' => 'Head Coach'],
-            ['quote' => 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis.', 'author' => 'Coach Raka', 'role' => 'Draft Analyst'],
-            ['quote' => 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.', 'author' => 'Coach Bima', 'role' => 'Tactical Coach'],
-            ['quote' => 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.', 'author' => 'Coach Nando', 'role' => 'Team Captain'],
-        ];
-        $dummyRowTwo = [
-            ['quote' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est.', 'author' => 'Analyst Tara', 'role' => 'Meta Researcher'],
-            ['quote' => 'Curabitur sodales ligula in libero. Sed dignissim lacinia nunc curabitur tortor pellentesque nibh.', 'author' => 'Coach Vieri', 'role' => 'Assistant Coach'],
-            ['quote' => 'Praesent mauris fusce nec tellus sed augue semper porta mauris massa vestibulum lacinia arcu eget.', 'author' => 'Coach Kevin', 'role' => 'Scrim Director'],
-            ['quote' => 'Maecenas mattis sed convallis tristique sem proin ut ligula vel nunc egestas porttitor morbi lectus.', 'author' => 'Coach Dion', 'role' => 'Strategic Lead'],
+        $seedChats = [
+            ['author' => 'Aa',    'role' => 'Ex Proplayer', 'quote' => 'Lorem ipsum dolor sit amet, Drafting pakai acuan Draft DNA tim bikin baca komposisi jauh lebih cepat.', 'time' => '5m lalu', 'isUser' => false],
+            ['author' => 'Ii',    'role' => 'Coach',        'quote' => 'Sed do eiusmod tempor incididunt, cek kecocokan map sebelum lock jungler kebantu banget sih.', 'time' => '4m lalu', 'isUser' => false],
+            ['author' => 'Uu',    'role' => 'Analyst',      'quote' => 'Ut enim ad minim veniam, referensi match asli MPL ID bikin evaluasi draft lebih kebayang.', 'time' => '3m lalu', 'isUser' => false],
+            ['author' => 'Oo',    'role' => 'Player',       'quote' => 'Duis aute irure dolor in reprehenderit, clean tampilannya dan gampang dipake pas scrim!', 'time' => '2m lalu', 'isUser' => false],
+            ['author' => 'Ilham', 'role' => 'Coach',        'quote' => 'Hadir! Siap bantu uji coba komposisi buat turnamen minggu ini.', 'time' => '1m lalu', 'isUser' => false],
         ];
 
-        $realReviewsMapped = $coachReviews->map(fn ($r) => [
-            'quote'  => $r->quote,
+        $dbChats = $coachReviews->map(fn ($r) => [
             'author' => $r->reviewer_name,
-            'role'   => $r->reviewer_role ?: 'Coach / Analyst',
+            'role'   => $r->reviewer_role ?: 'Player',
+            'quote'  => $r->quote,
+            'time'   => $r->created_at ? $r->created_at->diffForHumans(null, true) . ' lalu' : 'Baru saja',
+            'isUser' => false,
         ])->values()->all();
 
-        if (!empty($realReviewsMapped)) {
-            $rowOneCards = array_slice(array_merge($realReviewsMapped, $dummyRowOne), 0, max(4, count($realReviewsMapped)));
-            $rowTwoCards = count($realReviewsMapped) > 1
-                ? array_slice(array_merge(array_reverse($realReviewsMapped), $dummyRowTwo), 0, max(4, count($realReviewsMapped)))
-                : $dummyRowTwo;
-        } else {
-            $rowOneCards = $dummyRowOne;
-            $rowTwoCards = $dummyRowTwo;
-        }
+        $initialChatFeed = !empty($dbChats)
+            ? array_values(array_merge(array_reverse($dbChats), count($dbChats) < 5 ? $seedChats : []))
+            : $seedChats;
 
-        $getInitials = function (string $name): string {
-            $parts = preg_split('/\s+/', trim($name)) ?: [];
-            $initials = '';
-            foreach (array_slice($parts, 0, 2) as $p) {
-                $initials .= mb_strtoupper(mb_substr($p, 0, 1));
-            }
-            return $initials !== '' ? $initials : 'MS';
-        };
+        $initialAttendanceCount = count($initialChatFeed);
     @endphp
-    <section id="coachReviewQuotesSection" class="py-16 sm:py-24 space-y-12" style="overflow-x: clip;">
-        <div class="px-5 sm:px-6 md:px-10 max-w-5xl flex flex-wrap items-center justify-between gap-3">
-            <h2 data-gsap-words="scroll" class="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
-                ULASAN
-            </h2>
-            @if(session('review_success'))
-                <span class="text-xs font-bold text-emerald-400">
-                    {{ session('review_success') }}
-                </span>
-            @endif
-        </div>
+    <section id="absenDuluSection" class="px-5 sm:px-6 md:px-10 py-16 sm:py-24" style="overflow-x: clip;">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
 
-        <!-- Dual-Row Opposing Marquee -->
-        <div class="space-y-5">
-            <!-- Row 1: Right -> Left -->
-            <div class="review-marquee-mask w-full">
-                <div class="review-track-rtl">
-                    @for($copy = 0; $copy < 2; $copy++)
-                        <div class="flex items-stretch gap-5 pr-5 flex-shrink-0" @if($copy === 1) aria-hidden="true" @endif>
-                            @foreach($rowOneCards as $idx => $rev)
-                                <article class="{{ $idx % 2 === 0 ? 'review-card-slate' : 'review-card-crimson' }} w-[290px] sm:w-[350px] flex-shrink-0 rounded-2xl p-6 flex flex-col justify-between gap-5">
-                                    <div class="space-y-3.5">
-                                        <div class="flex items-center gap-1 text-amber-400">
-                                            @for($star = 0; $star < 5; $star++)
-                                                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                            @endfor
-                                        </div>
-                                        <p class="review-card-quote text-xs sm:text-sm font-medium leading-relaxed line-clamp-3">
-                                            “{{ $rev['quote'] }}”
-                                        </p>
-                                    </div>
-                                    <div class="flex items-center gap-3 pt-2 border-t border-white/10">
-                                        <div class="w-9 h-9 rounded-full bg-[#9F1239]/35 border border-[#FB7185]/40 text-[#FDA4AF] flex items-center justify-center text-xs font-black flex-shrink-0">
-                                            {{ $getInitials($rev['author']) }}
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="review-card-author text-xs font-extrabold truncate">{{ $rev['author'] }}</div>
-                                            <div class="review-card-role text-[11px] truncate">{{ $rev['role'] }}</div>
-                                        </div>
-                                    </div>
-                                </article>
-                            @endforeach
-                        </div>
-                    @endfor
-                </div>
-            </div>
-
-            <!-- Row 2: Left -> Right (Opposite Direction) -->
-            <div class="review-marquee-mask w-full">
-                <div class="review-track-ltr">
-                    @for($copy = 0; $copy < 2; $copy++)
-                        <div class="flex items-stretch gap-5 pr-5 flex-shrink-0" @if($copy === 1) aria-hidden="true" @endif>
-                            @foreach($rowTwoCards as $idx => $rev)
-                                <article class="{{ $idx % 2 === 0 ? 'review-card-crimson' : 'review-card-slate' }} w-[290px] sm:w-[350px] flex-shrink-0 rounded-2xl p-6 flex flex-col justify-between gap-5">
-                                    <div class="space-y-3.5">
-                                        <div class="flex items-center gap-1 text-amber-400">
-                                            @for($star = 0; $star < 5; $star++)
-                                                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                            @endfor
-                                        </div>
-                                        <p class="review-card-quote text-xs sm:text-sm font-medium leading-relaxed line-clamp-3">
-                                            “{{ $rev['quote'] }}”
-                                        </p>
-                                    </div>
-                                    <div class="flex items-center gap-3 pt-2 border-t border-white/10">
-                                        <div class="w-9 h-9 rounded-full bg-[#1E2538] border border-white/20 text-gray-200 flex items-center justify-center text-xs font-black flex-shrink-0">
-                                            {{ $getInitials($rev['author']) }}
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="review-card-author text-xs font-extrabold truncate">{{ $rev['author'] }}</div>
-                                            <div class="review-card-role text-[11px] truncate">{{ $rev['role'] }}</div>
-                                        </div>
-                                    </div>
-                                </article>
-                            @endforeach
-                        </div>
-                    @endfor
-                </div>
-            </div>
-        </div>
-
-        <!-- Coach Review Input Form -->
-        <div id="coachReviewFormSection" class="px-5 sm:px-6 md:px-10 pt-8 border-t border-white/10">
-            <div class="max-w-2xl space-y-6">
-                <div class="space-y-1.5">
-                    <h3 data-gsap-words="scroll" class="text-xl sm:text-2xl font-black text-white tracking-tight uppercase">
-                        Tulis Ulasan
-                    </h3>
-                    <p class="text-xs sm:text-sm text-gray-400">
-                        Masukan dari coach, analis, maupun pemain langsung ditampilkan pada halaman ini.
+            <!-- Left Column: Form Input "Absen Dulu" (Liquid Glass Card) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="space-y-2">
+                    <h2 data-gsap-words="scroll" class="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">
+                        ABSEN DULU
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-400 font-medium">
+                        Masukanmu langsung ditampilkan pada halaman ini!
                     </p>
                 </div>
 
-                @if($errors->has('reviewer_name') || $errors->has('reviewer_role') || $errors->has('quote'))
-                    <div class="text-xs font-semibold text-rose-400 space-y-1">
-                        @foreach($errors->all() as $err)
-                            <p>{{ $err }}</p>
-                        @endforeach
-                    </div>
-                @endif
+                <div class="rounded-3xl bg-[#131724]/80 backdrop-blur-xl border border-white/[0.12] p-6 sm:p-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)]">
+                    @if(session('review_success'))
+                        <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
+                            {{ session('review_success') }}
+                        </div>
+                    @endif
 
-                <form action="{{ route('reviews.store') }}" method="POST" class="space-y-4">
-                    @csrf
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    @if($errors->has('reviewer_name') || $errors->has('reviewer_role') || $errors->has('quote'))
+                        <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-300 space-y-1">
+                            @foreach($errors->all() as $err)
+                                <p>{{ $err }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div id="absenAjaxAlert" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold"></div>
+
+                    <form id="absenDuluForm" action="{{ route('reviews.store') }}" method="POST" class="space-y-4">
+                        @csrf
                         <div>
                             <label for="reviewer_name" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-                                Nama
+                                Nama <span class="text-[#FB7185]">*</span>
                             </label>
                             <input id="reviewer_name"
                                    type="text"
@@ -658,46 +570,136 @@
                                    value="{{ old('reviewer_name') }}"
                                    required
                                    maxlength="80"
-                                   placeholder="Nama Anda"
-                                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
+                                   placeholder="Contoh: Coach Zeys / Ilham"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D13]/90 border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
                         </div>
 
                         <div>
                             <label for="reviewer_role" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-                                Peran / Tim
+                                Peran
                             </label>
                             <input id="reviewer_role"
                                    type="text"
                                    name="reviewer_role"
                                    value="{{ old('reviewer_role') }}"
                                    maxlength="80"
-                                   placeholder="Contoh: Coach / Analyst"
-                                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
+                                   placeholder="ex: Ex Proplayer, Coach, Player"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D13]/90 border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
+                        </div>
+
+                        <div>
+                            <label for="review_quote" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+                                Pesan / Masukan <span class="text-[#FB7185]">*</span>
+                            </label>
+                            <textarea id="review_quote"
+                                      name="quote"
+                                      rows="4"
+                                      required
+                                      minlength="2"
+                                      maxlength="360"
+                                      placeholder="Tulis kesan, saran, atau absen di sini..."
+                                      class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D13]/90 border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors resize-none">{{ old('quote') }}</textarea>
+                        </div>
+
+                        <div class="pt-1">
+                            <button id="absenSubmitBtn"
+                                    type="submit"
+                                    class="w-full bg-[#700B1A] hover:bg-[#550713] text-white px-6 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-[#700B1A]/25 cursor-pointer flex items-center justify-center gap-2">
+                                <span>Kirim &amp; Absen</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Mockup Frame iPhone ("List yang Udah Absen") -->
+            <div class="lg:col-span-7 flex justify-center lg:justify-end">
+                <div class="iphone-float-wrapper w-full max-w-[350px] sm:max-w-[380px] relative">
+                    <!-- Decorative Hardware Side Buttons -->
+                    <span aria-hidden="true" class="hidden sm:block absolute -left-[3px] top-24 w-[3px] h-6 rounded-l bg-[#2B334B]"></span>
+                    <span aria-hidden="true" class="hidden sm:block absolute -left-[3px] top-36 w-[3px] h-11 rounded-l bg-[#2B334B]"></span>
+                    <span aria-hidden="true" class="hidden sm:block absolute -left-[3px] top-52 w-[3px] h-11 rounded-l bg-[#2B334B]"></span>
+                    <span aria-hidden="true" class="hidden sm:block absolute -right-[3px] top-40 w-[3px] h-14 rounded-r bg-[#2B334B]"></span>
+
+                    <!-- Dark Titanium & Glass iPhone Outer Frame -->
+                    <div id="iphoneDeviceFrame"
+                         class="iphone-tilt-chassis rounded-[44px] bg-[#161B29] p-2.5 sm:p-3 border border-white/15 shadow-[0_32px_80px_-22px_rgba(0,0,0,0.88),0_0_55px_-18px_rgba(159,18,57,0.38)]">
+
+                        <!-- Inner OLED Screen -->
+                        <div class="rounded-[35px] bg-[#0B0D13] border border-white/10 overflow-hidden flex flex-col">
+
+                            <!-- iOS Status Bar + Dynamic Island -->
+                            <div class="px-5 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold text-gray-200 select-none">
+                                <span id="iphoneStatusClock" class="tracking-tight w-10">09:41</span>
+                                <!-- Dynamic Island -->
+                                <div class="w-24 sm:w-28 h-6 rounded-full bg-black border border-white/10 flex items-center justify-end px-2.5 shadow-inner">
+                                    <span class="w-2 h-2 rounded-full bg-[#1C2235] border border-white/10"></span>
+                                </div>
+                                <!-- Minimal Signal / Battery -->
+                                <div class="flex items-center gap-1.5 w-10 justify-end text-gray-300">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                                        <rect x="2" y="15" width="3" height="5" rx="1"></rect>
+                                        <rect x="7" y="11" width="3" height="9" rx="1"></rect>
+                                        <rect x="12" y="7" width="3" height="13" rx="1"></rect>
+                                        <rect x="17" y="4" width="3" height="16" rx="1" opacity="0.45"></rect>
+                                    </svg>
+                                    <svg class="w-4 h-3.5" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6">
+                                        <rect x="1" y="2" width="20" height="10" rx="2.5"></rect>
+                                        <rect x="3" y="4" width="14" height="6" rx="1" fill="currentColor" stroke="none"></rect>
+                                        <path d="M23 5v4" stroke-linecap="round"></path>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Chat Header Inside Phone -->
+                            <div class="px-4 py-2.5 bg-[#121623]/95 border-y border-white/10 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
+                                        <span class="text-xs font-extrabold text-white truncate">List yang Udah Absen</span>
+                                    </div>
+                                    <div class="text-[10px] font-semibold text-gray-400 pl-4">
+                                        <span id="absenCountNumber">{{ $initialAttendanceCount }}</span> hadir
+                                    </div>
+                                </div>
+
+                                <button id="absenToggleStreamBtn"
+                                        type="button"
+                                        class="px-2.5 py-1 rounded-full bg-[#1C2132] hover:bg-[#252C42] border border-white/[0.12] text-[10px] font-bold text-gray-200 flex items-center gap-1 transition-colors cursor-pointer flex-shrink-0">
+                                    <svg id="absenPauseIcon" class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M6 4.75A.75.75 0 016.75 4h1.5a.75.75 0 01.75.75v10.5a.75.75 0 01-.75.75h-1.5a.75.75 0 01-.75-.75V4.75zm5.25 0A.75.75 0 0112 4h1.5a.75.75 0 01.75.75v10.5a.75.75 0 01-.75.75H12a.75.75 0 01-.75-.75V4.75z"/>
+                                    </svg>
+                                    <svg id="absenPlayIcon" class="w-3 h-3 hidden" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M6.3 3.64A1 1 0 005 4.5v11a1 1 0 001.52.85l9-5.5a1 1 0 000-1.7l-9-5.5a1 1 0 00-.22-.01z"/>
+                                    </svg>
+                                    <span id="absenToggleLabel">Pause</span>
+                                </button>
+                            </div>
+
+                            <!-- Live Chat Stream Area with Top Mask Fade -->
+                            <div id="absenChatViewport"
+                                 class="absen-chat-mask h-[340px] sm:h-[370px] overflow-hidden flex flex-col justify-end gap-2.5 px-3.5 pt-8 pb-3">
+                            </div>
+
+                            <!-- Real-Time Typing Indicator Strip -->
+                            <div id="absenTypingBar" class="h-9 px-4 bg-[#0E121D] border-t border-white/[0.08] flex items-center gap-2 text-[11px] font-medium text-gray-400">
+                                <span id="absenTypingDots" class="inline-flex items-center gap-1 opacity-0 transition-opacity duration-200">
+                                    <span class="absen-typing-dot"></span>
+                                    <span class="absen-typing-dot"></span>
+                                    <span class="absen-typing-dot"></span>
+                                </span>
+                                <span id="absenTypingText" class="truncate text-gray-400">Menunggu peserta baru...</span>
+                            </div>
+
+                            <!-- Home Indicator Pill -->
+                            <div class="py-2 bg-[#0B0D13] flex justify-center">
+                                <span class="w-24 h-1 rounded-full bg-white/25"></span>
+                            </div>
                         </div>
                     </div>
-
-                    <div>
-                        <label for="review_quote" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-                            Ulasan
-                        </label>
-                        <textarea id="review_quote"
-                                  name="quote"
-                                  rows="3"
-                                  required
-                                  minlength="8"
-                                  maxlength="360"
-                                  placeholder="Tulis pendapat atau masukan Anda..."
-                                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors resize-none">{{ old('quote') }}</textarea>
-                    </div>
-
-                    <div>
-                        <button type="submit"
-                                class="bg-[#700B1A] hover:bg-[#550713] text-white px-6 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
-                            Kirim Ulasan
-                        </button>
-                    </div>
-                </form>
+                </div>
             </div>
+
         </div>
     </section>
 
@@ -1204,6 +1206,274 @@ document.addEventListener('DOMContentLoaded', () => {
             ScrollTrigger.refresh();
             scheduleScrollUpdate();
         });
+    }
+
+    // 5. ABSEN DULU: LIVE CHAT IPHONE FEED + REAL-TIME TYPING INDICATOR + AJAX SUBMIT
+    const initialFeed = @json($initialChatFeed);
+    const chatViewport = document.getElementById('absenChatViewport');
+    const iphoneFrame = document.getElementById('iphoneDeviceFrame');
+    const toggleBtn = document.getElementById('absenToggleStreamBtn');
+    const pauseIcon = document.getElementById('absenPauseIcon');
+    const playIcon = document.getElementById('absenPlayIcon');
+    const toggleLabel = document.getElementById('absenToggleLabel');
+    const countEl = document.getElementById('absenCountNumber');
+    const typingDots = document.getElementById('absenTypingDots');
+    const typingText = document.getElementById('absenTypingText');
+    const statusClock = document.getElementById('iphoneStatusClock');
+
+    const absenForm = document.getElementById('absenDuluForm');
+    const nameInput = document.getElementById('reviewer_name');
+    const roleInput = document.getElementById('reviewer_role');
+    const quoteInput = document.getElementById('review_quote');
+    const submitBtn = document.getElementById('absenSubmitBtn');
+    const ajaxAlert = document.getElementById('absenAjaxAlert');
+
+    if (statusClock) {
+        const updateClock = () => {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            statusClock.textContent = hh + ':' + mm;
+        };
+        updateClock();
+        window.setInterval(updateClock, 30000);
+    }
+
+    if (chatViewport && Array.isArray(initialFeed) && initialFeed.length) {
+        const feedPool = initialFeed.slice();
+        let nextIndex = 0;
+        let attendanceCount = feedPool.length;
+        let isHovered = false;
+        let isPaused = false;
+        let isUserTyping = false;
+        let userTypingTimer = null;
+
+        const getInitials = (name) => {
+            const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return 'MS';
+            return parts.slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('');
+        };
+
+        const createBubbleNode = (item) => {
+            const isUser = Boolean(item.isUser);
+            const wrap = document.createElement('div');
+            wrap.className = 'chat-bubble-enter rounded-2xl px-3.5 py-2.5 border transition-colors ' + (
+                isUser
+                    ? 'bg-[#700B1A]/35 border-[#FB7185]/45 shadow-[0_6px_18px_-6px_rgba(159,18,57,0.45)]'
+                    : 'bg-[#141826]/90 border-white/10'
+            );
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center justify-between gap-2 mb-1';
+
+            const leftMeta = document.createElement('div');
+            leftMeta.className = 'flex items-center gap-2 min-w-0';
+
+            const avatar = document.createElement('span');
+            avatar.className = 'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black flex-shrink-0 ' + (
+                isUser
+                    ? 'bg-[#9F1239] text-white border border-[#FB7185]/60'
+                    : 'bg-[#1E2538] text-[#FDA4AF] border border-white/15'
+            );
+            avatar.textContent = getInitials(item.author);
+
+            const authorSpan = document.createElement('span');
+            authorSpan.className = 'text-[11px] font-extrabold text-white truncate';
+            authorSpan.textContent = item.author || 'Anonim';
+
+            const roleBadge = document.createElement('span');
+            roleBadge.className = 'px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider flex-shrink-0 ' + (
+                isUser
+                    ? 'bg-[#9F1239]/50 text-[#FFE4E6] border border-[#FB7185]/35'
+                    : 'bg-white/[0.08] text-gray-300 border border-white/10'
+            );
+            roleBadge.textContent = item.role || 'Player';
+
+            leftMeta.appendChild(avatar);
+            leftMeta.appendChild(authorSpan);
+            leftMeta.appendChild(roleBadge);
+
+            if (isUser) {
+                const kamuBadge = document.createElement('span');
+                kamuBadge.className = 'px-1.5 py-0.5 rounded-md bg-[#9F1239] text-white text-[9px] font-black tracking-wider uppercase flex-shrink-0';
+                kamuBadge.textContent = 'KAMU';
+                leftMeta.appendChild(kamuBadge);
+            }
+
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'text-[9px] font-medium text-gray-500 flex-shrink-0';
+            timeSpan.textContent = item.time || 'Baru saja';
+
+            topRow.appendChild(leftMeta);
+            topRow.appendChild(timeSpan);
+
+            const bodyP = document.createElement('p');
+            bodyP.className = 'text-[11px] sm:text-xs text-gray-200 leading-relaxed break-words pl-8';
+            bodyP.textContent = item.quote || '';
+
+            wrap.appendChild(topRow);
+            wrap.appendChild(bodyP);
+            return wrap;
+        };
+
+        const appendBubble = (item) => {
+            const node = createBubbleNode(item);
+            chatViewport.appendChild(node);
+            while (chatViewport.children.length > 7) {
+                chatViewport.removeChild(chatViewport.firstElementChild);
+            }
+        };
+
+        const setTypingIndicator = (active, label) => {
+            if (!typingDots || !typingText) return;
+            typingDots.style.opacity = active ? '1' : '0';
+            typingText.textContent = label;
+        };
+
+        // Render initial 4 bubbles immediately so screen is alive on open
+        const initialCount = Math.min(4, feedPool.length);
+        for (let i = 0; i < initialCount; i++) {
+            appendBubble(feedPool[i]);
+        }
+        nextIndex = initialCount % feedPool.length;
+        if (countEl) countEl.textContent = String(attendanceCount);
+
+        const updatePauseButtonUI = () => {
+            if (!pauseIcon || !playIcon || !toggleLabel) return;
+            pauseIcon.classList.toggle('hidden', isPaused);
+            playIcon.classList.toggle('hidden', !isPaused);
+            toggleLabel.textContent = isPaused ? 'Play' : 'Pause';
+        };
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                isPaused = !isPaused;
+                updatePauseButtonUI();
+                if (!isUserTyping) {
+                    setTypingIndicator(false, isPaused ? 'Aliran chat dijeda' : 'Siap menerima masukan...');
+                }
+            });
+        }
+
+        if (iphoneFrame) {
+            iphoneFrame.addEventListener('mouseenter', () => { isHovered = true; });
+            iphoneFrame.addEventListener('mouseleave', () => { isHovered = false; });
+        }
+
+        // Real-time form typing indicator sync inside iPhone
+        const handleFormTyping = () => {
+            isUserTyping = true;
+            const typedName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'Seseorang';
+            setTypingIndicator(true, typedName + ' sedang mengetik...');
+            if (userTypingTimer) window.clearTimeout(userTypingTimer);
+            userTypingTimer = window.setTimeout(() => {
+                isUserTyping = false;
+                setTypingIndicator(false, isPaused ? 'Aliran chat dijeda' : 'Siap menerima masukan...');
+            }, 1600);
+        };
+
+        [nameInput, roleInput, quoteInput].forEach((inputEl) => {
+            if (inputEl) {
+                inputEl.addEventListener('input', handleFormTyping);
+            }
+        });
+
+        // Periodic live chat stream (~2.8s per bubble, pauses on hover / Pause button / reduced motion)
+        if (!prefersReducedMotion) {
+            window.setInterval(() => {
+                if (isPaused || isHovered || !feedPool.length) return;
+                const incoming = feedPool[nextIndex];
+                nextIndex = (nextIndex + 1) % feedPool.length;
+
+                if (!isUserTyping) {
+                    setTypingIndicator(true, (incoming.author || 'Peserta') + ' sedang mengetik...');
+                }
+
+                window.setTimeout(() => {
+                    if (isPaused || isHovered) return;
+                    appendBubble(incoming);
+                    if (!isUserTyping) {
+                        setTypingIndicator(false, 'Siap menerima masukan...');
+                    }
+                }, 900);
+            }, 2800);
+        }
+
+        // AJAX submit without page reload so new message flies into iPhone bottom immediately
+        if (absenForm) {
+            absenForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!submitBtn) return;
+
+                const csrfMeta = absenForm.querySelector('input[name="_token"]');
+                const formData = new FormData(absenForm);
+                const origBtnHtml = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Mengirim...';
+                if (ajaxAlert) ajaxAlert.classList.add('hidden');
+
+                try {
+                    const response = await fetch(absenForm.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            ...(csrfMeta ? { 'X-CSRF-TOKEN': csrfMeta.value } : {}),
+                        },
+                        body: formData,
+                    });
+
+                    const payload = await response.json();
+                    if (!response.ok) {
+                        const firstError = payload?.errors
+                            ? Object.values(payload.errors).flat()[0]
+                            : (payload?.message || 'Gagal mengirim pesan. Periksa input Anda.');
+                        if (ajaxAlert) {
+                            ajaxAlert.className = 'mb-4 px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-300';
+                            ajaxAlert.textContent = String(firstError);
+                            ajaxAlert.classList.remove('hidden');
+                        }
+                        return;
+                    }
+
+                    const newItem = payload.review || {
+                        author: nameInput?.value.trim() || 'Kamu',
+                        role: roleInput?.value.trim() || 'Player',
+                        quote: quoteInput?.value.trim() || '',
+                        time: 'Baru saja',
+                        isUser: true,
+                    };
+                    newItem.isUser = true;
+                    newItem.time = 'Baru saja';
+
+                    feedPool.push(newItem);
+                    appendBubble(newItem);
+                    attendanceCount += 1;
+                    if (countEl) countEl.textContent = String(attendanceCount);
+
+                    isUserTyping = false;
+                    if (userTypingTimer) window.clearTimeout(userTypingTimer);
+                    setTypingIndicator(false, 'Absen kamu sudah masuk!');
+
+                    if (ajaxAlert) {
+                        ajaxAlert.className = 'mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300';
+                        ajaxAlert.textContent = payload.message || 'Absen dan masukan berhasil ditampilkan.';
+                        ajaxAlert.classList.remove('hidden');
+                    }
+
+                    absenForm.reset();
+                } catch (err) {
+                    if (ajaxAlert) {
+                        ajaxAlert.className = 'mb-4 px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-300';
+                        ajaxAlert.textContent = 'Terjadi gangguan jaringan. Silakan coba lagi.';
+                        ajaxAlert.classList.remove('hidden');
+                    }
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origBtnHtml;
+                }
+            });
+        }
     }
 });
 </script>
