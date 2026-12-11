@@ -32,7 +32,7 @@
 </head>
 <body class="min-h-screen py-4 sm:py-6 px-3 sm:px-6">
 
-    <div class="max-w-[1360px] mx-auto flex flex-col md:flex-row items-stretch md:items-start gap-3 md:gap-5">
+    <div class="max-w-[1360px] mx-auto flex flex-col lg:flex-row items-stretch lg:items-start gap-3 lg:gap-5">
         @if(!View::hasSection('hide_navbar'))
             <x-sidebar />
         @endif

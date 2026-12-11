@@ -272,7 +272,7 @@
         }
     }
 
-    /* Full-bleed edge-to-edge on mobile (< md) across px-3 and sm:px-6 body paddings */
+    /* Full-bleed edge-to-edge on mobile (< lg) across px-3 and sm:px-6 body paddings */
     @media (max-width: 639px) {
         #landingFlowRoot {
             margin-left: -0.75rem;
@@ -287,7 +287,7 @@
             box-shadow: none !important;
         }
     }
-    @media (min-width: 640px) and (max-width: 767px) {
+    @media (min-width: 640px) and (max-width: 1023px) {
         #landingFlowRoot {
             margin-left: -1.5rem;
             margin-right: -1.5rem;

@@ -17,15 +17,21 @@
     #metaSidebar[data-collapsed="true"] {
         width: 72px;
     }
-    #mobileHeaderBar,
+    #mobileMenuBtn {
+        background: rgba(11, 14, 23, 0.45) !important;
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.20) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+    }
     #mobileDropdownMenu {
-        background: rgba(15, 20, 34, 0.72) !important;
+        background: rgba(15, 20, 34, 0.82) !important;
         backdrop-filter: blur(24px) saturate(180%);
         -webkit-backdrop-filter: blur(24px) saturate(180%);
         border: 1px solid rgba(255, 255, 255, 0.14) !important;
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.20),
-            0 14px 36px rgba(0, 0, 0, 0.45) !important;
+            0 14px 36px rgba(0, 0, 0, 0.50) !important;
     }
 
     #metaSidebar .sidebar-text {
@@ -264,106 +270,97 @@
 <div id="mobileDropdownBackdrop"
      data-open="false"
      onclick="toggleMobileDropdown(false)"
-     class="md:hidden fixed inset-0 z-30 bg-black/45 backdrop-blur-[2px]"></div>
+     class="lg:hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]"></div>
 
-<!-- Mobile Top Navbar + Top-Right Animated Dropdown (< 768px) -->
-<div class="md:hidden relative z-40 w-full">
-    <header id="mobileHeaderBar" class="w-full rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 relative z-40">
-        <a href="{{ $isAdminSidebar ? route('admin.dashboard') : route('landing') }}" class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 flex items-center justify-center font-black text-xs tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_16px_rgba(225,29,72,0.35)] flex-shrink-0">
-                M
-            </span>
-            <div class="flex flex-col min-w-0">
-                <span class="font-black text-xs tracking-wider text-white uppercase leading-none">
-                    METASCOUT
-                </span>
-                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1 leading-none">
-                    {{ $isAdminSidebar ? 'ADMIN' : 'MPL ID' }}
-                </span>
+<!-- Mobile Floating Liquid Glass Hamburger Button ONLY (< 1024px) -->
+<button type="button"
+        id="mobileMenuBtn"
+        aria-expanded="false"
+        aria-controls="mobileDropdownMenu"
+        aria-label="Toggle Menu Navigasi"
+        onclick="toggleMobileDropdown()"
+        class="lg:hidden fixed top-4 right-4 z-50 w-11 h-11 rounded-2xl flex items-center justify-center bg-[#0B0E17]/45 backdrop-blur-xl border border-white/20 text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:bg-[#0B0E17]/65 transition-colors cursor-pointer">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path class="hb-line hb-top" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16"/>
+        <path class="hb-line hb-mid" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16"/>
+        <path class="hb-line hb-bot" stroke-linecap="round" stroke-linejoin="round" d="M4 17h16"/>
+    </svg>
+</button>
+
+<!-- Animated Drawer Descending From Top-Right Floating Button (< 1024px) -->
+<div id="mobileDropdownMenu"
+     data-open="false"
+     role="menu"
+     class="lg:hidden fixed right-4 top-[4.25rem] w-64 max-w-[calc(100vw-2rem)] rounded-2xl p-2.5 shadow-2xl z-50 space-y-2">
+    <div class="flex items-center justify-between gap-2 px-2 py-1.5 border-b border-white/10">
+        <a href="{{ $isAdminSidebar ? route('admin.dashboard') : route('landing') }}"
+           onclick="toggleMobileDropdown(false)"
+           class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 flex items-center justify-center font-black text-[11px] flex-shrink-0">M</span>
+            <div class="min-w-0">
+                <div class="font-black text-[11px] tracking-wider text-white uppercase leading-none">METASCOUT</div>
+                <div class="text-[8.5px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 leading-none">{{ $isAdminSidebar ? 'ADMIN' : 'MPL ID' }}</div>
             </div>
         </a>
+        @if(!$isAdminSidebar)
+            <a href="https://liquipedia.net/mobilelegends"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 transition-colors flex-shrink-0"
+               title="Data Bersumber dari Liquipedia">
+                <img src="/images/liquipedia_logo.png" alt="Liquipedia" class="w-3 h-3 object-contain">
+                <span class="font-black text-[8.5px] text-white tracking-wider uppercase">LIQUIPEDIA</span>
+            </a>
+        @endif
+    </div>
 
-        <div class="flex items-center gap-2 flex-shrink-0">
-            @if(!$isAdminSidebar)
-                <a href="https://liquipedia.net/mobilelegends"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] transition-colors"
-                   title="Data Bersumber dari Liquipedia">
-                    <img src="/images/liquipedia_logo.png" alt="Liquipedia" class="w-3.5 h-3.5 object-contain">
-                    <span class="font-black text-[9.5px] text-white tracking-wider uppercase">LIQUIPEDIA</span>
-                </a>
-            @endif
-
-            <button type="button"
-                    id="mobileMenuBtn"
-                    aria-expanded="false"
-                    aria-controls="mobileDropdownMenu"
-                    aria-label="Toggle Menu Navigasi"
-                    onclick="toggleMobileDropdown()"
-                    class="w-9 h-9 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-slate-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path class="hb-line hb-top" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16"/>
-                    <path class="hb-line hb-mid" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16"/>
-                    <path class="hb-line hb-bot" stroke-linecap="round" stroke-linejoin="round" d="M4 17h16"/>
+    <nav class="space-y-1">
+        @foreach($navItems as $item)
+            <a href="{{ $item['href'] }}"
+               onclick="toggleMobileDropdown(false)"
+               class="mobile-nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider {{ $item['active'] ? 'bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]' : 'text-slate-300 hover:text-white hover:bg-white/10' }}">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                 </svg>
-            </button>
-        </div>
-    </header>
+                <span>{{ $item['label'] }}</span>
+            </a>
+        @endforeach
+    </nav>
 
-    <!-- Animated Dropdown Descending From Top-Right Button -->
-    <div id="mobileDropdownMenu"
-         data-open="false"
-         role="menu"
-         class="absolute right-0 top-[calc(100%+8px)] w-64 max-w-[calc(100vw-1.5rem)] bg-white border border-[#F3E8E8] rounded-2xl p-2.5 shadow-2xl z-40 space-y-2">
-        <nav class="space-y-1">
-            @foreach($navItems as $item)
-                <a href="{{ $item['href'] }}"
-                   onclick="toggleMobileDropdown(false)"
-                   class="mobile-nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider {{ $item['active'] ? 'bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]' : 'text-slate-300 hover:text-white hover:bg-white/10' }}">
+    <div class="pt-2 border-t border-white/10 space-y-1.5">
+        @if(session('admin_logged_in'))
+            @if(!$isAdminSidebar)
+                <a href="{{ route('admin.dashboard') }}"
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                     </svg>
-                    <span>{{ $item['label'] }}</span>
-                </a>
-            @endforeach
-        </nav>
-
-        <div class="pt-2 border-t border-white/10 space-y-1.5">
-            @if(session('admin_logged_in'))
-                @if(!$isAdminSidebar)
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10">
-                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                        </svg>
-                        <span>ADMIN CONSOLE</span>
-                    </a>
-                @endif
-                <a href="{{ route('admin.logout') }}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10 text-[11px] font-extrabold uppercase tracking-wider">
-                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
-                    </svg>
-                    <span>LOGOUT</span>
-                </a>
-            @else
-                <a href="{{ route('login') }}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10 text-[11px] font-extrabold uppercase tracking-wider">
-                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
-                    </svg>
-                    <span>LOGIN ADMIN</span>
+                    <span>ADMIN CONSOLE</span>
                 </a>
             @endif
-        </div>
+            <a href="{{ route('admin.logout') }}"
+               class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10 text-[11px] font-extrabold uppercase tracking-wider">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                </svg>
+                <span>LOGOUT</span>
+            </a>
+        @else
+            <a href="{{ route('login') }}"
+               class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10 text-[11px] font-extrabold uppercase tracking-wider">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                </svg>
+                <span>LOGIN ADMIN</span>
+            </a>
+        @endif
     </div>
 </div>
 
-<!-- Desktop & Tablet Collapsible Sidebar (>= 768px) -->
+<!-- Desktop Collapsible Sidebar (>= 1024px) -->
 <aside id="metaSidebar"
        data-collapsed="false"
-       class="hidden md:flex sticky top-5 z-30 flex-shrink-0 rounded-3xl p-3 flex-col justify-between min-h-[calc(100vh-2.5rem)]">
+       class="hidden lg:flex sticky top-5 z-30 flex-shrink-0 rounded-3xl p-3 flex-col justify-between min-h-[calc(100vh-2.5rem)]">
 
     <div class="space-y-4">
         <div class="sidebar-header flex items-center justify-between gap-2 px-1 pt-1">
@@ -612,7 +609,7 @@
     applySidebarState();
     window.addEventListener('resize', function () {
         applySidebarState();
-        if (window.innerWidth >= 768) {
+        if (window.innerWidth >= 1024) {
             window.toggleMobileDropdown(false);
         }
     });

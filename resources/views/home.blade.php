@@ -11,7 +11,7 @@
         overflow-x: clip !important;
     }
 
-    /* Full-bleed Unified Deep Crimson Header on Mobile (< md / 768px) sliding cleanly behind #mobileHeaderBar */
+    /* Full-bleed Unified Deep Crimson Header on Mobile (< lg / 1024px) */
     .mobile-crimson-header-bleed {
         background:
             radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22) 0%, transparent 52%),
@@ -26,18 +26,29 @@
             margin-left: -0.75rem;
             margin-right: -0.75rem;
             width: calc(100% + 1.5rem);
-            margin-top: -5.25rem;
-            padding-top: 6rem;
+            margin-top: -1.05rem;
+            padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
         }
     }
-    @media (min-width: 640px) and (max-width: 767px) {
+    @media (min-width: 640px) and (max-width: 1023px) {
         .mobile-crimson-header-bleed {
             margin-left: -1.5rem;
             margin-right: -1.5rem;
             width: calc(100% + 3rem);
-            margin-top: -5.75rem;
-            padding-top: 6.5rem;
+            margin-top: -1.55rem;
+            padding-top: calc(1.75rem + env(safe-area-inset-top, 0px));
         }
+    }
+
+    /* Explicit White Pill CTA (overrides dark-theme .bg-white rule cleanly) */
+    .cta-white-pill {
+        background-color: #FFFFFF !important;
+        color: #0B0E17 !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
+    }
+    .cta-white-pill:hover {
+        background-color: #F1F5F9 !important;
+        color: #0B0E17 !important;
     }
 
     .gsap-word-wrap {
@@ -186,6 +197,10 @@
     $mobUsableArc = max(1, $mobHalfArc - $mobArcGap);
     $mobBlueLen = round(($bluePct / 100) * $mobUsableArc, 2);
     $mobRedLen = round(($redPct / 100) * $mobUsableArc, 2);
+
+    $hiraraRenderAsset = file_exists(public_path('images/hirara.png'))
+        ? asset('images/hirara.png')
+        : asset('images/heroes/hirara.png');
 @endphp
 
 @section('content')
@@ -206,260 +221,259 @@
     @endif
 
     <!-- =================================================================== -->
-    <!-- DESKTOP LAYOUT (lg+): ASYMMETRIC BENTO COCKPIT                      -->
+    <!-- DESKTOP LAYOUT (lg+): 4-LAYER POP-OUT HERO + ASYMMETRIC BENTO       -->
     <!-- =================================================================== -->
     <div id="desktopBentoDashboard" class="hidden lg:grid lg:grid-cols-12 gap-4 items-stretch">
 
-        <!-- ZONA KIRI + TENGAH (9 KOLOM) -->
-        <div class="lg:col-span-9 flex flex-col gap-4 min-w-0">
+        <!-- TOP COCKPIT HEADER BAR + 4-LAYER HIRARA 3D POP-OUT HERO BANNER -->
+        <div class="lg:col-span-12 space-y-2">
+            <header class="flex items-end justify-between gap-4 px-1">
+                <div>
+                    <h1 data-gsap-words="hero"
+                        class="text-3xl xl:text-[36px] font-black text-white tracking-tight uppercase leading-none">
+                        DASHBOARD
+                    </h1>
+                </div>
 
-            <!-- BARIS ATAS: KARTU OVERVIEW BESAR (8 COLS) + 2 KARTU AKSI BERTUMPUK (4 COLS) -->
-            <div class="grid grid-cols-12 gap-4 items-stretch">
+                <div class="text-right flex-shrink-0">
+                    <div class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.14em]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Terakhir Diperbarui</span>
+                    </div>
+                    <div class="text-[11px] font-bold text-slate-200 tabular-nums mt-0.5">
+                        UTC+7 &middot; {{ $lastUpdatedDate }} &middot; {{ $lastUpdatedTime }}
+                    </div>
+                </div>
+            </header>
 
-                <!-- ZONA KIRI ATAS: KARTU OVERVIEW UTAMA (FOCAL POINT) -->
-                <section data-bento-card
-                         class="col-span-8 bento-overview-card rounded-[28px] p-6 flex flex-col justify-between gap-5 min-w-0">
+            <!-- Hero Banner Wrapper (z-20, mt-14 top breathing room so Hirara pop-out clears DASHBOARD) -->
+            <section data-bento-card class="relative z-20 mt-14">
+                <!-- LAYER 1 (z-10): Container Card WITHOUT overflow-hidden so Hirara can pop top & right -->
+                <div class="relative z-10 rounded-[26px] border border-white/15 shadow-[0_24px_54px_-22px_rgba(136,19,55,0.62)]"
+                     style="background: linear-gradient(135deg, #520B21 0%, #7C0E2E 52%, #9F1239 100%);">
 
-                    <!-- Header Overview + Waktu Update -->
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <h1 data-gsap-words="hero"
-                                class="text-2xl xl:text-[28px] font-black text-white tracking-tight uppercase leading-none">
-                                OVERVIEW
-                            </h1>
-                            <p class="text-[11px] font-semibold text-slate-400 mt-1.5">
-                                MetaScout Tournament Cockpit &middot; MPL ID S18
-                            </p>
-                        </div>
-
-                        <div class="text-right flex-shrink-0">
-                            <div class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.14em]">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span>Terakhir Diperbarui</span>
-                            </div>
-                            <div class="text-[11px] font-bold text-slate-200 tabular-nums mt-0.5">
-                                UTC+7 &middot; {{ $lastUpdatedDate }} &middot; {{ $lastUpdatedTime }}
-                            </div>
-                        </div>
+                    <!-- LAYER 2 (z-20): Hirara 3D Pop-Out (Top -115px & Right +133px free, Bottom clipped at 26px radius) -->
+                    <div class="pointer-events-none absolute inset-0 z-20"
+                         style="-webkit-clip-path: inset(-180px -90px 0px 0px round 0 0 26px 26px); clip-path: inset(-180px -90px 0px 0px round 0 0 26px 26px);">
+                        <img src="{{ $hiraraRenderAsset }}"
+                             alt="Hirara"
+                             class="absolute right-[-133px] top-[-115px] h-[132%] min-h-[calc(100%+115px)] w-auto max-w-none object-contain select-none"
+                             style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 20%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 20%, black 100%); filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));">
                     </div>
 
-                    <!-- Visual Proporsi 4 Map Aktif (Interactive Soft Wave + Segmented Bar) -->
-                    <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2 text-[11px]">
-                            <span class="font-bold uppercase tracking-wider text-slate-400">Proporsi 4 Map Aktif</span>
-                            <span class="map-prop-readout font-bold text-slate-200 tabular-nums truncate">
-                                Hover segmen map
+                    <!-- LAYER 3 (z-30): Smooth Feathered Radial Dark Scrim Behind Text Only -->
+                    <div class="pointer-events-none absolute inset-0 z-30 rounded-[26px] overflow-hidden"
+                         style="background: radial-gradient(ellipse 68% 125% at 18% 54%, rgba(14, 6, 14, 0.80) 0%, rgba(14, 6, 14, 0.54) 44%, rgba(14, 6, 14, 0.18) 72%, rgba(14, 6, 14, 0) 100%);"></div>
+
+                    <!-- LAYER 4 (z-40): Foreground Text & CTAs -->
+                    <div class="relative z-40 p-6 xl:p-7 max-w-[580px] space-y-4">
+                        <div class="space-y-1.5">
+                            <span class="inline-block text-[10px] font-black uppercase tracking-[0.18em] text-rose-200/90">
+                                Draft Arena &middot; MPL ID S18
                             </span>
-                        </div>
-
-                        <!-- Soft SVG Wave Backdrop + Interactive Segmented Proportion Strip -->
-                        <div class="relative pt-1">
-                            <svg viewBox="0 0 400 34" preserveAspectRatio="none" class="w-full h-7 opacity-60 pointer-events-none" aria-hidden="true">
-                                <defs>
-                                    <linearGradient id="overviewWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
-                                        <stop offset="35%" stop-color="#34D399" stop-opacity="0.45"/>
-                                        <stop offset="68%" stop-color="#A78BFA" stop-opacity="0.45"/>
-                                        <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.45"/>
-                                    </linearGradient>
-                                </defs>
-                                <path d="M 0 26 C 50 8, 95 28, 145 14 C 195 2, 240 28, 295 15 C 340 5, 375 22, 400 11 L 400 34 L 0 34 Z"
-                                      fill="url(#overviewWaveGrad)" opacity="0.28"/>
-                                <path d="M 0 26 C 50 8, 95 28, 145 14 C 195 2, 240 28, 295 15 C 340 5, 375 22, 400 11"
-                                      fill="none" stroke="url(#overviewWaveGrad)" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
-
-                            <div class="w-full h-2 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05] -mt-1.5 relative z-10">
-                                @foreach($mapVariants as $idx => $map)
-                                    <div class="map-seg-piece h-full cursor-pointer"
-                                         data-map-group="desktop"
-                                         data-map-seg-idx="{{ $idx }}"
-                                         data-map-name="{{ $map['name'] }}"
-                                         data-map-games="{{ $map['games_count'] ?? 0 }}"
-                                         data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}"
-                                         style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"></div>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-                            @foreach($mapVariants as $idx => $map)
-                                <button type="button"
-                                        class="map-seg-legend inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
-                                        data-map-group="desktop"
-                                        data-map-seg-idx="{{ $idx }}"
-                                        data-map-name="{{ $map['name'] }}"
-                                        data-map-games="{{ $map['games_count'] ?? 0 }}"
-                                        data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}">
-                                    <span class="w-2 h-2 rounded-full flex-shrink-0 {{ $map['dot_class'] ?? 'bg-rose-400' }}"></span>
-                                    <span>{{ $map['name'] }}</span>
-                                    <span class="text-slate-500 tabular-nums">({{ $map['games_count'] ?? 0 }})</span>
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Bagian Bawah Kartu Overview: 3 Metrik Sejajar -->
-                    <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/[0.08] items-end">
-
-                        <!-- Metrik 1: Total Game -->
-                        <div class="min-w-0">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-1.5">
-                                Total Game
-                            </span>
-                            <div class="flex items-baseline gap-1.5">
-                                <span data-count-int="{{ $totalGames }}"
-                                      class="text-3xl xl:text-[34px] font-black text-white tracking-tight tabular-nums leading-none">{{ $totalGames }}</span>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Game</span>
-                            </div>
-                            <p class="text-[10.5px] font-medium text-slate-500 mt-2 truncate">
-                                Dataset MPL ID S18
-                            </p>
-                        </div>
-
-                        <!-- Metrik 2: Rata-Rata Durasi + Mini Skala Fastest-Longest -->
-                        <div class="min-w-0">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-1.5">
-                                Rata-Rata Durasi
-                            </span>
-                            <div class="flex items-baseline gap-1.5">
-                                <span data-count-time="{{ $avgFormatted }}"
-                                      class="text-3xl xl:text-[34px] font-black text-white tracking-tight tabular-nums leading-none">{{ $avgFormatted }}</span>
-                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">MENIT</span>
-                            </div>
-                            <div class="mt-2.5 space-y-1">
-                                <div class="relative h-2 flex items-center">
-                                    <div class="w-full h-1 rounded-full bg-white/[0.09] overflow-hidden">
-                                        <div class="h-full rounded-full bg-gradient-to-r from-sky-400/75 to-rose-500"
-                                             style="width: {{ $avgScalePct }}%;"></div>
-                                    </div>
-                                    <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#F43F5E] border border-white shadow-[0_0_10px_rgba(244,63,94,0.9)]"
-                                          style="left: {{ $avgScalePct }}%;"></span>
-                                </div>
-                                <div class="flex justify-between text-[9.5px] font-bold text-slate-400 tabular-nums">
-                                    <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span>
-                                    <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Metrik 3: Map Faction Bias (Grafik Arc SVG Interaktif) -->
-                        <div class="min-w-0 flex items-center justify-between gap-2.5">
-                            <div class="relative w-[108px] h-[66px] flex-shrink-0 flex items-end justify-center">
-                                <svg viewBox="0 0 112 66" class="w-full h-full overflow-visible">
-                                    <path d="M 12 56 A 44 44 0 0 1 100 56"
-                                          fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" stroke-linecap="round"/>
-                                    <path d="M 12 56 A 44 44 0 0 1 100 56"
-                                          fill="none" stroke="#38BDF8" stroke-width="9" stroke-linecap="round"
-                                          stroke-dasharray="{{ $deskBlueLen }} {{ round($deskHalfArc + 16, 2) }}"
-                                          stroke-dashoffset="0"
-                                          class="faction-arc-seg text-sky-400"
-                                          data-gauge-group="desktop" data-side="blue"/>
-                                    <path d="M 12 56 A 44 44 0 0 1 100 56"
-                                          fill="none" stroke="#F43F5E" stroke-width="9" stroke-linecap="round"
-                                          stroke-dasharray="{{ $deskRedLen }} {{ round($deskHalfArc + 16, 2) }}"
-                                          stroke-dashoffset="-{{ round($deskBlueLen + $deskArcGap, 2) }}"
-                                          class="faction-arc-seg text-rose-500"
-                                          data-gauge-group="desktop" data-side="red"/>
-                                </svg>
-                                <div class="pointer-events-none absolute inset-x-0 bottom-0.5 text-center leading-none">
-                                    <span class="faction-readout-pct text-xs font-black text-white tabular-nums"
-                                          data-gauge-group="desktop"
-                                          data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
-                                    <span class="faction-readout-label block text-[8.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-0.5"
-                                          data-gauge-group="desktop">{{ $defaultFocusText }} {{ $defaultFocusWins }}W</span>
-                                </div>
-                            </div>
-
-                            <div class="min-w-0 flex-1 space-y-1.5 text-[10px]">
-                                <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block">Faction Bias</span>
-                                <button type="button"
-                                        class="faction-side-btn w-full flex items-center justify-between gap-1 text-left hover:text-sky-300 transition-colors cursor-pointer"
-                                        data-gauge-group="desktop" data-side="blue">
-                                    <span class="inline-flex items-center gap-1 font-bold text-slate-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Blue
-                                    </span>
-                                    <span class="font-black text-white tabular-nums" data-count-pct="{{ number_format($bluePct, 1, '.', '') }}">{{ $blueWinLabel }}</span>
-                                </button>
-                                <button type="button"
-                                        class="faction-side-btn w-full flex items-center justify-between gap-1 text-left hover:text-rose-300 transition-colors cursor-pointer"
-                                        data-gauge-group="desktop" data-side="red">
-                                    <span class="inline-flex items-center gap-1 font-bold text-slate-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Red
-                                    </span>
-                                    <span class="font-black text-white tabular-nums" data-count-pct="{{ number_format($redPct, 1, '.', '') }}">{{ $redWinLabel }}</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ZONA TENGAH ATAS: 2 KARTU AKSI BERTUMPUK -->
-                <div class="col-span-4 flex flex-col gap-4 min-w-0">
-
-                    <!-- Kartu Atas: Highlight Crimson Liquid Glass (REKOMENDASI DRAFT PICK) -->
-                    <div data-bento-card
-                         class="flex-1 bento-crimson-cta rounded-[24px] p-5 flex flex-col justify-between gap-4">
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="text-[10px] font-black uppercase tracking-[0.16em] text-rose-100/90">
-                                Draft Arena
-                            </span>
-                            <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-white flex-shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <div>
-                            <h2 class="text-lg xl:text-xl font-black text-white tracking-tight uppercase leading-tight">
+                            <h2 class="text-2xl xl:text-[28px] font-black text-white tracking-tight uppercase leading-tight">
                                 REKOMENDASI DRAFT PICK
                             </h2>
-                            <p class="text-[11.5px] font-medium text-rose-100/90 leading-relaxed mt-1.5 line-clamp-2">
+                            <p class="text-xs sm:text-[13px] font-medium text-rose-100/95 leading-relaxed max-w-md">
                                 Cek sinergi tim &amp; counter lawan dari data MPL ID.
                             </p>
                         </div>
 
-                        <div class="pt-1">
+                        <div class="flex items-center gap-2.5 flex-wrap pt-1">
                             <a href="{{ route('draft.recommendation') }}"
-                               class="inline-flex items-center justify-center gap-2 bg-white hover:bg-rose-50 text-[#0B0E17] text-xs font-black px-5 py-2.5 rounded-full transition-colors group">
+                               class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center gap-2 shadow-[0_8px_24px_rgba(0,0,0,0.30)] active:scale-95 transition-all group">
                                 <span>Mulai Draft</span>
                                 <span class="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
                             </a>
+
+                            <a href="{{ route('hero.statistics') }}"
+                               class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[11px] font-extrabold text-white/95 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors">
+                                <span>Statistik Hero</span>
+                                <span>&rarr;</span>
+                            </a>
+
+                            <a href="{{ route('matches') }}"
+                               class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[11px] font-extrabold text-white/95 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors">
+                                <span>Data Turnamen</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ZONA KIRI + TENGAH BENTO COCKPIT (9 KOLOM) -->
+        <div class="lg:col-span-9 flex flex-col gap-4 min-w-0">
+
+            <!-- KARTU OVERVIEW UTAMA (FOCAL POINT) -->
+            <section data-bento-card
+                     class="bento-overview-card rounded-[28px] p-6 flex flex-col justify-between gap-5 min-w-0">
+
+                <!-- Header Overview + Quick Stats Meta -->
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg xl:text-xl font-black text-white tracking-tight uppercase leading-none">
+                            OVERVIEW
+                        </h2>
+                        <p class="text-[11px] font-semibold text-slate-400 mt-1">
+                            MetaScout Tournament Cockpit &middot; MPL ID S18
+                        </p>
+                    </div>
+                    <span class="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider tabular-nums">
+                        {{ $totalHeroCount }} Hero &middot; {{ $totalGames }} Game
+                    </span>
+                </div>
+
+                <!-- Visual Proporsi 4 Map Aktif (Interactive Soft Wave + Segmented Bar) -->
+                <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="font-bold uppercase tracking-wider text-slate-400">Proporsi 4 Map Aktif</span>
+                        <span class="map-prop-readout font-bold text-slate-200 tabular-nums truncate">
+                            Hover segmen map
+                        </span>
+                    </div>
+
+                    <div class="relative pt-1">
+                        <svg viewBox="0 0 400 34" preserveAspectRatio="none" class="w-full h-7 opacity-60 pointer-events-none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="overviewWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+                                    <stop offset="35%" stop-color="#34D399" stop-opacity="0.45"/>
+                                    <stop offset="68%" stop-color="#A78BFA" stop-opacity="0.45"/>
+                                    <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.45"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 0 26 C 50 8, 95 28, 145 14 C 195 2, 240 28, 295 15 C 340 5, 375 22, 400 11 L 400 34 L 0 34 Z"
+                                  fill="url(#overviewWaveGrad)" opacity="0.28"/>
+                            <path d="M 0 26 C 50 8, 95 28, 145 14 C 195 2, 240 28, 295 15 C 340 5, 375 22, 400 11"
+                                  fill="none" stroke="url(#overviewWaveGrad)" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+
+                        <div class="w-full h-2 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05] -mt-1.5 relative z-10">
+                            @foreach($mapVariants as $idx => $map)
+                                <div class="map-seg-piece h-full cursor-pointer"
+                                     data-map-group="desktop"
+                                     data-map-seg-idx="{{ $idx }}"
+                                     data-map-name="{{ $map['name'] }}"
+                                     data-map-games="{{ $map['games_count'] ?? 0 }}"
+                                     data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}"
+                                     style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"></div>
+                            @endforeach
                         </div>
                     </div>
 
-                    <!-- Kartu Bawah: Slate Glass Quick Navigation -->
-                    <div data-bento-card
-                         class="bento-slate-glass rounded-[24px] p-4 flex flex-col justify-between divide-y divide-white/[0.08]">
-                        <a href="{{ route('hero.statistics') }}"
-                           class="pb-3 flex items-center justify-between gap-3 group">
-                            <div class="min-w-0">
-                                <div class="text-xs font-black text-white group-hover:text-rose-400 transition-colors uppercase tracking-wide truncate">
-                                    Statistik Hero
-                                </div>
-                                <div class="text-[10.5px] text-slate-400 font-medium truncate">
-                                    Win, pick &amp; ban rate {{ $totalHeroCount }} hero
-                                </div>
-                            </div>
-                            <span class="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-xs text-slate-300 group-hover:text-white group-hover:bg-rose-500/25 transition-colors flex-shrink-0">&rarr;</span>
-                        </a>
-
-                        <a href="{{ route('matches') }}"
-                           class="pt-3 flex items-center justify-between gap-3 group">
-                            <div class="min-w-0">
-                                <div class="text-xs font-black text-white group-hover:text-rose-400 transition-colors uppercase tracking-wide truncate">
-                                    Data Turnamen
-                                </div>
-                                <div class="text-[10.5px] text-slate-400 font-medium truncate">
-                                    Arsip {{ $totalGames }} game resmi MPL ID
-                                </div>
-                            </div>
-                            <span class="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-xs text-slate-300 group-hover:text-white group-hover:bg-rose-500/25 transition-colors flex-shrink-0">&rarr;</span>
-                        </a>
+                    <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+                        @foreach($mapVariants as $idx => $map)
+                            <button type="button"
+                                    class="map-seg-legend inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
+                                    data-map-group="desktop"
+                                    data-map-seg-idx="{{ $idx }}"
+                                    data-map-name="{{ $map['name'] }}"
+                                    data-map-games="{{ $map['games_count'] ?? 0 }}"
+                                    data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}">
+                                <span class="w-2 h-2 rounded-full flex-shrink-0 {{ $map['dot_class'] ?? 'bg-rose-400' }}"></span>
+                                <span>{{ $map['name'] }}</span>
+                                <span class="text-slate-500 tabular-nums">({{ $map['games_count'] ?? 0 }})</span>
+                            </button>
+                        @endforeach
                     </div>
                 </div>
-            </div>
+
+                <!-- Bagian Bawah Kartu Overview: 3 Metrik Sejajar -->
+                <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/[0.08] items-end">
+
+                    <!-- Metrik 1: Total Game -->
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-1.5">
+                            Total Game
+                        </span>
+                        <div class="flex items-baseline gap-1.5">
+                            <span data-count-int="{{ $totalGames }}"
+                                  class="text-3xl xl:text-[34px] font-black text-white tracking-tight tabular-nums leading-none">{{ $totalGames }}</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Game</span>
+                        </div>
+                        <p class="text-[10.5px] font-medium text-slate-500 mt-2 truncate">
+                            Dataset MPL ID S18
+                        </p>
+                    </div>
+
+                    <!-- Metrik 2: Rata-Rata Durasi + Mini Skala Fastest-Longest -->
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-1.5">
+                            Rata-Rata Durasi
+                        </span>
+                        <div class="flex items-baseline gap-1.5">
+                            <span data-count-time="{{ $avgFormatted }}"
+                                  class="text-3xl xl:text-[34px] font-black text-white tracking-tight tabular-nums leading-none">{{ $avgFormatted }}</span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">MENIT</span>
+                        </div>
+                        <div class="mt-2.5 space-y-1">
+                            <div class="relative h-2 flex items-center">
+                                <div class="w-full h-1 rounded-full bg-white/[0.09] overflow-hidden">
+                                    <div class="h-full rounded-full bg-gradient-to-r from-sky-400/75 to-rose-500"
+                                         style="width: {{ $avgScalePct }}%;"></div>
+                                </div>
+                                <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#F43F5E] border border-white shadow-[0_0_10px_rgba(244,63,94,0.9)]"
+                                      style="left: {{ $avgScalePct }}%;"></span>
+                            </div>
+                            <div class="flex justify-between text-[9.5px] font-bold text-slate-400 tabular-nums">
+                                <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span>
+                                <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrik 3: Map Faction Bias (Grafik Arc SVG Interaktif) -->
+                    <div class="min-w-0 flex items-center justify-between gap-2.5">
+                        <div class="relative w-[108px] h-[66px] flex-shrink-0 flex items-end justify-center">
+                            <svg viewBox="0 0 112 66" class="w-full h-full overflow-visible">
+                                <path d="M 12 56 A 44 44 0 0 1 100 56"
+                                      fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" stroke-linecap="round"/>
+                                <path d="M 12 56 A 44 44 0 0 1 100 56"
+                                      fill="none" stroke="#38BDF8" stroke-width="9" stroke-linecap="round"
+                                      stroke-dasharray="{{ $deskBlueLen }} {{ round($deskHalfArc + 16, 2) }}"
+                                      stroke-dashoffset="0"
+                                      class="faction-arc-seg text-sky-400"
+                                      data-gauge-group="desktop" data-side="blue"/>
+                                <path d="M 12 56 A 44 44 0 0 1 100 56"
+                                      fill="none" stroke="#F43F5E" stroke-width="9" stroke-linecap="round"
+                                      stroke-dasharray="{{ $deskRedLen }} {{ round($deskHalfArc + 16, 2) }}"
+                                      stroke-dashoffset="-{{ round($deskBlueLen + $deskArcGap, 2) }}"
+                                      class="faction-arc-seg text-rose-500"
+                                      data-gauge-group="desktop" data-side="red"/>
+                            </svg>
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0.5 text-center leading-none">
+                                <span class="faction-readout-pct text-xs font-black text-white tabular-nums"
+                                      data-gauge-group="desktop"
+                                      data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
+                                <span class="faction-readout-label block text-[8.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-0.5"
+                                      data-gauge-group="desktop">{{ $defaultFocusText }} {{ $defaultFocusWins }}W</span>
+                            </div>
+                        </div>
+
+                        <div class="min-w-0 flex-1 space-y-1.5 text-[10px]">
+                            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block">Faction Bias</span>
+                            <button type="button"
+                                    class="faction-side-btn w-full flex items-center justify-between gap-1 text-left hover:text-sky-300 transition-colors cursor-pointer"
+                                    data-gauge-group="desktop" data-side="blue">
+                                <span class="inline-flex items-center gap-1 font-bold text-slate-300">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Blue
+                                </span>
+                                <span class="font-black text-white tabular-nums" data-count-pct="{{ number_format($bluePct, 1, '.', '') }}">{{ $blueWinLabel }}</span>
+                            </button>
+                            <button type="button"
+                                    class="faction-side-btn w-full flex items-center justify-between gap-1 text-left hover:text-rose-300 transition-colors cursor-pointer"
+                                    data-gauge-group="desktop" data-side="red">
+                                <span class="inline-flex items-center gap-1 font-bold text-slate-300">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Red
+                                </span>
+                                <span class="font-black text-white tabular-nums" data-count-pct="{{ number_format($redPct, 1, '.', '') }}">{{ $redWinLabel }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <!-- ZONA BAWAH: 3 KARTU GRAFIK BATANG TOP 5 SEJAJAR + FOOTER DINAMIS -->
             <div class="flex-1 flex flex-col justify-between gap-3.5">
@@ -547,38 +561,53 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- MOBILE LAYOUT (< lg): FULL-BLEED CRIMSON HEADER + 2-COL BENTO + ARC -->
+    <!-- MOBILE LAYOUT (< lg): FULL-BLEED 4-LAYER HIRARA HEADER + BENTO      -->
     <!-- =================================================================== -->
     <div id="mobileBentoDashboard" class="lg:hidden space-y-3.5">
 
-        <!-- 1. Unified Full-Bleed Deep Crimson Header (Seamless behind #mobileHeaderBar down to rounded bottom) -->
-        <section class="mobile-crimson-header-bleed rounded-b-[28px] md:rounded-[28px] px-5 pb-6 md:pt-6">
-            <div data-bento-card class="space-y-4">
-                <!-- Title & Update Row -->
-                <div class="flex items-center justify-between gap-2 pt-1">
+        <!-- 1. Unified Full-Bleed Deep Crimson Header + 4-Layer Hirara -->
+        <section class="mobile-crimson-header-bleed relative rounded-b-[28px] overflow-hidden px-5 pb-6">
+            <!-- LAYER 1 (z-10): Deep Crimson Gradient Base (via .mobile-crimson-header-bleed) -->
+            <div class="pointer-events-none absolute inset-0 z-10" aria-hidden="true"></div>
+
+            <!-- LAYER 2 (z-20): Large Hirara PNG on Right + Fade Mask on Left Edge -->
+            <div class="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-b-[28px]" aria-hidden="true">
+                <img src="{{ $hiraraRenderAsset }}"
+                     alt="Hirara"
+                     class="absolute right-[-32px] bottom-[-14%] h-[150%] w-auto max-w-none object-contain select-none"
+                     style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 28%, black 100%); mask-image: linear-gradient(to right, transparent 0%, black 28%, black 100%);">
+            </div>
+
+            <!-- LAYER 3 (z-30): Smooth Feathered Dark Scrim on Left (~92% fading smoothly to transparent) -->
+            <div class="pointer-events-none absolute inset-0 z-30 rounded-b-[28px] overflow-hidden"
+                 style="background: radial-gradient(ellipse 85% 115% at 12% 58%, rgba(11, 14, 23, 0.92) 0%, rgba(14, 6, 14, 0.72) 45%, rgba(14, 6, 14, 0.28) 74%, rgba(14, 6, 14, 0) 100%);"
+                 aria-hidden="true"></div>
+
+            <!-- LAYER 4 (z-40): Foreground Text, Update Badge (pr-14 clears top-right floating burger) & White CTA -->
+            <div data-bento-card class="relative z-40 space-y-4">
+                <div class="flex items-center justify-between gap-2 pt-0.5 pr-14 flex-wrap">
                     <h1 class="text-2xl font-black text-white tracking-tight uppercase leading-none">
                         DASHBOARD
                     </h1>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 border border-white/15 text-[10px] font-bold text-rose-100 tabular-nums">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/30 border border-white/15 text-[10px] font-bold text-rose-100 tabular-nums">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>{{ $lastUpdatedDate }}</span>
                     </div>
                 </div>
 
-                <!-- Unified CTA Content -->
-                <div class="pt-2 border-t border-white/15 space-y-3.5">
+                <div class="pt-2 border-t border-white/15 space-y-3.5 max-w-[85%]">
                     <div>
                         <h2 class="text-lg font-black text-white tracking-tight uppercase leading-snug">
                             REKOMENDASI DRAFT PICK
                         </h2>
-                        <p class="text-xs text-rose-100/90 font-medium leading-relaxed mt-1 max-w-sm">
+                        <p class="text-xs text-rose-100/95 font-medium leading-relaxed mt-1">
                             Cek sinergi tim &amp; counter lawan dari data MPL ID.
                         </p>
                     </div>
 
                     <div>
                         <a href="{{ route('draft.recommendation') }}"
-                           class="inline-flex items-center justify-center gap-2 bg-white hover:bg-rose-50 text-[#0B0E17] text-xs font-black px-5 py-2.5 rounded-full transition-colors">
+                           class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(0,0,0,0.30)] active:scale-95 transition-all">
                             <span>Mulai Draft</span>
                             <span>&rarr;</span>
                         </a>
