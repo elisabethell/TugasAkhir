@@ -198,9 +198,11 @@
     $mobBlueLen = round(($bluePct / 100) * $mobUsableArc, 2);
     $mobRedLen = round(($redPct / 100) * $mobUsableArc, 2);
 
-    $hiraraRenderAsset = file_exists(public_path('images/hirara.png'))
-        ? asset('images/hirara.png')
-        : asset('images/heroes/hirara.png');
+    $hiraraRenderAsset = file_exists(public_path('images/hirara desktop.PNG'))
+        ? asset('images/' . rawurlencode('hirara desktop.PNG'))
+        : (file_exists(public_path('images/hirara.png'))
+            ? asset('images/hirara.png')
+            : asset('images/heroes/hirara.png'));
 @endphp
 
 @section('content')
