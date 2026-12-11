@@ -645,7 +645,7 @@
                                    value="{{ old('reviewer_name') }}"
                                    required
                                    maxlength="80"
-                                   placeholder="Contoh: Coach Zeys / Ilham"
+                                   placeholder="Contoh: Ilham"
                                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D13]/90 border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
                         </div>
 
@@ -658,7 +658,7 @@
                                    name="reviewer_role"
                                    value="{{ old('reviewer_role') }}"
                                    maxlength="80"
-                                   placeholder="ex: Ex Proplayer, Coach, Player"
+                                   placeholder="Contoh: Proplayer, Coach, Player"
                                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D13]/90 border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
                         </div>
 
