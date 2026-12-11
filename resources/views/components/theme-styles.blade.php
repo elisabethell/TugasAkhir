@@ -16,9 +16,6 @@
     html.theme-dark .card-custom,
     html.theme-dark .card-home,
     html.theme-dark .hero-card,
-    html.theme-dark #metaSidebar,
-    html.theme-dark #mobileHeaderBar,
-    html.theme-dark #mobileDropdownMenu,
     html.theme-dark #landingRequestModal > div,
     html.theme-dark #requestAccessModal > div {
         background-color: #131620 !important;

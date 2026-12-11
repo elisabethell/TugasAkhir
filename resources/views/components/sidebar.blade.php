@@ -1,16 +1,36 @@
 {{-- resources/views/components/sidebar.blade.php --}}
 <style>
+    /* iOS Liquid Glass Sidebar Shell */
     #metaSidebar {
         width: 238px;
-        transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, border-color 220ms ease;
+        background: rgba(15, 20, 34, 0.58) !important;
+        backdrop-filter: blur(28px) saturate(180%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.22),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+            0 16px 40px rgba(0, 0, 0, 0.42) !important;
+        transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
     }
     #metaSidebar[data-collapsed="true"] {
         width: 72px;
     }
+    #mobileHeaderBar,
+    #mobileDropdownMenu {
+        background: rgba(15, 20, 34, 0.72) !important;
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.20),
+            0 14px 36px rgba(0, 0, 0, 0.45) !important;
+    }
+
     #metaSidebar .sidebar-text {
         opacity: 1;
         max-width: 170px;
-        transition: opacity 200ms ease, max-width 240ms cubic-bezier(0.22, 1, 0.36, 1), margin 200ms ease;
+        transition: opacity 200ms ease, max-width 240ms cubic-bezier(0.22, 1, 0.36, 1), margin 200ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
         white-space: nowrap;
         overflow: hidden;
     }
@@ -22,11 +42,36 @@
     }
     #metaSidebar .sidebar-item {
         transform-origin: center center;
-        transition:
-            transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
-            background-color 180ms ease,
-            color 180ms ease,
-            box-shadow 220ms ease;
+        transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #metaSidebar .nav-icon {
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+    }
+    #metaSidebar .liquid-glass-nav-item {
+        color: rgba(203, 213, 225, 0.72) !important;
+        background: transparent !important;
+        border: 1px solid transparent !important;
+    }
+    #metaSidebar .liquid-glass-nav-item:hover {
+        color: #FFFFFF !important;
+        background: rgba(255, 255, 255, 0.11) !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 16px rgba(0, 0, 0, 0.22) !important;
+    }
+    #metaSidebar[data-collapsed="true"] .liquid-glass-nav-item:hover,
+    #metaSidebar[data-collapsed="true"] .liquid-glass-nav-active:hover {
+        transform: scale(1.03);
+        z-index: 40;
+    }
+    #metaSidebar[data-collapsed="false"] .liquid-glass-nav-item:hover .nav-icon,
+    #metaSidebar[data-collapsed="false"] .liquid-glass-nav-item:hover .sidebar-text {
+        transform: translateX(2px);
+    }
+    #metaSidebar .liquid-glass-nav-active {
+        background: linear-gradient(180deg, rgba(225, 29, 72, 0.88), rgba(180, 15, 55, 0.92)) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        color: #FFFFFF !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px rgba(225, 29, 72, 0.35) !important;
     }
     #metaSidebar[data-collapsed="true"] .sidebar-item,
     #metaSidebar[data-collapsed="true"] .sidebar-brand-link {
@@ -44,24 +89,26 @@
         transform: rotate(180deg);
     }
     #metaSidebar .sidebar-tooltip {
-        display: none;
+        display: inline-flex;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(-6px) scale(0.96);
+        background: rgba(18, 24, 41, 0.72);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px rgba(0, 0, 0, 0.4);
+        color: #FFFFFF;
+        transition:
+            opacity 200ms ease,
+            transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 200ms ease;
     }
     #metaSidebar[data-collapsed="true"] .sidebar-item:hover .sidebar-tooltip {
-        display: inline-flex;
-    }
-
-    #metaSidebar[data-collapsed="true"] .sidebar-item:hover {
-        transform: translateX(7px) scale(1.26);
-        z-index: 45;
-        box-shadow: 0 12px 24px -6px rgba(112, 11, 26, 0.30), 0 4px 10px rgba(0, 0, 0, 0.14);
-    }
-    #metaSidebar[data-collapsed="true"] .sidebar-item:has(+ .sidebar-item:hover),
-    #metaSidebar[data-collapsed="true"] .sidebar-item:hover + .sidebar-item {
-        transform: translateX(2.5px) scale(1.09);
-        z-index: 35;
-    }
-    html.theme-dark #metaSidebar[data-collapsed="true"] .sidebar-item:hover {
-        box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.85), 0 0 16px -2px rgba(225, 29, 72, 0.38);
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(0) scale(1);
     }
 
     /* Animated Mobile Top-Right Dropdown Navigation */
@@ -218,16 +265,16 @@
 
 <!-- Mobile Top Navbar + Top-Right Animated Dropdown (< 768px) -->
 <div class="md:hidden relative z-40 w-full">
-    <header id="mobileHeaderBar" class="w-full bg-white border border-[#F3E8E8] rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2 relative z-40">
+    <header id="mobileHeaderBar" class="w-full rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 relative z-40">
         <a href="{{ $isAdminSidebar ? route('admin.dashboard') : route('landing') }}" class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-[#700B1A] text-white flex items-center justify-center font-black text-xs tracking-tight shadow-sm shadow-[#700B1A]/25 flex-shrink-0">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 flex items-center justify-center font-black text-xs tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_16px_rgba(225,29,72,0.35)] flex-shrink-0">
                 M
             </span>
             <div class="flex flex-col min-w-0">
-                <span class="font-black text-xs tracking-wider text-[#18181B] uppercase leading-none">
+                <span class="font-black text-xs tracking-wider text-white uppercase leading-none">
                     METASCOUT
                 </span>
-                <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1 leading-none">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1 leading-none">
                     {{ $isAdminSidebar ? 'ADMIN' : 'MPL ID' }}
                 </span>
             </div>
@@ -238,10 +285,10 @@
                 <a href="https://liquipedia.net/mobilelegends"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F5F8FC] border border-[#D0E1F5]"
+                   class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] transition-colors"
                    title="Data Bersumber dari Liquipedia">
                     <img src="/images/liquipedia_logo.png" alt="Liquipedia" class="w-3.5 h-3.5 object-contain">
-                    <span class="font-black text-[9.5px] text-[#0A285F] tracking-wider uppercase">LIQUIPEDIA</span>
+                    <span class="font-black text-[9.5px] text-white tracking-wider uppercase">LIQUIPEDIA</span>
                 </a>
             @endif
 
@@ -251,7 +298,7 @@
                     aria-controls="mobileDropdownMenu"
                     aria-label="Toggle Menu Navigasi"
                     onclick="toggleMobileDropdown()"
-                    class="w-9 h-9 rounded-xl bg-[#FAF8F8] hover:bg-[#FCECEE] border border-[#F3E8E8] text-gray-700 hover:text-[#700B1A] flex items-center justify-center transition-colors cursor-pointer">
+                    class="w-9 h-9 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-slate-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path class="hb-line hb-top" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16"/>
                     <path class="hb-line hb-mid" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16"/>
@@ -270,7 +317,7 @@
             @foreach($navItems as $item)
                 <a href="{{ $item['href'] }}"
                    onclick="toggleMobileDropdown(false)"
-                   class="mobile-nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider {{ $item['active'] ? 'bg-[#700B1A] text-white shadow-sm' : 'text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE]' }}">
+                   class="mobile-nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider {{ $item['active'] ? 'bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]' : 'text-slate-300 hover:text-white hover:bg-white/10' }}">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                     </svg>
@@ -279,11 +326,11 @@
             @endforeach
         </nav>
 
-        <div class="pt-2 border-t border-[#F3E8E8] space-y-1.5">
+        <div class="pt-2 border-t border-white/10 space-y-1.5">
             @if(session('admin_logged_in'))
                 @if(!$isAdminSidebar)
                     <a href="{{ route('admin.dashboard') }}"
-                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider bg-[#FAF8F8] hover:bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD]">
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10">
                         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                         </svg>
@@ -291,7 +338,7 @@
                     </a>
                 @endif
                 <a href="{{ route('admin.logout') }}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-700 hover:text-[#700B1A] border border-[#E5E7EB] text-[11px] font-extrabold uppercase tracking-wider">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10 text-[11px] font-extrabold uppercase tracking-wider">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
                     </svg>
@@ -299,7 +346,7 @@
                 </a>
             @else
                 <a href="{{ route('login') }}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-800 hover:text-[#700B1A] border border-[#E5E7EB] text-[11px] font-extrabold uppercase tracking-wider">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/12 text-slate-200 hover:text-white border border-white/10 text-[11px] font-extrabold uppercase tracking-wider">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
                     </svg>
@@ -313,19 +360,19 @@
 <!-- Desktop & Tablet Collapsible Sidebar (>= 768px) -->
 <aside id="metaSidebar"
        data-collapsed="false"
-       class="hidden md:flex sticky top-5 z-30 flex-shrink-0 bg-white border border-[#F3E8E8] rounded-3xl p-3 shadow-sm flex-col justify-between min-h-[calc(100vh-2.5rem)]">
+       class="hidden md:flex sticky top-5 z-30 flex-shrink-0 rounded-3xl p-3 flex-col justify-between min-h-[calc(100vh-2.5rem)]">
 
     <div class="space-y-4">
         <div class="sidebar-header flex items-center justify-between gap-2 px-1 pt-1">
             <a href="{{ $isAdminSidebar ? route('admin.dashboard') : route('landing') }}" class="sidebar-brand-link flex items-center gap-2.5 group min-w-0" title="{{ $isAdminSidebar ? 'Dashboard Admin' : 'Kembali ke Landing Page' }}">
-                <span class="w-9 h-9 rounded-xl bg-[#700B1A] text-white flex items-center justify-center font-black text-xs tracking-tight shadow-sm shadow-[#700B1A]/25 flex-shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 flex items-center justify-center font-black text-xs tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_16px_rgba(225,29,72,0.35)] flex-shrink-0">
                     M
                 </span>
                 <div class="sidebar-text flex flex-col min-w-0">
-                    <span class="font-black text-xs tracking-wider text-[#18181B] group-hover:text-[#700B1A] transition-colors uppercase leading-none">
+                    <span class="font-black text-xs tracking-wider text-white group-hover:text-[#FDA4AF] transition-colors uppercase leading-none">
                         METASCOUT
                     </span>
-                    <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1 leading-none">
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1 leading-none">
                         {{ $isAdminSidebar ? 'ADMIN' : 'MPL ID' }}
                     </span>
                 </div>
@@ -335,8 +382,8 @@
                     id="sidebarToggleBtn"
                     onclick="toggleMetaSidebar()"
                     title="Kecilkan / Besarkan Sidebar"
-                    class="w-7 h-7 rounded-lg bg-[#FAF8F8] hover:bg-[#FCECEE] border border-[#F3E8E8] text-gray-500 hover:text-[#700B1A] flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer">
-                <svg class="sidebar-toggle-icon w-3.5 h-3.5 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    class="liquid-glass-nav-item w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 cursor-pointer">
+                <svg class="sidebar-toggle-icon nav-icon w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                 </svg>
             </button>
@@ -346,29 +393,29 @@
             <a href="https://liquipedia.net/mobilelegends"
                target="_blank"
                rel="noopener noreferrer"
-               class="sidebar-item relative flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#F5F8FC] hover:bg-[#EBF2FA] border border-[#D0E1F5] group"
+               class="sidebar-item liquid-glass-nav-item relative flex items-center gap-2.5 px-3 py-2 rounded-xl group"
                title="Data Bersumber dari Liquipedia">
-                <img src="/images/liquipedia_logo.png" alt="Liquipedia" class="w-4 h-4 object-contain flex-shrink-0">
-                <span class="sidebar-text font-black text-[10px] text-[#0A285F] group-hover:text-[#0072CE] tracking-wider uppercase">
+                <img src="/images/liquipedia_logo.png" alt="Liquipedia" class="nav-icon w-4 h-4 object-contain flex-shrink-0">
+                <span class="sidebar-text font-black text-[10px] tracking-wider uppercase">
                     LIQUIPEDIA
                 </span>
-                <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-2.5 py-1 rounded-lg bg-[#18181B] text-white text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shadow-md pointer-events-none">
+                <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                     Liquipedia
                 </span>
             </a>
         @endif
 
-        <div class="border-t border-[#F3E8E8]"></div>
+        <div class="border-t border-white/10"></div>
 
         <nav class="space-y-1.5">
             @foreach($navItems as $item)
                 <a href="{{ $item['href'] }}"
-                   class="sidebar-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider {{ $item['active'] ? 'bg-[#700B1A] text-white shadow-sm' : 'text-gray-600 hover:text-[#700B1A] hover:bg-[#FCECEE]' }}">
-                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                   class="sidebar-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider {{ $item['active'] ? 'liquid-glass-nav-active' : 'liquid-glass-nav-item' }}">
+                    <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                     </svg>
                     <span class="sidebar-text">{{ $item['label'] }}</span>
-                    <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-2.5 py-1 rounded-lg bg-[#18181B] text-white text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shadow-md pointer-events-none">
+                    <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                         {{ $item['tooltip'] }}
                     </span>
                 </a>
@@ -376,38 +423,38 @@
         </nav>
     </div>
 
-    <div class="pt-3 border-t border-[#F3E8E8] space-y-2">
+    <div class="pt-3 border-t border-white/10 space-y-2">
         @if(session('admin_logged_in'))
             @if(!$isAdminSidebar)
                 <a href="{{ route('admin.dashboard') }}"
-                   class="sidebar-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider bg-[#FAF8F8] hover:bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD]">
-                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                   class="sidebar-item liquid-glass-nav-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
+                    <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                     </svg>
                     <span class="sidebar-text">ADMIN CONSOLE</span>
-                    <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-2.5 py-1 rounded-lg bg-[#18181B] text-white text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shadow-md pointer-events-none">
+                    <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                         Admin Console
                     </span>
                 </a>
             @endif
             <a href="{{ route('admin.logout') }}"
-               class="sidebar-item relative flex items-center gap-3 px-3 py-2 rounded-xl bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-700 hover:text-[#700B1A] border border-[#E5E7EB] text-[11px] font-extrabold uppercase tracking-wider">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+               class="sidebar-item liquid-glass-nav-item relative flex items-center gap-3 px-3 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
+                <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
                 </svg>
                 <span class="sidebar-text">LOGOUT</span>
-                <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-2.5 py-1 rounded-lg bg-[#18181B] text-white text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shadow-md pointer-events-none">
+                <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                     Logout
                 </span>
             </a>
         @else
             <a href="{{ route('login') }}"
-               class="sidebar-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#FAF8F8] hover:bg-[#FCECEE] text-gray-800 hover:text-[#700B1A] border border-[#E5E7EB] text-[11px] font-extrabold uppercase tracking-wider">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+               class="sidebar-item liquid-glass-nav-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
+                <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
                 </svg>
                 <span class="sidebar-text">LOGIN ADMIN</span>
-                <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-2.5 py-1 rounded-lg bg-[#18181B] text-white text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shadow-md pointer-events-none">
+                <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                     Login Admin
                 </span>
             </a>

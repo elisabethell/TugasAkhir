@@ -11,7 +11,7 @@
     body,
     main,
     #landingFlowRoot,
-    #annualMapScrollTrack {
+    #annual-map-track {
         overflow-x: clip !important;
     }
 
@@ -38,20 +38,29 @@
     /* Sticky Scroll Track + Stage for Annual Map Changes -> Circle Reveal */
     .annual-map-track {
         position: relative;
-        min-height: 185vh;
+        z-index: 10;
+        height: auto;
+    }
+    .annual-map-sticky-stage {
+        position: relative;
+        min-height: 540px;
+        padding-top: 3.5rem;
+        padding-bottom: 3.5rem;
+        overflow: hidden;
+        background-color: #0B0D13;
     }
     @media (min-width: 1024px) {
         .annual-map-track {
-            min-height: 220vh;
+            height: 175vh;
         }
-    }
-    .annual-map-sticky-stage {
-        position: sticky;
-        top: 0;
-        height: 100vh;
-        min-height: 600px;
-        overflow: hidden;
-        background-color: #0B0D13;
+        .annual-map-sticky-stage {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            min-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
     }
 
     /* Giant Half-Circle Orbital Wheel (Right Edge) */
@@ -91,63 +100,78 @@
         will-change: transform;
     }
 
-    /* Circle Reveal Overlay & Matching FAQ Surface (#F5F6F8) */
+    /* Circle Reveal Overlay & Opsi 3 FAQ Surface (#161D31 Elevated Slate Indigo) */
     #mapCircleSweepLayer {
         position: absolute;
         inset: 0;
         pointer-events: none;
         z-index: 20;
-        background-color: #F5F6F8;
-        clip-path: circle(0% at 100% 50%);
+        background-color: #161D31;
+        -webkit-clip-path: circle(0vmax at 100% 50%);
+        clip-path: circle(0vmax at 100% 50%);
         will-change: clip-path;
     }
-    #faqSection.faq-light-surface {
-        background-color: #F5F6F8 !important;
-        color: #18181B !important;
+    #faq-section.faq-slate-surface {
+        background-color: #161D31 !important;
+        color: #F8FAFC !important;
+        position: relative;
+        z-index: 30;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+    @media (min-width: 1024px) {
+        #faq-section.faq-slate-surface {
+            margin-top: -88vh;
+            will-change: opacity, transform;
+        }
     }
     .faq-heading-ink {
-        color: #18181B !important;
+        color: #F8FAFC !important;
     }
-    .faq-rail-track-light {
-        background-color: #E2E5EC;
+    .faq-rail-track-slate {
+        background-color: rgba(255, 255, 255, 0.12);
     }
     .faq-rail-fill-crimson {
-        background: linear-gradient(180deg, #9F1239 0%, #700B1A 100%);
+        background: linear-gradient(180deg, #F43F5E 0%, #9F1239 100%);
     }
-    .faq-rail-dot-light {
+    .faq-rail-dot-slate {
         width: 11px;
         height: 11px;
         border-radius: 9999px;
-        background-color: #F5F6F8;
-        border: 2px solid #CBD5E1;
+        background-color: #161D31;
+        border: 2px solid rgba(255, 255, 255, 0.30);
         transition: background-color 280ms ease, border-color 280ms ease, box-shadow 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .faq-rail-dot-light.is-dot-lit {
-        background-color: #700B1A;
-        border-color: #9F1239;
-        box-shadow: 0 0 12px rgba(112, 11, 26, 0.40);
+    .faq-rail-dot-slate.is-dot-lit {
+        background-color: #F43F5E;
+        border-color: rgba(253, 164, 175, 0.85);
+        box-shadow: 0 0 14px rgba(244, 63, 94, 0.72);
         transform: scale(1.24);
     }
-    .faq-row-light {
-        border-bottom: 1px solid #E2E5EC;
+    .faq-row-slate {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
     .faq-q-ink {
-        color: #18181B !important;
+        color: #F8FAFC !important;
         transition: color 200ms ease;
     }
     .faq-toggle-btn:hover .faq-q-ink {
-        color: #700B1A !important;
+        color: #FB7185 !important;
     }
     .faq-a-ink {
-        color: #52525B !important;
+        color: #CBD5E1 !important;
     }
-    .faq-plus-light {
-        color: #71717A !important;
+    .faq-plus-slate {
+        color: rgba(203, 213, 225, 0.72) !important;
         transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
     }
-    .faq-item-row.is-open .faq-plus-light {
+    .faq-item-row.is-open .faq-plus-slate {
         transform: rotate(45deg);
-        color: #700B1A !important;
+        color: #F43F5E !important;
+    }
+    #absenDuluSection {
+        background: linear-gradient(180deg, #161D31 0%, #101627 24%, #0B0D13 68%);
     }
     .faq-answer-panel {
         display: grid;
@@ -214,7 +238,13 @@
             animation: none !important;
         }
         #mapCircleSweepLayer {
-            clip-path: circle(175% at 100% 50%) !important;
+            -webkit-clip-path: circle(125vmax at 100% 50%) !important;
+            clip-path: circle(125vmax at 100% 50%) !important;
+        }
+        #faq-section.faq-slate-surface {
+            opacity: 1 !important;
+            transform: none !important;
+            pointer-events: auto !important;
         }
     }
 
@@ -377,8 +407,8 @@
             'golden turret'   => 'border-amber-400/85 shadow-[0_0_30px_rgba(251,191,36,0.50)]',
         ];
     @endphp
-    <div id="annualMapScrollTrack" class="annual-map-track" style="overflow-x: clip;">
-        <section id="annualMapSection" class="annual-map-sticky-stage px-5 sm:px-6 md:px-10 flex items-center rounded-t-2xl">
+    <div id="annual-map-track" class="annual-map-track" style="overflow-x: clip;">
+        <section id="annualMapSection" class="annual-map-sticky-stage px-5 sm:px-6 md:px-10 flex items-center">
             <div class="w-full relative z-10 flex flex-col lg:block">
 
                 <!-- Left Column: Bold 2-Line Display Heading + Exact Description -->
@@ -430,12 +460,12 @@
                 </div>
             </div>
 
-            <!-- Contrasting Circle Reveal Overlay (#F5F6F8 matches FAQ Section 100%, expands 0% -> 175% from 100% 50%) -->
-            <div id="mapCircleSweepLayer" aria-hidden="true"></div>
+            <!-- Contrasting Circle Reveal Overlay (#161D31 matches FAQ Section 100%, expands 0vmax -> 125vmax from 100% 50%) -->
+            <div id="mapCircleSweepLayer" class="hidden lg:block" aria-hidden="true"></div>
         </section>
     </div>
 
-    <!-- 4. SECTION: FAQ (EXACT #F5F6F8 CONTINUATION FROM CIRCLE REVEAL + SCROLL PROGRESS RAIL DOTS) -->
+    <!-- 4. SECTION: FAQ (OPSI 3 #161D31 SEAMLESS OVERLAP + SCROLL PROGRESS RAIL DOTS) -->
     @php
         $faqItems = [
             [
@@ -460,7 +490,7 @@
             ],
         ];
     @endphp
-    <section id="faqSection" class="faq-light-surface px-5 sm:px-8 md:px-12 py-16 sm:py-24 rounded-b-3xl">
+    <section id="faq-section" class="faq-slate-surface px-5 sm:px-8 md:px-12 py-16 sm:py-24">
         <div class="max-w-4xl">
             <h2 data-gsap-words="scroll" class="faq-heading-ink text-2xl sm:text-4xl font-black tracking-tight uppercase mb-10">
                 FAQ
@@ -468,7 +498,7 @@
 
             <div id="faqTimelineList" class="relative pl-8 sm:pl-12">
                 <!-- Vertical Progress Rail Track -->
-                <div class="faq-rail-track-light absolute left-2 sm:left-3.5 top-3 bottom-4 w-[2px] rounded-full overflow-hidden">
+                <div class="faq-rail-track-slate absolute left-2 sm:left-3.5 top-3 bottom-4 w-[2px] rounded-full overflow-hidden">
                     <div id="faqProgressFill"
                          class="faq-rail-fill-crimson w-full h-full origin-top"
                          style="transform: scaleY(0);"></div>
@@ -477,9 +507,9 @@
                 @foreach($faqItems as $idx => $faq)
                     <div data-faq-item
                          data-faq-index="{{ $idx }}"
-                         class="faq-item-row faq-row-light {{ $idx === 0 ? 'is-open' : '' }} relative py-5">
+                         class="faq-item-row faq-row-slate {{ $idx === 0 ? 'is-open' : '' }} relative py-5">
                         <!-- Timeline Dot -->
-                        <span class="faq-rail-dot-light {{ $idx === 0 ? 'is-dot-lit' : '' }} absolute -left-[29px] sm:-left-[39px] top-6 z-10 block"></span>
+                        <span class="faq-rail-dot-slate {{ $idx === 0 ? 'is-dot-lit' : '' }} absolute -left-[29px] sm:-left-[39px] top-6 z-10 block"></span>
 
                         <button type="button"
                                 class="faq-toggle-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer"
@@ -487,12 +517,12 @@
                             <span class="faq-q-ink text-sm sm:text-base font-bold">
                                 {{ $faq['q'] }}
                             </span>
-                            <span class="faq-plus-light text-xl font-light leading-none flex-shrink-0">+</span>
+                            <span class="faq-plus-slate text-xl font-light leading-none flex-shrink-0">+</span>
                         </button>
 
                         <div class="faq-answer-panel">
                             <div class="faq-answer-inner">
-                                <p class="faq-a-ink pt-3 pr-6 text-xs sm:text-sm font-medium leading-relaxed">
+                                <p class="faq-a-ink text-slate-300 pt-3 pr-6 text-xs sm:text-sm font-medium leading-relaxed">
                                     {{ $faq['a'] }}
                                 </p>
                             </div>
@@ -758,13 +788,37 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Robust Circle Reveal & FAQ Scroll-Progress Rail using rAF + Scroll Container Auto-Detection
-    const mapTrack = document.getElementById('annualMapScrollTrack');
+    // Smooth Circle Reveal (#161D31), FAQ Overlap Reveal (-88vh), & FAQ Scroll-Progress Rail with Safari rAF Lerp
+    const mapTrack = document.getElementById('annual-map-track');
     const mapStage = document.getElementById('annualMapSection');
     const sweepLayer = document.getElementById('mapCircleSweepLayer');
+    const faqSection = document.getElementById('faq-section');
     const faqList = document.getElementById('faqTimelineList');
     const faqProgressFill = document.getElementById('faqProgressFill');
-    const faqDots = Array.from(document.querySelectorAll('#faqTimelineList .faq-rail-dot-light'));
+    const faqDots = Array.from(document.querySelectorAll('#faqTimelineList .faq-rail-dot-slate'));
+
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    let faqRowsRevealed = false;
+    const revealFaqRows = () => {
+        if (faqRowsRevealed || !faqRows.length) return;
+        faqRowsRevealed = true;
+        if (typeof gsap !== 'undefined') {
+            gsap.to(faqRows, {
+                y: 0,
+                opacity: 1,
+                duration: 0.56,
+                stagger: 0.12,
+                ease: 'power2.out',
+                clearProps: 'transform',
+            });
+        } else {
+            faqRows.forEach((row) => {
+                row.style.opacity = '1';
+                row.style.transform = 'none';
+            });
+        }
+    };
 
     const detectScrollContainer = (el) => {
         let node = el ? el.parentElement : null;
@@ -779,59 +833,131 @@ document.addEventListener('DOMContentLoaded', () => {
         return window;
     };
 
-    const updateScrollDrivenFX = () => {
+    const computeMapTargetProgress = () => {
+        if (!mapTrack || !mapStage || window.innerWidth < 1024) return 1;
+        const trackRect = mapTrack.getBoundingClientRect();
+        const span = Math.max(1, mapTrack.offsetHeight - mapStage.offsetHeight);
+        return Math.max(0, Math.min(1, -trackRect.top / span));
+    };
+
+    const applyCircleAndFaqState = (p) => {
         if (prefersReducedMotion) return;
+        const isDesktop = window.innerWidth >= 1024;
 
-        // A. Circle Reveal Transition (0.00-0.35 dwell -> 0.35-0.95 expand 0% to 175% at 100% 50%)
-        if (mapTrack && mapStage && sweepLayer) {
-            const trackRect = mapTrack.getBoundingClientRect();
-            const span = Math.max(1, mapTrack.offsetHeight - mapStage.offsetHeight);
-            const rawP = Math.max(0, Math.min(1, -trackRect.top / span));
-
-            let radiusPct = 0;
-            if (rawP > 0.35) {
-                const t = Math.min(1, (rawP - 0.35) / 0.60);
-                const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-                radiusPct = eased * 175;
+        // A. Circle Reveal Overlay (p = 0.08 .. 0.72 -> 0vmax .. 125vmax at 100% 50%)
+        if (sweepLayer && isDesktop) {
+            let radiusVmax = 0;
+            if (p > 0.08) {
+                const t = Math.min(1, (p - 0.08) / 0.64);
+                radiusVmax = easeInOutCubic(t) * 125;
             }
-            sweepLayer.style.clipPath = 'circle(' + radiusPct.toFixed(2) + '% at 100% 50%)';
+            const clipVal = 'circle(' + radiusVmax.toFixed(3) + 'vmax at 100% 50%)';
+            sweepLayer.style.clipPath = clipVal;
+            sweepLayer.style.webkitClipPath = clipVal;
         }
 
-        // B. FAQ Vertical Scroll-Progress Line + Glowing Dots
+        // B. FAQ Section Smooth Arrival Overlapping Track (-88vh on desktop)
+        if (faqSection) {
+            if (!isDesktop) {
+                faqSection.style.opacity = '1';
+                faqSection.style.transform = 'none';
+                faqSection.style.pointerEvents = 'auto';
+            } else if (p < 0.65) {
+                faqSection.style.opacity = '0';
+                faqSection.style.transform = 'translate3d(0, 28px, 0)';
+                faqSection.style.pointerEvents = 'none';
+            } else if (p < 0.92) {
+                const ft = (p - 0.65) / 0.27;
+                const yPx = (1 - ft) * 28;
+                faqSection.style.opacity = ft.toFixed(3);
+                faqSection.style.transform = 'translate3d(0, ' + yPx.toFixed(2) + 'px, 0)';
+                faqSection.style.pointerEvents = p >= 0.70 ? 'auto' : 'none';
+            } else {
+                faqSection.style.opacity = '1';
+                faqSection.style.transform = 'translate3d(0, 0, 0)';
+                faqSection.style.pointerEvents = 'auto';
+            }
+            if (isDesktop && p >= 0.68) {
+                revealFaqRows();
+            }
+        }
+
+        // C. FAQ Vertical Scroll-Progress Line + Glowing Dots
         if (faqList && faqProgressFill && faqDots.length) {
             const faqRect = faqList.getBoundingClientRect();
             const vh = window.innerHeight || document.documentElement.clientHeight;
-            const startY = vh * 0.72;
-            const endY = vh * 0.32;
+            const startY = vh * 0.74;
+            const endY = vh * 0.30;
             const totalTravel = Math.max(1, (faqRect.height + startY) - endY);
-            const p = Math.max(0, Math.min(1, (startY - faqRect.top) / totalTravel));
+            const fp = Math.max(0, Math.min(1, (startY - faqRect.top) / totalTravel));
 
-            faqProgressFill.style.transform = 'scaleY(' + p.toFixed(3) + ')';
+            faqProgressFill.style.transform = 'scaleY(' + fp.toFixed(3) + ')';
             const maxIdx = Math.max(1, faqDots.length - 1);
             faqDots.forEach((dot, idx) => {
                 const threshold = idx === 0 ? 0 : (idx / maxIdx) * 0.90;
-                dot.classList.toggle('is-dot-lit', p >= threshold);
+                dot.classList.toggle('is-dot-lit', fp >= threshold);
             });
         }
     };
 
-    let rafPending = false;
-    const scheduleScrollUpdate = () => {
-        if (rafPending) return;
-        rafPending = true;
-        requestAnimationFrame(() => {
-            rafPending = false;
-            updateScrollDrivenFX();
-        });
+    let currentP = computeMapTargetProgress();
+    let targetP = currentP;
+    let circleRafId = null;
+
+    const tickCircleLerp = () => {
+        targetP = computeMapTargetProgress();
+        const diff = targetP - currentP;
+        if (Math.abs(diff) < 0.0005) {
+            currentP = targetP;
+            applyCircleAndFaqState(currentP);
+            circleRafId = null;
+            return;
+        }
+        currentP += diff * 0.14;
+        applyCircleAndFaqState(currentP);
+        circleRafId = requestAnimationFrame(tickCircleLerp);
     };
+
+    const scheduleScrollUpdate = () => {
+        if (!circleRafId) {
+            circleRafId = requestAnimationFrame(tickCircleLerp);
+        }
+    };
+
+    if (!prefersReducedMotion && faqRows.length) {
+        if (window.innerWidth >= 1024 && currentP < 0.68) {
+            faqRows.forEach((r) => {
+                r.style.opacity = '0';
+                r.style.transform = 'translate3d(0, 22px, 0)';
+            });
+        } else if (window.innerWidth < 1024 && faqList && 'IntersectionObserver' in window) {
+            faqRows.forEach((r) => {
+                r.style.opacity = '0';
+                r.style.transform = 'translate3d(0, 22px, 0)';
+            });
+            const mobFaqObs = new IntersectionObserver((entries, obs) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    revealFaqRows();
+                    obs.disconnect();
+                }
+            }, { threshold: 0.14 });
+            mobFaqObs.observe(faqList);
+        } else {
+            faqRowsRevealed = true;
+        }
+    }
 
     const detectedContainer = detectScrollContainer(mapTrack || faqList);
     window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
-    window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+    window.addEventListener('resize', () => {
+        currentP = computeMapTargetProgress();
+        applyCircleAndFaqState(currentP);
+        scheduleScrollUpdate();
+    }, { passive: true });
     if (detectedContainer && detectedContainer !== window) {
         detectedContainer.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
     }
-    updateScrollDrivenFX();
+    applyCircleAndFaqState(currentP);
 
     if (prefersReducedMotion) return;
 
@@ -1179,24 +1305,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     ease: 'power3.out',
                     clearProps: 'transform',
                 });
-            },
-        });
-    }
-
-    // 4. FAQ SEQUENTIAL TOP-TO-BOTTOM STAGGER REVEAL
-    if (faqList && faqRows.length) {
-        gsap.set(faqRows, { y: 24, opacity: 0 });
-        gsap.to(faqRows, {
-            y: 0,
-            opacity: 1,
-            duration: 0.56,
-            stagger: 0.14,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-                trigger: faqList,
-                start: 'top 84%',
-                once: true,
             },
         });
     }
