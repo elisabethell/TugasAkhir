@@ -26,13 +26,13 @@
         opacity: 0;
     }
 
-    /* Orbital Rotating 4 Active Maps */
+    /* Giant Half-Circle Orbital Wheel (Right Edge) */
     #mapOrbitStage {
-        --orbit-radius: 102px;
+        --orbit-radius: 120px;
     }
-    @media (min-width: 640px) {
+    @media (min-width: 1024px) {
         #mapOrbitStage {
-            --orbit-radius: 132px;
+            --orbit-radius: min(285px, 34vh);
         }
     }
     @keyframes mapOrbitSpin {
@@ -44,7 +44,7 @@
         to   { transform: rotate(-360deg); }
     }
     #mapOrbitSpinner {
-        animation: mapOrbitSpin 24s linear infinite;
+        animation: mapOrbitSpin 32s linear infinite;
         will-change: transform;
     }
     .map-orbit-node {
@@ -59,7 +59,7 @@
         transform: translate(-50%, -50%);
     }
     .map-orbit-counter {
-        animation: mapOrbitCounterSpin 24s linear infinite;
+        animation: mapOrbitCounterSpin 32s linear infinite;
         will-change: transform;
     }
 
@@ -119,8 +119,12 @@
     }
 
     /* Expanding Circle Portal Transition Surface */
+    #mapCircleSweepLayer {
+        background: radial-gradient(circle at 100% 50%, rgba(159, 18, 57, 0.24) 0%, #121727 40%, #0E121E 100%);
+        will-change: clip-path;
+    }
     #lowerLandingCanvas {
-        background: radial-gradient(circle at 72% 0%, rgba(159, 18, 57, 0.16) 0%, rgba(18, 23, 38, 0.96) 36%, #0B0D13 78%);
+        background: linear-gradient(180deg, #0E121E 0%, #111626 24%, #0B0D13 85%);
         will-change: clip-path;
     }
 
@@ -173,7 +177,7 @@
     </div>
 </div>
 
-<div id="landingFlowRoot" class="py-0 sm:py-2 overflow-x-hidden">
+<div id="landingFlowRoot" class="py-0 sm:py-2" style="overflow-x: clip;">
 
     <!-- 1. HERO SECTION BANNER -->
     <section id="landingHeroSection" class="card-custom landing-seamless-card landing-hero-surface min-h-[390px] sm:min-h-[calc(100vh-4rem)] p-5 sm:p-10 md:px-14 md:py-16 relative overflow-hidden bg-[#0B0D13] border border-[#F3E8E8] flex flex-col justify-center">
@@ -285,76 +289,82 @@
         </div>
     </section>
 
-    <!-- 3. SECTION: ANNUAL MAP CHANGES (ORBITING 4 MAP PHOTOS ON RIGHT + EXPANDING CIRCLE TRANSITION BELOW) -->
-    <section id="annualMapSection" class="px-5 sm:px-6 md:px-10 pt-6 pb-20 sm:pt-12 sm:pb-28 relative overflow-hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-8 relative z-10">
+    <!-- 3. SECTION: ANNUAL MAP CHANGES (GIANT HALF-CIRCLE WHEEL AT RIGHT EDGE + 100% 50% CIRCLE REVEAL) -->
+    @php
+        $orbGlowMap = [
+            'flying cloud'    => 'border-sky-400/80 shadow-[0_0_30px_rgba(56,189,248,0.45)]',
+            'healing turtle'  => 'border-emerald-400/80 shadow-[0_0_30px_rgba(52,211,153,0.45)]',
+            'revealing wisps' => 'border-purple-400/80 shadow-[0_0_30px_rgba(192,132,252,0.45)]',
+            'golden turret'   => 'border-amber-400/85 shadow-[0_0_30px_rgba(251,191,36,0.50)]',
+        ];
+    @endphp
+    <div id="annualMapScrollTrack" class="relative lg:h-[185vh]" style="overflow-x: clip;">
+        <section id="annualMapSection" class="px-5 sm:px-6 md:px-10 py-14 lg:py-0 lg:sticky lg:top-0 lg:h-screen lg:min-h-[680px] relative overflow-hidden flex items-center rounded-2xl">
+            <div class="w-full relative z-10 flex flex-col lg:block">
 
-            <!-- Left Column: Annual Map Changes Typography -->
-            <div class="lg:col-span-6 space-y-6">
-                <div class="space-y-3">
-                    <h2 data-gsap-words="scroll" class="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase leading-[1.12]">
-                        ANNUAL MAP CHANGES
+                <!-- Left Column: Minimal Bold Typography (Zero Redundant Bullets / Zero Eyebrow) -->
+                <div class="max-w-[440px] space-y-5 relative z-20">
+                    <h2 data-gsap-words="scroll" class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight uppercase leading-[0.95]">
+                        ANNUAL MAP <br>CHANGES
                     </h2>
-                    <p data-gsap-text-line class="text-xs sm:text-sm text-gray-400 font-medium leading-relaxed max-w-lg">
-                        Empat variasi map aktif patch terkini yang terus berputar memengaruhi arah rotasi, objektif, dan kecocokan pick hero di setiap game.
+                    <p data-gsap-text-line class="text-sm sm:text-base text-gray-400 font-medium leading-relaxed">
+                        Empat map aktif patch ini. Beda mekanik, beda prioritas draft.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-x-6 gap-y-3 pt-2 max-w-md border-t border-white/10">
+                <!-- Mobile Right/Center Half-Circle Anchor Spacer -->
+                <div class="h-[340px] lg:hidden"></div>
+            </div>
+
+            <!-- Giant Right-Edge Half-Circle Orbit Wheel (Center fixed at right: 0, top: 50%) -->
+            <div id="mapOrbitStage"
+                 class="pointer-events-none absolute right-0 top-[68%] lg:top-1/2 translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] lg:w-[min(740px,88vh)] lg:h-[min(740px,88vh)] flex items-center justify-center z-10">
+                <!-- Outer Giant Subtle Ring -->
+                <div class="absolute inset-0 rounded-full border border-white/[0.08]"></div>
+                <div class="absolute inset-[11%] rounded-full border border-dashed border-white/15"></div>
+
+                <!-- Minimal Center Anchor Glow (No "ANNUAL 4 MAPS" text) -->
+                <div id="mapOrbitCore"
+                     class="w-[110px] h-[110px] lg:w-[220px] lg:h-[220px] rounded-full bg-[#131828]/85 border border-[#FB7185]/35 shadow-[0_0_90px_rgba(159,18,57,0.48)]"></div>
+
+                <!-- Continuous Rotating Ring of 4 Upright Map Orbs (0, 90, 180, 270 deg) -->
+                <div id="mapOrbitSpinner" class="absolute inset-0">
                     @foreach($activeMaps as $idx => $mapItem)
-                        <div data-gsap-text-line class="flex items-center gap-2.5 pt-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#FB7185] flex-shrink-0"></span>
-                            <span class="text-xs sm:text-sm font-bold text-gray-200 tracking-tight">{{ $mapItem['name'] }}</span>
+                        @php
+                            $mKey = strtolower(trim($mapItem['name'] ?? ''));
+                            $haloClass = $orbGlowMap[$mKey] ?? 'border-[#FB7185]/75 shadow-[0_0_28px_rgba(251,113,133,0.45)]';
+                        @endphp
+                        <div class="map-orbit-node" style="--orbit-angle: {{ $idx * 90 }}deg;">
+                            <div class="map-orbit-upright">
+                                <div class="map-orbit-counter map-orb-hit pointer-events-auto flex flex-col items-center group cursor-pointer">
+                                    <div class="w-[74px] h-[74px] lg:w-[120px] lg:h-[120px] rounded-full overflow-hidden border-2 {{ $haloClass }} bg-[#131620] transition-transform duration-300 group-hover:scale-105">
+                                        <img src="{{ $mapItem['image'] }}"
+                                             alt="{{ $mapItem['name'] }}"
+                                             class="w-full h-full object-cover">
+                                    </div>
+                                    <span class="mt-2 text-[10px] lg:text-xs font-extrabold tracking-wide text-white whitespace-nowrap bg-[#0B0D13]/90 px-2.5 py-0.5 rounded-full border border-white/15 shadow-sm">
+                                        {{ $mapItem['name'] }}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
             </div>
 
-            <!-- Right Column: Continuously Rotating 4 Circular Maps + Expanding Portal Origin -->
-            <div class="lg:col-span-6 flex items-center justify-center relative py-6">
-                <div id="mapOrbitStage" class="relative w-[270px] h-[270px] sm:w-[340px] sm:h-[340px] flex items-center justify-center">
-                    <!-- Subtle Orbit Tracks -->
-                    <div class="absolute inset-5 rounded-full border border-dashed border-white/15 pointer-events-none"></div>
-                    <div class="absolute inset-0 rounded-full border border-white/[0.06] pointer-events-none"></div>
-
-                    <!-- Center Medallion (Visual Anchor of Expanding Transition Circle) -->
-                    <div id="mapOrbitCore" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#131826] border border-[#FB7185]/45 shadow-[0_0_52px_rgba(159,18,57,0.42)] flex flex-col items-center justify-center text-center z-10 pointer-events-none">
-                        <span class="text-[9px] font-black tracking-[0.22em] text-[#FDA4AF] uppercase">ANNUAL</span>
-                        <span class="text-sm sm:text-base font-black text-white tracking-tight leading-tight mt-0.5">4 MAPS</span>
-                    </div>
-
-                    <!-- Continuously Spinning Ring of 4 Maps (Stays rotating during scroll) -->
-                    <div id="mapOrbitSpinner" class="absolute inset-0 pointer-events-none">
-                        @foreach($activeMaps as $idx => $mapItem)
-                            <div class="map-orbit-node" style="--orbit-angle: {{ $idx * 90 }}deg;">
-                                <div class="map-orbit-upright">
-                                    <div class="map-orbit-counter flex flex-col items-center">
-                                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[#FB7185]/70 bg-[#131620] shadow-[0_10px_28px_rgba(0,0,0,0.7)]">
-                                            <img src="{{ $mapItem['image'] }}"
-                                                 alt="{{ $mapItem['name'] }}"
-                                                 class="w-full h-full object-cover">
-                                        </div>
-                                        <span class="mt-1.5 text-[10px] font-extrabold tracking-wide text-gray-200 whitespace-nowrap bg-[#0B0D13]/85 px-2 py-0.5 rounded-full border border-white/10">
-                                            {{ $mapItem['name'] }}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+            <!-- Expanding Circle Reveal Wipe Layer (Originates strictly from 100% 50% center of right wheel) -->
+            <div id="mapCircleSweepLayer"
+                 aria-hidden="true"
+                 class="hidden lg:block absolute inset-0 z-30 pointer-events-none"
+                 style="clip-path: circle(0% at 100% 50%);">
+                <div class="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border border-[#FB7185]/35 shadow-[0_0_80px_rgba(225,29,72,0.35)]"></div>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    <!-- 4-7. LOWER LANDING CANVAS: EXPANDS OUTWARD AS A CIRCLE FROM THE ORBITING MAPS ABOVE -->
-    <div id="lowerLandingPortalWrap" class="relative overflow-hidden rounded-t-[2rem] sm:rounded-t-[2.75rem]">
-        <!-- Subtle Expanding Crimson Circle Ring Effect at Portal Seam -->
-        <div id="mapPortalRing"
-             aria-hidden="true"
-             class="pointer-events-none absolute -top-12 left-1/2 lg:left-[72%] -translate-x-1/2 w-28 h-28 rounded-full border-2 border-[#FB7185]/60 shadow-[0_0_48px_rgba(225,29,72,0.5)] z-20 opacity-0"></div>
-
-        <div id="lowerLandingCanvas" class="relative z-10 border-t border-white/10">
+    <!-- 4-7. LOWER LANDING CANVAS -->
+    <div id="lowerLandingPortalWrap" class="relative overflow-hidden">
+        <div id="lowerLandingCanvas" class="relative z-10">
 
             <!-- 4. SECTION: SLOW RIGHT-TO-LEFT REVIEW MARQUEE -->
             @php
@@ -958,49 +968,76 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. EXPANDING CIRCLE PORTAL TRANSITION (FROM ROTATING MAPS TO LOWER LANDING PAGE)
+    // 4. EXPANDING CIRCLE PORTAL TRANSITION FROM RIGHT HALF-CIRCLE CENTER (0% -> 175% at 100% 50%)
+    const orbitSpinner = document.getElementById('mapOrbitSpinner');
+    const orbitCounterItems = Array.from(document.querySelectorAll('.map-orbit-counter'));
+    const orbHits = Array.from(document.querySelectorAll('.map-orb-hit'));
+    if (orbitSpinner && orbHits.length) {
+        const setOrbitRate = (rate) => {
+            if (typeof orbitSpinner.getAnimations === 'function') {
+                orbitSpinner.getAnimations().forEach((anim) => { anim.playbackRate = rate; });
+            }
+            orbitCounterItems.forEach((el) => {
+                if (typeof el.getAnimations === 'function') {
+                    el.getAnimations().forEach((anim) => { anim.playbackRate = rate; });
+                }
+            });
+        };
+        orbHits.forEach((orb) => {
+            orb.addEventListener('mouseenter', () => setOrbitRate(0.22));
+            orb.addEventListener('mouseleave', () => setOrbitRate(1));
+        });
+    }
+
+    const mapScrollTrack = document.getElementById('annualMapScrollTrack');
+    const circleSweepLayer = document.getElementById('mapCircleSweepLayer');
     const portalWrap = document.getElementById('lowerLandingPortalWrap');
     const lowerCanvas = document.getElementById('lowerLandingCanvas');
-    const portalRing = document.getElementById('mapPortalRing');
-    if (portalWrap && lowerCanvas) {
-        const isDesktop = () => window.innerWidth >= 1024;
-        const originX = () => (isDesktop() ? '72%' : '50%');
-        const alreadyPastPortal = portalWrap.getBoundingClientRect().top <= window.innerHeight * 0.28 || Boolean(window.location.hash);
 
+    if (mapScrollTrack && circleSweepLayer && window.innerWidth >= 1024) {
+        const alreadyPastTrack = mapScrollTrack.getBoundingClientRect().bottom <= window.innerHeight || Boolean(window.location.hash);
+        if (alreadyPastTrack) {
+            circleSweepLayer.style.clipPath = 'circle(175% at 100% 50%)';
+        } else {
+            gsap.set(circleSweepLayer, { clipPath: 'circle(0% at 100% 50%)' });
+        }
+
+        gsap.to(circleSweepLayer, {
+            clipPath: 'circle(175% at 100% 50%)',
+            ease: 'power1.inOut',
+            scrollTrigger: {
+                trigger: mapScrollTrack,
+                start: '30% top',
+                end: 'bottom bottom',
+                scrub: 0.35,
+                invalidateOnRefresh: true,
+            },
+        });
+    } else if (portalWrap && lowerCanvas) {
+        const alreadyPastPortal = portalWrap.getBoundingClientRect().top <= window.innerHeight * 0.28 || Boolean(window.location.hash);
         if (alreadyPastPortal) {
             lowerCanvas.style.clipPath = 'none';
         } else {
-            gsap.set(lowerCanvas, {
-                clipPath: `circle(120px at ${originX()} 0%)`,
-            });
+            gsap.set(lowerCanvas, { clipPath: 'circle(10% at 100% 50%)' });
         }
 
         ScrollTrigger.create({
             trigger: portalWrap,
             start: 'top 92%',
             end: 'top 25%',
-            scrub: 0.45,
+            scrub: 0.4,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
                 const p = self.progress;
-                if (p >= 0.98) {
+                if (p >= 0.96) {
                     lowerCanvas.style.clipPath = 'none';
                 } else {
-                    const radiusPx = 110 + (p * 2300);
-                    const ox = isDesktop() ? (72 - p * 22) : 50;
-                    const oy = p * 22;
-                    lowerCanvas.style.clipPath = `circle(${radiusPx.toFixed(0)}px at ${ox.toFixed(1)}% ${oy.toFixed(1)}%)`;
-                }
-                if (portalRing) {
-                    const ringScale = 0.8 + (p * 9.5);
-                    const ringOpacity = p > 0.02 && p < 0.85 ? Math.sin(Math.min(1, p / 0.85) * Math.PI) * 0.85 : 0;
-                    portalRing.style.transform = `translate3d(-50%, 0, 0) scale(${ringScale.toFixed(2)})`;
-                    portalRing.style.opacity = ringOpacity.toFixed(2);
+                    const pct = 10 + (p * 165);
+                    lowerCanvas.style.clipPath = `circle(${pct.toFixed(1)}% at 100% 50%)`;
                 }
             },
             onLeave: () => {
                 lowerCanvas.style.clipPath = 'none';
-                if (portalRing) portalRing.style.opacity = '0';
             },
         });
     }
