@@ -15,7 +15,7 @@ test('the landing page renders successfully', function () {
     $response->assertSeeText('ANNUAL MAP CHANGES');
     $response->assertSeeText('FAQ');
     $response->assertSeeText('ABSEN DULU');
-    $response->assertSeeText('Masukanmu langsung ditampilkan pada halaman ini!');
+    $response->assertDontSeeText('Masukanmu langsung ditampilkan pada halaman ini!');
     $response->assertSeeText('List yang Udah Absen');
     $response->assertSeeText('Kirim & Absen');
 });

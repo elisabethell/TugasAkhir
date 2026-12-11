@@ -187,26 +187,43 @@
         overflow: hidden;
     }
 
-    /* ABSEN DULU: iPhone Floating Mockup + Live Chat Bubbles + Typing Dots */
-    @keyframes iphoneFloat {
-        0%, 100% { transform: translate3d(0, 0px, 0); }
-        50%      { transform: translate3d(0, -6px, 0); }
-    }
-    .iphone-float-wrapper {
-        animation: iphoneFloat 6s ease-in-out infinite;
+    /* ABSEN DULU: 6/8 Flush iPhone Mockup + Manual Scroll + 3-Lane Background Stream */
+    .iphone-tilt-chassis {
+        transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms ease;
         will-change: transform;
     }
-    .iphone-tilt-chassis {
-        transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 380ms ease;
+    .absen-chat-mask {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 100%);
     }
-    @media (hover: hover) {
-        .iphone-float-wrapper:hover .iphone-tilt-chassis {
-            transform: translateY(-2px) rotate(-0.6deg) scale(1.01);
+    .absen-chat-scroll {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .absen-chat-scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .absen-bg-mask {
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+    .absen-bg-bubble {
+        position: absolute;
+        width: 280px;
+        opacity: 0.38;
+        background: rgba(18, 25, 44, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        will-change: transform;
+    }
+    @media (min-width: 1024px) {
+        .absen-bg-bubble {
+            width: 310px;
+            opacity: 0.60;
         }
     }
-    .absen-chat-mask {
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
-        mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+    .absen-bg-bubble.is-user-bg {
+        background: rgba(112, 11, 26, 0.48);
+        border-color: rgba(251, 113, 133, 0.42);
     }
     @keyframes chatBubblePopIn {
         0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.95); }
@@ -233,7 +250,6 @@
     @media (prefers-reduced-motion: reduce) {
         #mapOrbitSpinner,
         .map-orbit-counter,
-        .iphone-float-wrapper,
         .absen-typing-dot {
             animation: none !important;
         }
@@ -557,21 +573,19 @@
 
         $initialAttendanceCount = count($initialChatFeed);
     @endphp
-    <section id="absenDuluSection" class="px-5 sm:px-6 md:px-10 py-16 sm:py-24" style="overflow-x: clip;">
-        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+    <section id="absenDuluSection" class="relative overflow-hidden px-5 sm:px-6 md:px-10 pt-16 sm:pt-20 pb-16 lg:pb-0">
+        <!-- Floating 3-Lane Background Chat Layer (Behind Form & iPhone) -->
+        <div id="absenBgStreamLayer" aria-hidden="true" class="absen-bg-mask absolute inset-0 z-0 pointer-events-none overflow-hidden"></div>
+
+        <div class="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-start lg:items-end gap-10 lg:gap-20">
 
             <!-- Left Column: Form Input "Absen Dulu" (Liquid Glass Card) -->
-            <div class="lg:col-span-5 space-y-6">
-                <div class="space-y-2">
-                    <h2 data-gsap-words="scroll" class="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">
-                        ABSEN DULU
-                    </h2>
-                    <p class="text-xs sm:text-sm text-gray-400 font-medium">
-                        Masukanmu langsung ditampilkan pada halaman ini!
-                    </p>
-                </div>
+            <div class="lg:col-span-5 lg:pb-20 space-y-5">
+                <h2 data-gsap-words="scroll" class="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">
+                    ABSEN DULU
+                </h2>
 
-                <div class="rounded-3xl bg-[#131724]/80 backdrop-blur-xl border border-white/[0.12] p-6 sm:p-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)]">
+                <div class="rounded-3xl bg-[#131724]/82 backdrop-blur-xl border border-white/[0.12] p-6 sm:p-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)]">
                     @if(session('review_success'))
                         <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
                             {{ session('review_success') }}
@@ -642,24 +656,24 @@
                 </div>
             </div>
 
-            <!-- Right Column: Mockup Frame iPhone ("List yang Udah Absen") -->
-            <div class="lg:col-span-7 flex justify-center lg:justify-end">
-                <div class="iphone-float-wrapper w-full max-w-[350px] sm:max-w-[380px] relative">
+            <!-- Right Column: Mockup Frame iPhone 6/8 Flush Bottom ("List yang Udah Absen") -->
+            <div class="lg:col-span-7 flex justify-center lg:justify-end lg:self-end">
+                <div class="w-full max-w-[360px] sm:max-w-[395px] lg:max-w-[405px] relative">
                     <!-- Decorative Hardware Side Buttons -->
                     <span aria-hidden="true" class="hidden sm:block absolute -left-[3px] top-24 w-[3px] h-6 rounded-l bg-[#2B334B]"></span>
                     <span aria-hidden="true" class="hidden sm:block absolute -left-[3px] top-36 w-[3px] h-11 rounded-l bg-[#2B334B]"></span>
                     <span aria-hidden="true" class="hidden sm:block absolute -left-[3px] top-52 w-[3px] h-11 rounded-l bg-[#2B334B]"></span>
                     <span aria-hidden="true" class="hidden sm:block absolute -right-[3px] top-40 w-[3px] h-14 rounded-r bg-[#2B334B]"></span>
 
-                    <!-- Dark Titanium & Glass iPhone Outer Frame -->
+                    <!-- Dark Titanium & Glass iPhone 6/8 Flush Outer Frame (extended bottom bezel avoids lift gap on hover) -->
                     <div id="iphoneDeviceFrame"
-                         class="iphone-tilt-chassis rounded-[44px] bg-[#161B29] p-2.5 sm:p-3 border border-white/15 shadow-[0_32px_80px_-22px_rgba(0,0,0,0.88),0_0_55px_-18px_rgba(159,18,57,0.38)]">
+                         class="iphone-tilt-chassis rounded-[44px] lg:rounded-t-[48px] lg:rounded-b-none lg:border-b-0 bg-[#161B29] p-2.5 sm:p-3 lg:pb-7 lg:-mb-4 border border-white/15 shadow-[0_32px_80px_-22px_rgba(0,0,0,0.88),0_0_55px_-18px_rgba(159,18,57,0.38)] lg:hover:-translate-y-1.5">
 
-                        <!-- Inner OLED Screen -->
-                        <div class="rounded-[35px] bg-[#0B0D13] border border-white/10 overflow-hidden flex flex-col">
+                        <!-- Inner OLED Screen (~550px desktop height) -->
+                        <div class="rounded-[35px] lg:rounded-t-[38px] lg:rounded-b-none bg-[#0B0D13] border border-white/10 lg:border-b-0 overflow-hidden flex flex-col">
 
                             <!-- iOS Status Bar + Dynamic Island -->
-                            <div class="px-5 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold text-gray-200 select-none">
+                            <div class="px-5 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold text-gray-200 select-none flex-shrink-0">
                                 <span id="iphoneStatusClock" class="tracking-tight w-10">09:41</span>
                                 <!-- Dynamic Island -->
                                 <div class="w-24 sm:w-28 h-6 rounded-full bg-black border border-white/10 flex items-center justify-end px-2.5 shadow-inner">
@@ -682,7 +696,7 @@
                             </div>
 
                             <!-- Chat Header Inside Phone -->
-                            <div class="px-4 py-2.5 bg-[#121623]/95 border-y border-white/10 flex items-center justify-between gap-2">
+                            <div class="px-4 py-2.5 bg-[#121623]/95 border-y border-white/10 flex items-center justify-between gap-2 flex-shrink-0">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
@@ -706,13 +720,14 @@
                                 </button>
                             </div>
 
-                            <!-- Live Chat Stream Area with Top Mask Fade -->
+                            <!-- Live Chat Stream Area (Scrollable when Hover/Paused + Auto-scroll Bottom) -->
                             <div id="absenChatViewport"
-                                 class="absen-chat-mask h-[340px] sm:h-[370px] overflow-hidden flex flex-col justify-end gap-2.5 px-3.5 pt-8 pb-3">
+                                 class="absen-chat-scroll absen-chat-mask h-[360px] sm:h-[400px] lg:h-[425px] overflow-y-auto px-3.5 pt-8 pb-3">
+                                <div id="absenChatStack" class="flex flex-col justify-end min-h-full gap-2.5"></div>
                             </div>
 
-                            <!-- Real-Time Typing Indicator Strip -->
-                            <div id="absenTypingBar" class="h-9 px-4 bg-[#0E121D] border-t border-white/[0.08] flex items-center gap-2 text-[11px] font-medium text-gray-400">
+                            <!-- Real-Time Typing Indicator Strip (Always Full Visible) -->
+                            <div id="absenTypingBar" class="h-10 px-4 bg-[#0E121D] border-t border-white/[0.08] flex items-center gap-2 text-[11px] font-medium text-gray-400 flex-shrink-0">
                                 <span id="absenTypingDots" class="inline-flex items-center gap-1 opacity-0 transition-opacity duration-200">
                                     <span class="absen-typing-dot"></span>
                                     <span class="absen-typing-dot"></span>
@@ -721,8 +736,8 @@
                                 <span id="absenTypingText" class="truncate text-gray-400">Menunggu peserta baru...</span>
                             </div>
 
-                            <!-- Home Indicator Pill -->
-                            <div class="py-2 bg-[#0B0D13] flex justify-center">
+                            <!-- Mobile Home Pill (Hidden on flush desktop bottom) -->
+                            <div class="py-2 bg-[#0B0D13] flex justify-center lg:hidden">
                                 <span class="w-24 h-1 rounded-full bg-white/25"></span>
                             </div>
                         </div>
@@ -1316,9 +1331,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 5. ABSEN DULU: LIVE CHAT IPHONE FEED + REAL-TIME TYPING INDICATOR + AJAX SUBMIT
+    // 5. ABSEN DULU: LIVE CHAT IPHONE FEED + SYNCED 3-LANE BACKGROUND STREAM + TYPING INDICATOR + AJAX SUBMIT
     const initialFeed = @json($initialChatFeed);
     const chatViewport = document.getElementById('absenChatViewport');
+    const chatStack = document.getElementById('absenChatStack');
+    const bgStreamLayer = document.getElementById('absenBgStreamLayer');
     const iphoneFrame = document.getElementById('iphoneDeviceFrame');
     const toggleBtn = document.getElementById('absenToggleStreamBtn');
     const pauseIcon = document.getElementById('absenPauseIcon');
@@ -1347,14 +1364,16 @@ document.addEventListener('DOMContentLoaded', () => {
         window.setInterval(updateClock, 30000);
     }
 
-    if (chatViewport && Array.isArray(initialFeed) && initialFeed.length) {
+    if (chatViewport && chatStack && Array.isArray(initialFeed) && initialFeed.length) {
         const feedPool = initialFeed.slice();
+        const itemBuffer = [];
         let nextIndex = 0;
         let attendanceCount = feedPool.length;
         let isHovered = false;
         let isPaused = false;
         let isUserTyping = false;
         let userTypingTimer = null;
+        let bgLaneCursor = 0;
 
         const getInitials = (name) => {
             const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -1362,14 +1381,18 @@ document.addEventListener('DOMContentLoaded', () => {
             return parts.slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('');
         };
 
-        const createBubbleNode = (item) => {
+        const createBubbleNode = (item, isBgMode = false) => {
             const isUser = Boolean(item.isUser);
             const wrap = document.createElement('div');
-            wrap.className = 'chat-bubble-enter rounded-2xl px-3.5 py-2.5 border transition-colors ' + (
-                isUser
-                    ? 'bg-[#700B1A]/35 border-[#FB7185]/45 shadow-[0_6px_18px_-6px_rgba(159,18,57,0.45)]'
-                    : 'bg-[#141826]/90 border-white/10'
-            );
+            if (isBgMode) {
+                wrap.className = 'absen-bg-bubble rounded-2xl px-3.5 py-2.5 shadow-lg ' + (isUser ? 'is-user-bg' : '');
+            } else {
+                wrap.className = 'chat-bubble-enter rounded-2xl px-3.5 py-2.5 border transition-colors ' + (
+                    isUser
+                        ? 'bg-[#700B1A]/35 border-[#FB7185]/45 shadow-[0_6px_18px_-6px_rgba(159,18,57,0.45)]'
+                        : 'bg-[#141826]/90 border-white/10'
+                );
+            }
 
             const topRow = document.createElement('div');
             topRow.className = 'flex items-center justify-between gap-2 mb-1';
@@ -1408,15 +1431,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 leftMeta.appendChild(kamuBadge);
             }
 
-            const timeSpan = document.createElement('span');
-            timeSpan.className = 'text-[9px] font-medium text-gray-500 flex-shrink-0';
-            timeSpan.textContent = item.time || 'Baru saja';
-
             topRow.appendChild(leftMeta);
-            topRow.appendChild(timeSpan);
+
+            if (!isBgMode) {
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'text-[9px] font-medium text-gray-500 flex-shrink-0';
+                timeSpan.textContent = item.time || 'Baru saja';
+                topRow.appendChild(timeSpan);
+            }
 
             const bodyP = document.createElement('p');
-            bodyP.className = 'text-[11px] sm:text-xs text-gray-200 leading-relaxed break-words pl-8';
+            bodyP.className = 'text-[11px] sm:text-xs text-gray-200 leading-relaxed break-words pl-8 ' + (isBgMode ? 'line-clamp-2' : '');
             bodyP.textContent = item.quote || '';
 
             wrap.appendChild(topRow);
@@ -1424,11 +1449,82 @@ document.addEventListener('DOMContentLoaded', () => {
             return wrap;
         };
 
-        const appendBubble = (item) => {
-            const node = createBubbleNode(item);
-            chatViewport.appendChild(node);
-            while (chatViewport.children.length > 7) {
-                chatViewport.removeChild(chatViewport.firstElementChild);
+        // Spawn bubble gliding horizontally across one of 3 distinct vertical background lanes
+        const lanesTop = ['12%', '45%', '76%'];
+        const spawnBgBubble = (item, initialFraction = 0) => {
+            if (!bgStreamLayer || !item || prefersReducedMotion) return;
+            const isMobile = window.innerWidth < 1024;
+            const maxBgNodes = isMobile ? 2 : 7;
+            if (bgStreamLayer.children.length >= maxBgNodes && initialFraction === 0) return;
+
+            const laneIdx = bgLaneCursor % 3;
+            bgLaneCursor += 1;
+
+            const node = createBubbleNode(item, true);
+            node.style.top = lanesTop[laneIdx];
+            node.style.left = '0px';
+            bgStreamLayer.appendChild(node);
+
+            const layerWidth = bgStreamLayer.clientWidth || window.innerWidth;
+            const cardWidth = isMobile ? 280 : 310;
+            const goesRightToLeft = laneIdx !== 1;
+            const startX = goesRightToLeft ? (layerWidth + 40) : (-cardWidth - 40);
+            const endX = goesRightToLeft ? (-cardWidth - 40) : (layerWidth + 40);
+            const durationMs = 15500 + (laneIdx * 2200);
+
+            if (typeof node.animate === 'function') {
+                const anim = node.animate(
+                    [
+                        { transform: 'translate3d(' + startX + 'px, 0, 0)' },
+                        { transform: 'translate3d(' + endX + 'px, 0, 0)' },
+                    ],
+                    { duration: durationMs, easing: 'linear', fill: 'forwards' }
+                );
+                if (initialFraction > 0) {
+                    anim.currentTime = durationMs * initialFraction;
+                }
+                if (isPaused) {
+                    anim.pause();
+                }
+                anim.onfinish = () => node.remove();
+            } else {
+                node.remove();
+            }
+        };
+
+        const syncBgAnimationsPauseState = () => {
+            if (!bgStreamLayer) return;
+            Array.from(bgStreamLayer.children).forEach((el) => {
+                if (typeof el.getAnimations === 'function') {
+                    el.getAnimations().forEach((anim) => {
+                        if (isPaused) anim.pause();
+                        else anim.play();
+                    });
+                }
+            });
+        };
+
+        const appendBubble = (item, releaseOverflowToBg = true) => {
+            const node = createBubbleNode(item, false);
+            chatStack.appendChild(node);
+            itemBuffer.push(item);
+
+            // Release the bubble pushed above the 4th visible slot directly into the background stream
+            if (releaseOverflowToBg && itemBuffer.length > 4) {
+                const passedItem = itemBuffer[itemBuffer.length - 5];
+                if (passedItem) {
+                    spawnBgBubble(passedItem, 0);
+                }
+            }
+
+            // Keep 12 latest messages for manual scrolling when hovering or paused
+            while (chatStack.children.length > 12) {
+                chatStack.removeChild(chatStack.firstElementChild);
+                itemBuffer.shift();
+            }
+
+            if (!isHovered && !isPaused) {
+                chatViewport.scrollTop = chatViewport.scrollHeight;
             }
         };
 
@@ -1438,13 +1534,21 @@ document.addEventListener('DOMContentLoaded', () => {
             typingText.textContent = label;
         };
 
-        // Render initial 4 bubbles immediately so screen is alive on open
+        // Initial load: populate 4 visible bubbles in iPhone + pre-launch 3 flying bubbles across 3 lanes
         const initialCount = Math.min(4, feedPool.length);
         for (let i = 0; i < initialCount; i++) {
-            appendBubble(feedPool[i]);
+            appendBubble(feedPool[i], false);
         }
         nextIndex = initialCount % feedPool.length;
         if (countEl) countEl.textContent = String(attendanceCount);
+        chatViewport.scrollTop = chatViewport.scrollHeight;
+
+        if (!prefersReducedMotion) {
+            const starterFractions = window.innerWidth < 1024 ? [0.28] : [0.18, 0.52, 0.78];
+            starterFractions.forEach((frac, i) => {
+                spawnBgBubble(feedPool[(i + initialCount) % feedPool.length], frac);
+            });
+        }
 
         const updatePauseButtonUI = () => {
             if (!pauseIcon || !playIcon || !toggleLabel) return;
@@ -1457,6 +1561,10 @@ document.addEventListener('DOMContentLoaded', () => {
             toggleBtn.addEventListener('click', () => {
                 isPaused = !isPaused;
                 updatePauseButtonUI();
+                syncBgAnimationsPauseState();
+                if (!isPaused) {
+                    chatViewport.scrollTop = chatViewport.scrollHeight;
+                }
                 if (!isUserTyping) {
                     setTypingIndicator(false, isPaused ? 'Aliran chat dijeda' : 'Siap menerima masukan...');
                 }
@@ -1465,7 +1573,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (iphoneFrame) {
             iphoneFrame.addEventListener('mouseenter', () => { isHovered = true; });
-            iphoneFrame.addEventListener('mouseleave', () => { isHovered = false; });
+            iphoneFrame.addEventListener('mouseleave', () => {
+                isHovered = false;
+                if (!isPaused) {
+                    chatViewport.scrollTop = chatViewport.scrollHeight;
+                }
+            });
         }
 
         // Real-time form typing indicator sync inside iPhone
@@ -1499,7 +1612,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 window.setTimeout(() => {
                     if (isPaused || isHovered) return;
-                    appendBubble(incoming);
+                    appendBubble(incoming, true);
                     if (!isUserTyping) {
                         setTypingIndicator(false, 'Siap menerima masukan...');
                     }
@@ -1555,7 +1668,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     newItem.time = 'Baru saja';
 
                     feedPool.push(newItem);
-                    appendBubble(newItem);
+                    appendBubble(newItem, true);
+                    chatViewport.scrollTop = chatViewport.scrollHeight;
                     attendanceCount += 1;
                     if (countEl) countEl.textContent = String(attendanceCount);
 

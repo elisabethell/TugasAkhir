@@ -3,6 +3,7 @@
     /* iOS Liquid Glass Sidebar Shell */
     #metaSidebar {
         width: 238px;
+        overflow: visible;
         background: rgba(15, 20, 34, 0.58) !important;
         backdrop-filter: blur(28px) saturate(180%);
         -webkit-backdrop-filter: blur(28px) saturate(180%);
@@ -41,11 +42,19 @@
         pointer-events: none;
     }
     #metaSidebar .sidebar-item {
-        transform-origin: center center;
-        transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        transform-origin: left center;
+        transition:
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 220ms ease,
+            border-color 220ms ease,
+            color 220ms ease,
+            box-shadow 260ms ease;
+        will-change: transform;
     }
     #metaSidebar .nav-icon {
-        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+        transform-origin: center center;
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+        will-change: transform;
     }
     #metaSidebar .liquid-glass-nav-item {
         color: rgba(203, 213, 225, 0.72) !important;
@@ -58,14 +67,8 @@
         border-color: rgba(255, 255, 255, 0.16) !important;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 16px rgba(0, 0, 0, 0.22) !important;
     }
-    #metaSidebar[data-collapsed="true"] .liquid-glass-nav-item:hover,
-    #metaSidebar[data-collapsed="true"] .liquid-glass-nav-active:hover {
-        transform: scale(1.03);
-        z-index: 40;
-    }
-    #metaSidebar[data-collapsed="false"] .liquid-glass-nav-item:hover .nav-icon,
-    #metaSidebar[data-collapsed="false"] .liquid-glass-nav-item:hover .sidebar-text {
-        transform: translateX(2px);
+    #metaSidebar[data-collapsed="true"] .sidebar-item {
+        transform-origin: center center;
     }
     #metaSidebar .liquid-glass-nav-active {
         background: linear-gradient(180deg, rgba(225, 29, 72, 0.88), rgba(180, 15, 55, 0.92)) !important;
@@ -393,13 +396,13 @@
             <a href="https://liquipedia.net/mobilelegends"
                target="_blank"
                rel="noopener noreferrer"
-               class="sidebar-item liquid-glass-nav-item relative flex items-center gap-2.5 px-3 py-2 rounded-xl group"
+               class="sidebar-item sidebar-dock-item liquid-glass-nav-item relative flex items-center gap-2.5 px-3 py-2 rounded-xl group"
                title="Data Bersumber dari Liquipedia">
                 <img src="/images/liquipedia_logo.png" alt="Liquipedia" class="nav-icon w-4 h-4 object-contain flex-shrink-0">
                 <span class="sidebar-text font-black text-[10px] tracking-wider uppercase">
                     LIQUIPEDIA
                 </span>
-                <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
+                <span class="sidebar-tooltip absolute left-[calc(100%+20px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                     Liquipedia
                 </span>
             </a>
@@ -407,15 +410,15 @@
 
         <div class="border-t border-white/10"></div>
 
-        <nav class="space-y-1.5">
+        <nav id="metaSidebarNavList" class="space-y-1.5 overflow-visible">
             @foreach($navItems as $item)
                 <a href="{{ $item['href'] }}"
-                   class="sidebar-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider {{ $item['active'] ? 'liquid-glass-nav-active' : 'liquid-glass-nav-item' }}">
+                   class="sidebar-item sidebar-dock-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider {{ $item['active'] ? 'liquid-glass-nav-active' : 'liquid-glass-nav-item' }}">
                     <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                     </svg>
                     <span class="sidebar-text">{{ $item['label'] }}</span>
-                    <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
+                    <span class="sidebar-tooltip absolute left-[calc(100%+20px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                         {{ $item['tooltip'] }}
                     </span>
                 </a>
@@ -469,6 +472,16 @@
     const backdrop = document.getElementById('mobileDropdownBackdrop');
     const menuBtn = document.getElementById('mobileMenuBtn');
     const STORAGE_KEY = 'metascout_sidebar_manual';
+    const dockItems = sidebar ? Array.from(sidebar.querySelectorAll('.sidebar-dock-item')) : [];
+
+    function resetDockTransforms() {
+        dockItems.forEach((item) => {
+            item.style.transform = '';
+            item.style.zIndex = '';
+            const icon = item.querySelector('.nav-icon');
+            if (icon) icon.style.transform = '';
+        });
+    }
 
     function applySidebarState() {
         if (!sidebar) return;
@@ -480,12 +493,14 @@
             shouldCollapse = manualChoice === 'collapsed';
         }
         sidebar.dataset.collapsed = shouldCollapse ? 'true' : 'false';
+        resetDockTransforms();
     }
 
     window.toggleMetaSidebar = function () {
         if (!sidebar) return;
         const nextCollapsed = sidebar.dataset.collapsed !== 'true';
         sidebar.dataset.collapsed = nextCollapsed ? 'true' : 'false';
+        resetDockTransforms();
         if (window.innerWidth >= 1024) {
             localStorage.setItem(STORAGE_KEY, nextCollapsed ? 'collapsed' : 'expanded');
         }
@@ -493,6 +508,89 @@
             setTimeout(() => window.ScrollTrigger.refresh(), 300);
         }
     };
+
+    // macOS Dock Pointer-Proximity Magnification (Collapsed & Expanded)
+    if (sidebar && dockItems.length) {
+        let dockRaf = null;
+        let lastClientY = null;
+
+        const updateDockWave = () => {
+            dockRaf = null;
+            if (lastClientY === null) return;
+            const isCollapsed = sidebar.dataset.collapsed === 'true';
+
+            let activeIdx = -1;
+            let bestDist = Infinity;
+            dockItems.forEach((item, idx) => {
+                const r = item.getBoundingClientRect();
+                const cy = r.top + (r.height * 0.5);
+                const d = Math.abs(lastClientY - cy);
+                if (d < bestDist) {
+                    bestDist = d;
+                    activeIdx = idx;
+                }
+            });
+
+            if (activeIdx === -1 || bestDist > 64) {
+                resetDockTransforms();
+                return;
+            }
+
+            dockItems.forEach((item, idx) => {
+                const diff = Math.abs(idx - activeIdx);
+                const icon = item.querySelector('.nav-icon');
+
+                if (isCollapsed) {
+                    if (icon) icon.style.transform = '';
+                    if (diff === 0) {
+                        item.style.transform = 'translateX(4px) scale(1.26)';
+                        item.style.zIndex = '45';
+                    } else if (diff === 1) {
+                        item.style.transform = 'translateX(2px) scale(1.13)';
+                        item.style.zIndex = '38';
+                    } else if (diff === 2) {
+                        item.style.transform = 'scale(1.04)';
+                        item.style.zIndex = '32';
+                    } else {
+                        item.style.transform = '';
+                        item.style.zIndex = '';
+                    }
+                } else {
+                    if (diff === 0) {
+                        item.style.transform = 'translateX(4px)';
+                        item.style.zIndex = '40';
+                        if (icon) icon.style.transform = 'scale(1.18)';
+                    } else if (diff === 1) {
+                        item.style.transform = 'translateX(2px)';
+                        item.style.zIndex = '34';
+                        if (icon) icon.style.transform = 'scale(1.07)';
+                    } else {
+                        item.style.transform = '';
+                        item.style.zIndex = '';
+                        if (icon) icon.style.transform = '';
+                    }
+                }
+            });
+        };
+
+        const navZone = document.getElementById('metaSidebarNavList') || sidebar;
+        sidebar.addEventListener('mousemove', (e) => {
+            if (!e.target.closest('.sidebar-dock-item') && !e.target.closest('#metaSidebarNavList')) {
+                if (lastClientY !== null) {
+                    lastClientY = null;
+                    resetDockTransforms();
+                }
+                return;
+            }
+            lastClientY = e.clientY;
+            if (!dockRaf) dockRaf = requestAnimationFrame(updateDockWave);
+        }, { passive: true });
+
+        sidebar.addEventListener('mouseleave', () => {
+            lastClientY = null;
+            resetDockTransforms();
+        });
+    }
 
     window.toggleMobileDropdown = function (forceState) {
         if (!menu || !menuBtn || !backdrop) return;
