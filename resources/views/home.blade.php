@@ -57,6 +57,30 @@
         color: #0B0E17 !important;
     }
 
+    /* Interactive Smart Stack Carousel (STATISTIK TURNAMEN Desktop) */
+    .smart-stack-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+        pointer-events: none;
+        transition:
+            opacity 350ms cubic-bezier(0.32, 0.72, 0, 1),
+            transform 350ms cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: opacity, transform;
+    }
+    .smart-stack-slide.is-active {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        pointer-events: auto;
+        z-index: 2;
+    }
+    .stack-pill-fill {
+        transform: scaleX(0);
+        transform-origin: left center;
+        will-change: transform;
+    }
+
     /* Interactive Arc SVG Gauge Segments */
     .faction-arc-seg {
         transition: stroke-width 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, filter 200ms ease;
@@ -232,81 +256,180 @@
                 </div>
             </div>
 
-            <!-- KANAN (lg:col-span-4): KARTU STATISTIK TURNAMEN (TINGGI 100% SEJAJAR HERO BANNER) -->
-            <section data-bento-card
+            <!-- KANAN (lg:col-span-4): SMART STACK AUTO-CAROUSEL STATISTIK TURNAMEN (TINGGI 100% SEJAJAR HERO BANNER) -->
+            <section id="desktopStatsStackCard"
+                     data-bento-card
                      class="lg:col-span-4 h-full rounded-[26px] bg-[#111728]/90 border border-white/10 p-6 flex flex-col justify-between min-w-0">
-                <!-- Header -->
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
-                        <h2 class="text-[11px] font-black text-white uppercase tracking-[0.15em]">
+                <!-- Header: Judul Kiri + 3 Indikator Pil Progres Interaktif Kanan -->
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)] flex-shrink-0"></span>
+                        <h2 class="text-[11px] font-black text-white uppercase tracking-[0.15em] truncate">
                             STATISTIK TURNAMEN
                         </h2>
                     </div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10">
-                        Arc
-                    </span>
-                </div>
 
-                <!-- Tengah: Grafik Arc Semi-Circle Blue Side vs Red Side -->
-                <div class="py-3 flex flex-col items-center">
-                    <div class="relative w-[170px] h-[96px] flex items-end justify-center">
-                        <svg viewBox="0 0 160 92" class="w-full h-full overflow-visible">
-                            <path d="M 16 80 A 64 64 0 0 1 144 80"
-                                  fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11" stroke-linecap="round"/>
-                            <path d="M 16 80 A 64 64 0 0 1 144 80"
-                                  fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round"
-                                  stroke-dasharray="{{ $deskBlueLen }} {{ round($deskHalfArc + 18, 2) }}"
-                                  stroke-dashoffset="0"
-                                  class="faction-arc-seg text-sky-400"
-                                  data-gauge-group="desktop" data-side="blue"/>
-                            <path d="M 16 80 A 64 64 0 0 1 144 80"
-                                  fill="none" stroke="#F43F5E" stroke-width="11" stroke-linecap="round"
-                                  stroke-dasharray="{{ $deskRedLen }} {{ round($deskHalfArc + 18, 2) }}"
-                                  stroke-dashoffset="-{{ round($deskBlueLen + $deskArcGap, 2) }}"
-                                  class="faction-arc-seg text-rose-500"
-                                  data-gauge-group="desktop" data-side="red"/>
-                        </svg>
-                        <div class="pointer-events-none absolute inset-x-0 bottom-1 text-center leading-none">
-                            <span class="faction-readout-pct text-2xl font-black text-white tabular-nums"
-                                  data-gauge-group="desktop"
-                                  data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
-                            <span class="faction-readout-label block text-[9.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-1"
-                                  data-gauge-group="desktop">{{ $defaultFocusLead }}</span>
-                        </div>
-                    </div>
-
-                    <div class="w-full flex items-center justify-center gap-5 pt-2 text-[11px] font-bold">
-                        <button type="button"
-                                class="faction-side-btn inline-flex items-center gap-1.5 text-slate-300 hover:text-sky-300 transition-colors cursor-pointer"
-                                data-gauge-group="desktop" data-side="blue">
-                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-                            <span>Blue Side</span>
-                            <span class="text-white font-black tabular-nums" data-count-pct="{{ number_format($bluePct, 1, '.', '') }}">{{ $blueWinLabel }}</span>
-                        </button>
-                        <button type="button"
-                                class="faction-side-btn inline-flex items-center gap-1.5 text-slate-300 hover:text-rose-300 transition-colors cursor-pointer"
-                                data-gauge-group="desktop" data-side="red">
-                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            <span>Red Side</span>
-                            <span class="text-white font-black tabular-nums" data-count-pct="{{ number_format($redPct, 1, '.', '') }}">{{ $redWinLabel }}</span>
-                        </button>
+                    <div class="flex items-center gap-1.5 flex-shrink-0" role="tablist" aria-label="Slide Statistik Turnamen">
+                        @foreach(['Total Game & Map', 'Durasi Match', 'Map Faction Bias'] as $pIdx => $pLabel)
+                            <button type="button"
+                                    data-stack-pill="{{ $pIdx }}"
+                                    aria-label="{{ $pLabel }}"
+                                    title="{{ $pLabel }}"
+                                    class="py-1 cursor-pointer group focus:outline-none">
+                                <span class="block w-6 h-1.5 rounded-full bg-white/15 overflow-hidden relative group-hover:bg-white/25 transition-colors">
+                                    <span class="stack-pill-fill absolute inset-0 rounded-full {{ $pIdx === 0 ? 'bg-sky-400' : 'bg-white/40' }}"
+                                          data-pill-fill="{{ $pIdx }}"></span>
+                                </span>
+                            </button>
+                        @endforeach
                     </div>
                 </div>
 
-                <!-- Bawah: 2 Metrik Sejajar (TOTAL GAME | AVG DURASI) -->
-                <div class="border-t border-white/[0.07] pt-4 grid grid-cols-2 gap-3">
-                    <div class="min-w-0">
-                        <div class="text-xl font-black text-white tabular-nums leading-none" data-count-int="{{ $totalGames }}">{{ $totalGames }}</div>
-                        <div class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 mt-1.5">TOTAL GAME</div>
-                    </div>
-                    <div class="min-w-0 text-right">
-                        <div class="text-xl font-black text-white tabular-nums leading-none" data-count-time="{{ $avgFormatted }}">{{ $avgFormatted }}</div>
-                        <div class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 mt-1.5">AVG DURASI</div>
-                        <div class="text-[9px] font-semibold text-slate-500 tabular-nums mt-0.5">
-                            <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span> &ndash; <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
+                <!-- Container Konten Terkunci (relative flex-1: tinggi konstan agar sejajar Hero Banner) -->
+                <div class="relative flex-1 min-h-[188px] mt-4">
+
+                    <!-- SLIDE 1: Total Game & Distribusi 4 Map (Legend Foto Asli Map) -->
+                    <div data-stack-slide="0"
+                         class="smart-stack-slide is-active flex flex-col justify-between">
+                        <div>
+                            <div class="text-4xl font-black text-white tabular-nums leading-none"
+                                 data-count-int="{{ $totalGames }}">{{ $totalGames }}</div>
+                            <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 mt-1.5">
+                                TOTAL GAME &middot; MPL ID S18
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 pt-2">
+                            <!-- Segmented Proportion Bar 4 Map -->
+                            <div class="w-full h-2 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.06] p-px">
+                                @foreach($mapVariants as $map)
+                                    <div class="h-full first:rounded-l-full last:rounded-r-full transition-all duration-300"
+                                         style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"
+                                         title="{{ $map['name'] }}: {{ $map['games_count'] ?? 0 }} Game ({{ number_format($map['pct_bar'] ?? 25, 1) }}%)"></div>
+                                @endforeach
+                            </div>
+
+                            <!-- 4 Legend Foto/Ikon Asli Map dengan Ring Warna Segmen -->
+                            <div class="grid grid-cols-4 gap-2 pt-0.5">
+                                @foreach($mapVariants as $map)
+                                    @php
+                                        $mType = strtolower(trim((string) ($map['type'] ?? $map['name'] ?? '')));
+                                        $ringClass = match ($mType) {
+                                            'flying cloud'    => 'ring-sky-400',
+                                            'healing turtle'  => 'ring-emerald-400',
+                                            'revealing wisps' => 'ring-violet-400',
+                                            'golden turret'   => 'ring-amber-400',
+                                            default           => 'ring-rose-400',
+                                        };
+                                    @endphp
+                                    <div class="group relative flex flex-col items-center text-center cursor-default"
+                                         title="{{ $map['name'] }} ({{ $map['games_count'] ?? 0 }} Game)">
+                                        <span class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-[#0B0E17]/95 border border-white/15 text-[9px] font-bold text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-20 shadow-lg">
+                                            {{ $map['name'] }}
+                                        </span>
+                                        <img src="{{ $map['image'] }}"
+                                             alt="{{ $map['name'] }}"
+                                             class="w-8 h-8 rounded-lg object-cover ring-2 {{ $ringClass }} bg-slate-900 transition-transform duration-200 group-hover:scale-105"
+                                             style="--tw-ring-color: {{ $map['color'] ?? '#F43F5E' }};"
+                                             onerror="this.onerror=null; this.src='/images/maps/healing_turtle.webp';">
+                                        <span class="text-[11px] font-black text-white tabular-nums mt-1.5 leading-none">
+                                            {{ $map['games_count'] ?? 0 }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
+
+                    <!-- SLIDE 2: Rata-Rata Durasi Match + Range Timeline Scale -->
+                    <div data-stack-slide="1"
+                         class="smart-stack-slide flex flex-col justify-between">
+                        <div>
+                            <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                                RATA-RATA DURASI MATCH
+                            </div>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-4xl font-black text-white tabular-nums leading-none"
+                                      data-count-time="{{ $avgFormatted }}">{{ $avgFormatted }}</span>
+                                <span class="text-[11px] font-extrabold uppercase tracking-widest text-rose-400">MENIT</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 font-medium mt-2">
+                                Sebaran tempo dari match tercepat hingga terlama di turnamen.
+                            </p>
+                        </div>
+
+                        <!-- Range Timeline Scale -->
+                        <div class="pt-3 space-y-2.5">
+                            <div class="relative py-2">
+                                <div class="h-2 w-full rounded-full bg-gradient-to-r from-sky-400/75 via-violet-400/80 to-rose-500/85"></div>
+                                <span class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white ring-4 ring-rose-500/35 shadow-[0_0_14px_rgba(255,255,255,0.95)]"
+                                      style="left: {{ $avgScalePct }}%;"
+                                      title="Rata-rata: {{ $avgFormatted }}"></span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] tabular-nums">
+                                <div>
+                                    <span class="block text-[9px] font-bold uppercase tracking-wider text-sky-400/90">Fastest</span>
+                                    <span class="font-black text-white" data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-[9px] font-bold uppercase tracking-wider text-rose-400/90">Longest</span>
+                                    <span class="font-black text-white" data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SLIDE 3: Map Faction Bias (Arc Semi-Circle Blue Side vs Red Side) -->
+                    <div data-stack-slide="2"
+                         class="smart-stack-slide flex flex-col justify-between">
+                        <div class="flex-1 flex flex-col items-center justify-center">
+                            <div class="relative w-[186px] h-[102px] flex items-end justify-center">
+                                <svg viewBox="0 0 160 92" class="w-full h-full overflow-visible">
+                                    <path d="M 16 80 A 64 64 0 0 1 144 80"
+                                          fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11" stroke-linecap="round"/>
+                                    <path d="M 16 80 A 64 64 0 0 1 144 80"
+                                          fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round"
+                                          stroke-dasharray="{{ $deskBlueLen }} {{ round($deskHalfArc + 18, 2) }}"
+                                          stroke-dashoffset="0"
+                                          class="faction-arc-seg text-sky-400"
+                                          data-gauge-group="desktop" data-side="blue"/>
+                                    <path d="M 16 80 A 64 64 0 0 1 144 80"
+                                          fill="none" stroke="#F43F5E" stroke-width="11" stroke-linecap="round"
+                                          stroke-dasharray="{{ $deskRedLen }} {{ round($deskHalfArc + 18, 2) }}"
+                                          stroke-dashoffset="-{{ round($deskBlueLen + $deskArcGap, 2) }}"
+                                          class="faction-arc-seg text-rose-500"
+                                          data-gauge-group="desktop" data-side="red"/>
+                                </svg>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-1 text-center leading-none">
+                                    <span class="faction-readout-pct text-[26px] font-black text-white tabular-nums"
+                                          data-gauge-group="desktop"
+                                          data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
+                                    <span class="faction-readout-label block text-[9.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-1"
+                                          data-gauge-group="desktop">{{ $defaultFocusLead }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-full flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.07] text-[11px] font-bold">
+                            <button type="button"
+                                    class="faction-side-btn inline-flex items-center gap-1.5 text-slate-300 hover:text-sky-300 transition-colors cursor-pointer"
+                                    data-gauge-group="desktop" data-side="blue">
+                                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                <span>Blue</span>
+                                <span class="text-white font-black tabular-nums" data-count-pct="{{ number_format($bluePct, 1, '.', '') }}">{{ $blueWinLabel }}</span>
+                                <span class="text-[10px] font-bold text-slate-500 tabular-nums">({{ $blueCount }}W)</span>
+                            </button>
+                            <button type="button"
+                                    class="faction-side-btn inline-flex items-center gap-1.5 text-slate-300 hover:text-rose-300 transition-colors cursor-pointer"
+                                    data-gauge-group="desktop" data-side="red">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                <span>Red</span>
+                                <span class="text-white font-black tabular-nums" data-count-pct="{{ number_format($redPct, 1, '.', '') }}">{{ $redWinLabel }}</span>
+                                <span class="text-[10px] font-bold text-slate-500 tabular-nums">({{ $redCount }}W)</span>
+                            </button>
+                        </div>
+                    </div>
+
                 </div>
             </section>
         </div>
@@ -821,6 +944,85 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 0. Smart Stack Auto-Carousel Widget (Desktop STATISTIK TURNAMEN)
+        const stackCard = document.getElementById('desktopStatsStackCard');
+        if (stackCard) {
+            const stackSlides = Array.from(stackCard.querySelectorAll('[data-stack-slide]'));
+            const stackPills = Array.from(stackCard.querySelectorAll('[data-stack-pill]'));
+            const pillFills = Array.from(stackCard.querySelectorAll('[data-pill-fill]'));
+            const STACK_DURATION_MS = 4500;
+            let activeIdx = 0;
+            let elapsedMs = 0;
+            let lastFrameTs = null;
+            let isHovered = false;
+
+            const syncSlidesUI = () => {
+                stackSlides.forEach((slide, idx) => {
+                    slide.classList.toggle('is-active', idx === activeIdx);
+                });
+                pillFills.forEach((fill, idx) => {
+                    if (idx < activeIdx) {
+                        fill.className = 'stack-pill-fill absolute inset-0 rounded-full bg-white/45';
+                        fill.style.transform = 'scaleX(1)';
+                    } else if (idx === activeIdx) {
+                        fill.className = 'stack-pill-fill absolute inset-0 rounded-full bg-sky-400';
+                        fill.style.transform = 'scaleX(' + Math.min(1, Math.max(0, elapsedMs / STACK_DURATION_MS)).toFixed(4) + ')';
+                    } else {
+                        fill.className = 'stack-pill-fill absolute inset-0 rounded-full bg-white/30';
+                        fill.style.transform = 'scaleX(0)';
+                    }
+                });
+            };
+
+            const goToStackSlide = (nextIdx) => {
+                const count = stackSlides.length;
+                if (!count) return;
+                activeIdx = ((nextIdx % count) + count) % count;
+                elapsedMs = 0;
+                lastFrameTs = performance.now();
+                syncSlidesUI();
+            };
+
+            stackPills.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.stackPill, 10);
+                    if (!Number.isNaN(idx)) goToStackSlide(idx);
+                });
+            });
+
+            stackCard.addEventListener('mouseenter', () => {
+                isHovered = true;
+            });
+            stackCard.addEventListener('mouseleave', () => {
+                isHovered = false;
+                lastFrameTs = performance.now();
+            });
+
+            const tickStackCarousel = (now) => {
+                if (lastFrameTs === null) lastFrameTs = now;
+                const dt = Math.min(100, Math.max(0, now - lastFrameTs));
+                lastFrameTs = now;
+
+                if (!isHovered && !document.hidden && window.innerWidth >= 1024 && stackSlides.length > 1) {
+                    elapsedMs += dt;
+                    if (elapsedMs >= STACK_DURATION_MS) {
+                        activeIdx = (activeIdx + 1) % stackSlides.length;
+                        elapsedMs = 0;
+                        syncSlidesUI();
+                    } else {
+                        const activeFill = pillFills[activeIdx];
+                        if (activeFill) {
+                            activeFill.style.transform = 'scaleX(' + (elapsedMs / STACK_DURATION_MS).toFixed(4) + ')';
+                        }
+                    }
+                }
+                requestAnimationFrame(tickStackCarousel);
+            };
+
+            syncSlidesUI();
+            requestAnimationFrame(tickStackCarousel);
+        }
 
         // 1. Interactive Arc SVG Gauge (Desktop & Mobile)
         const factionStats = {

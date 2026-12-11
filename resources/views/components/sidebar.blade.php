@@ -1,6 +1,6 @@
 {{-- resources/views/components/sidebar.blade.php --}}
 <style>
-    /* iOS Liquid Glass Sidebar Shell */
+    /* iOS Liquid Glass Sidebar Shell (60fps GPU-accelerated width for Safari & Desktop) */
     #metaSidebar {
         width: 238px;
         overflow: visible;
@@ -12,7 +12,12 @@
             inset 0 1px 0 rgba(255, 255, 255, 0.22),
             inset 0 -1px 0 rgba(255, 255, 255, 0.05),
             0 16px 40px rgba(0, 0, 0, 0.42) !important;
-        transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        will-change: width;
+        transition: width 320ms cubic-bezier(0.32, 0.72, 0, 1) !important;
     }
     #metaSidebar[data-collapsed="true"] {
         width: 72px;
@@ -36,30 +41,31 @@
 
     #metaSidebar .sidebar-text {
         opacity: 1;
-        max-width: 170px;
-        transition: opacity 200ms ease, max-width 240ms cubic-bezier(0.22, 1, 0.36, 1), margin 200ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        transform: translate3d(0, 0, 0);
+        transition:
+            opacity 200ms cubic-bezier(0.32, 0.72, 0, 1),
+            transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
         white-space: nowrap;
-        overflow: hidden;
+        will-change: opacity, transform;
     }
     #metaSidebar[data-collapsed="true"] .sidebar-text {
         opacity: 0;
-        max-width: 0;
-        margin: 0 !important;
+        transform: translate3d(-8px, 0, 0);
         pointer-events: none;
     }
     #metaSidebar .sidebar-item {
         transform-origin: left center;
         transition:
-            transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-            background-color 220ms ease,
-            border-color 220ms ease,
-            color 220ms ease,
-            box-shadow 260ms ease;
+            transform 220ms cubic-bezier(0.32, 0.72, 0, 1),
+            background-color 200ms ease,
+            border-color 200ms ease,
+            color 200ms ease,
+            box-shadow 220ms ease;
         will-change: transform;
     }
     #metaSidebar .nav-icon {
         transform-origin: center center;
-        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+        transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), color 200ms ease;
         will-change: transform;
     }
     #metaSidebar .liquid-glass-nav-item {
@@ -82,17 +88,20 @@
         color: #FFFFFF !important;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px rgba(225, 29, 72, 0.35) !important;
     }
-    #metaSidebar[data-collapsed="true"] .sidebar-item,
-    #metaSidebar[data-collapsed="true"] .sidebar-brand-link {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-        gap: 0;
+    #metaSidebar #sidebarToggleBtn {
+        background: rgba(15, 20, 34, 0.94) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        color: rgba(226, 232, 240, 0.85) !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+        transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
     }
-    #metaSidebar[data-collapsed="true"] .sidebar-header {
-        flex-direction: column;
-        gap: 10px;
-        align-items: center;
+    #metaSidebar #sidebarToggleBtn:hover {
+        color: #FFFFFF !important;
+        border-color: rgba(255, 255, 255, 0.34) !important;
+    }
+    #metaSidebar .sidebar-toggle-icon {
+        transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform;
     }
     #metaSidebar[data-collapsed="true"] .sidebar-toggle-icon {
         transform: rotate(180deg);
@@ -360,15 +369,26 @@
 <!-- Desktop Collapsible Sidebar (>= 1024px) -->
 <aside id="metaSidebar"
        data-collapsed="false"
-       class="hidden lg:flex sticky top-5 z-30 flex-shrink-0 rounded-3xl p-3 flex-col justify-between min-h-[calc(100vh-2.5rem)]">
+       class="hidden lg:flex sticky top-5 z-30 flex-shrink-0 rounded-3xl p-3 flex-col justify-between min-h-[calc(100vh-2.5rem)] transition-[width] duration-[320ms] ease-[cubic-bezier(0.32,0.72,0,1)]">
+
+    <button type="button"
+            id="sidebarToggleBtn"
+            onclick="toggleMetaSidebar()"
+            title="Kecilkan / Besarkan Sidebar"
+            aria-label="Toggle Sidebar"
+            class="absolute top-5 -right-3.5 z-40 w-7 h-7 rounded-full flex items-center justify-center cursor-pointer">
+        <svg class="sidebar-toggle-icon w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+        </svg>
+    </button>
 
     <div class="space-y-4">
-        <div class="sidebar-header flex items-center justify-between gap-2 px-1 pt-1">
-            <a href="{{ $isAdminSidebar ? route('admin.dashboard') : route('landing') }}" class="sidebar-brand-link flex items-center gap-2.5 group min-w-0" title="{{ $isAdminSidebar ? 'Dashboard Admin' : 'Kembali ke Landing Page' }}">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 flex items-center justify-center font-black text-xs tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_16px_rgba(225,29,72,0.35)] flex-shrink-0">
+        <div class="sidebar-header flex items-center h-9 px-[6px] mt-1">
+            <a href="{{ $isAdminSidebar ? route('admin.dashboard') : route('landing') }}" class="sidebar-brand-link flex items-center w-full min-w-0 overflow-hidden group" title="{{ $isAdminSidebar ? 'Dashboard Admin' : 'Kembali ke Landing Page' }}">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 flex items-center justify-center font-black text-xs tracking-tight shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_16px_rgba(225,29,72,0.35)] shrink-0">
                     M
                 </span>
-                <div class="sidebar-text flex flex-col min-w-0">
+                <div class="sidebar-text flex flex-col pl-2.5 whitespace-nowrap min-w-0 flex-1">
                     <span class="font-black text-xs tracking-wider text-white group-hover:text-[#FDA4AF] transition-colors uppercase leading-none">
                         METASCOUT
                     </span>
@@ -377,27 +397,21 @@
                     </span>
                 </div>
             </a>
-
-            <button type="button"
-                    id="sidebarToggleBtn"
-                    onclick="toggleMetaSidebar()"
-                    title="Kecilkan / Besarkan Sidebar"
-                    class="liquid-glass-nav-item w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 cursor-pointer">
-                <svg class="sidebar-toggle-icon nav-icon w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
-                </svg>
-            </button>
         </div>
 
         @if(!$isAdminSidebar)
             <a href="https://liquipedia.net/mobilelegends"
                target="_blank"
                rel="noopener noreferrer"
-               class="sidebar-item sidebar-dock-item liquid-glass-nav-item relative flex items-center gap-2.5 px-3 py-2 rounded-xl group"
+               class="sidebar-item sidebar-dock-item liquid-glass-nav-item relative flex items-center h-9 px-[6px] rounded-xl group"
                title="Data Bersumber dari Liquipedia">
-                <img src="/images/liquipedia_logo.png" alt="Liquipedia" class="nav-icon w-4 h-4 object-contain flex-shrink-0">
-                <span class="sidebar-text font-black text-[10px] tracking-wider uppercase">
-                    LIQUIPEDIA
+                <span class="flex items-center w-full min-w-0 overflow-hidden">
+                    <span class="w-9 h-5 flex items-center justify-center shrink-0">
+                        <img src="/images/liquipedia_logo.png" alt="Liquipedia" class="nav-icon w-4 h-4 object-contain shrink-0">
+                    </span>
+                    <span class="sidebar-text whitespace-nowrap min-w-0 flex-1 pl-2 font-black text-[10px] tracking-wider uppercase">
+                        LIQUIPEDIA
+                    </span>
                 </span>
                 <span class="sidebar-tooltip absolute left-[calc(100%+20px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                     Liquipedia
@@ -410,11 +424,15 @@
         <nav id="metaSidebarNavList" class="space-y-1.5 overflow-visible">
             @foreach($navItems as $item)
                 <a href="{{ $item['href'] }}"
-                   class="sidebar-item sidebar-dock-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider {{ $item['active'] ? 'liquid-glass-nav-active' : 'liquid-glass-nav-item' }}">
-                    <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
-                    </svg>
-                    <span class="sidebar-text">{{ $item['label'] }}</span>
+                   class="sidebar-item sidebar-dock-item relative flex items-center h-10 px-[6px] rounded-xl text-xs font-extrabold uppercase tracking-wider {{ $item['active'] ? 'liquid-glass-nav-active' : 'liquid-glass-nav-item' }}">
+                    <span class="flex items-center w-full min-w-0 overflow-hidden">
+                        <span class="w-9 h-5 flex items-center justify-center shrink-0">
+                            <svg class="nav-icon w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-text whitespace-nowrap min-w-0 flex-1 pl-2">{{ $item['label'] }}</span>
+                    </span>
                     <span class="sidebar-tooltip absolute left-[calc(100%+20px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                         {{ $item['tooltip'] }}
                     </span>
@@ -427,33 +445,45 @@
         @if(session('admin_logged_in'))
             @if(!$isAdminSidebar)
                 <a href="{{ route('admin.dashboard') }}"
-                   class="sidebar-item liquid-glass-nav-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
-                    <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                    </svg>
-                    <span class="sidebar-text">ADMIN CONSOLE</span>
+                   class="sidebar-item liquid-glass-nav-item relative flex items-center h-10 px-[6px] rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
+                    <span class="flex items-center w-full min-w-0 overflow-hidden">
+                        <span class="w-9 h-5 flex items-center justify-center shrink-0">
+                            <svg class="nav-icon w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                            </svg>
+                        </span>
+                        <span class="sidebar-text whitespace-nowrap min-w-0 flex-1 pl-2">ADMIN CONSOLE</span>
+                    </span>
                     <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                         Admin Console
                     </span>
                 </a>
             @endif
             <a href="{{ route('admin.logout') }}"
-               class="sidebar-item liquid-glass-nav-item relative flex items-center gap-3 px-3 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
-                <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
-                </svg>
-                <span class="sidebar-text">LOGOUT</span>
+               class="sidebar-item liquid-glass-nav-item relative flex items-center h-10 px-[6px] rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
+                <span class="flex items-center w-full min-w-0 overflow-hidden">
+                    <span class="w-9 h-5 flex items-center justify-center shrink-0">
+                        <svg class="nav-icon w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-text whitespace-nowrap min-w-0 flex-1 pl-2">LOGOUT</span>
+                </span>
                 <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                     Logout
                 </span>
             </a>
         @else
             <a href="{{ route('login') }}"
-               class="sidebar-item liquid-glass-nav-item relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
-                <svg class="nav-icon w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
-                </svg>
-                <span class="sidebar-text">LOGIN ADMIN</span>
+               class="sidebar-item liquid-glass-nav-item relative flex items-center h-10 px-[6px] rounded-xl text-[11px] font-extrabold uppercase tracking-wider">
+                <span class="flex items-center w-full min-w-0 overflow-hidden">
+                    <span class="w-9 h-5 flex items-center justify-center shrink-0">
+                        <svg class="nav-icon w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                        </svg>
+                    </span>
+                    <span class="sidebar-text whitespace-nowrap min-w-0 flex-1 pl-2">LOGIN ADMIN</span>
+                </span>
                 <span class="sidebar-tooltip absolute left-[calc(100%+14px)] z-50 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
                     Login Admin
                 </span>

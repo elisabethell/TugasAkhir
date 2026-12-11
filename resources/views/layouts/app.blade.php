@@ -37,7 +37,7 @@
             <x-sidebar />
         @endif
 
-        <main class="flex-1 min-w-0 w-full space-y-5">
+        <main class="flex-1 min-w-0 w-full space-y-5 lg:transition-[margin-left,padding-left] lg:duration-[320ms] lg:ease-[cubic-bezier(0.32,0.72,0,1)]">
             @yield('content')
 
             @if(!View::hasSection('hide_footer'))
