@@ -298,6 +298,12 @@ class HomeController extends Controller
             array_column($topPickedHeroes, 'name')
         )));
 
+        $allThreeUniqueTopCount = count(array_unique(array_merge(
+            array_column($topBannedHeroes, 'name'),
+            array_column($topPickedHeroes, 'name'),
+            array_column($topWinRateHeroes, 'name')
+        )));
+
         $topHeroesRaw = array_slice($topStats, 0, 8);
         $topHeroes = array_map(function($h, $idx) use ($formatHeroBar) {
             $highlight = match($idx) {
@@ -443,6 +449,7 @@ class HomeController extends Controller
             'patchVersion',
             'totalHeroCount',
             'initialUniqueTopCount',
+            'allThreeUniqueTopCount',
             'topBannedHeroes',
             'topPickedHeroes',
             'topWinRateHeroes',

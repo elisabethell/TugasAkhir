@@ -18,73 +18,108 @@
         will-change: transform, opacity;
     }
 
-    /* Editorial Crimson Liquid Glass Primary CTA */
-    .dashboard-crimson-cta {
-        background: linear-gradient(135deg, rgba(159, 18, 57, 0.86) 0%, rgba(225, 29, 72, 0.72) 100%);
-        backdrop-filter: blur(18px) saturate(170%);
-        -webkit-backdrop-filter: blur(18px) saturate(170%);
-        border: 1px solid rgba(251, 113, 133, 0.36);
+    /* Bento Cockpit Surfaces (MetaScout Dark Navy + Slate Indigo + iOS Liquid Glass) */
+    .bento-surface {
+        background: linear-gradient(155deg, rgba(22, 29, 49, 0.88) 0%, rgba(14, 18, 30, 0.96) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.09);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.22),
-            0 12px 28px -12px rgba(225, 29, 72, 0.6);
-        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, filter 220ms ease;
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            0 18px 40px -24px rgba(0, 0, 0, 0.85);
+        transition: border-color 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
     }
-    .dashboard-crimson-cta:hover {
-        transform: translateY(-1px);
-        filter: brightness(1.08);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.28),
-            0 16px 34px -12px rgba(244, 63, 94, 0.72);
+    .bento-surface:hover {
+        border-color: rgba(255, 255, 255, 0.16);
     }
 
-    /* Segmented Map Proportion Bar */
+    .bento-overview-card {
+        background:
+            radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.12) 0%, transparent 48%),
+            radial-gradient(circle at 12% 88%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+            linear-gradient(160deg, rgba(22, 29, 49, 0.94) 0%, rgba(12, 16, 28, 0.98) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.11),
+            0 24px 54px -26px rgba(0, 0, 0, 0.9);
+    }
+
+    .bento-crimson-cta {
+        background:
+            radial-gradient(circle at 92% 14%, rgba(255, 255, 255, 0.18) 0%, transparent 45%),
+            linear-gradient(145deg, rgba(159, 18, 57, 0.92) 0%, rgba(225, 29, 72, 0.78) 100%);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(251, 113, 133, 0.42);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.25),
+            0 18px 38px -18px rgba(225, 29, 72, 0.72);
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease, box-shadow 220ms ease;
+    }
+    .bento-crimson-cta:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.06);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.32),
+            0 22px 44px -16px rgba(244, 63, 94, 0.85);
+    }
+
+    .bento-slate-glass {
+        background: rgba(22, 29, 49, 0.72);
+        backdrop-filter: blur(18px) saturate(170%);
+        -webkit-backdrop-filter: blur(18px) saturate(170%);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.09),
+            0 14px 30px -20px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Segmented Map Wave & Proportion Pieces */
     .map-seg-piece {
-        transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+        transition: opacity 200ms ease, filter 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .map-seg-piece.is-dimmed {
-        opacity: 0.35;
+        opacity: 0.32;
     }
     .map-seg-piece.is-focused {
         filter: brightness(1.18);
+        transform: scaleY(1.14);
     }
 
-    /* Interactive Faction Gauge Paths */
-    .faction-svg-seg {
-        transition: stroke-width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, filter 220ms ease, stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    /* Interactive Arc SVG Gauge Segments */
+    .faction-arc-seg {
+        transition: stroke-width 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, filter 200ms ease;
         cursor: pointer;
     }
-    .faction-svg-seg.is-dimmed {
-        opacity: 0.36;
+    .faction-arc-seg.is-dimmed {
+        opacity: 0.34;
     }
-    .faction-svg-seg.is-active {
-        filter: drop-shadow(0 0 10px currentColor);
+    .faction-arc-seg.is-active {
+        filter: drop-shadow(0 0 8px currentColor);
     }
 
-    /* Animated Chart Bars */
-    .meta-bar-fill-v {
-        transition: height 560ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+    /* Slim Capsule Vertical Bar Transitions */
+    .capsule-bar-fill {
+        transition: height 620ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
         will-change: height;
     }
-    .meta-bar-fill-h {
-        transition: width 560ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
-        will-change: width;
-    }
-    .meta-bar-col:hover .meta-bar-fill-v,
-    .meta-bar-row:hover .meta-bar-fill-h,
-    .meta-bar-col.is-active .meta-bar-fill-v,
-    .meta-bar-row.is-active .meta-bar-fill-h {
-        filter: brightness(1.15);
+    .capsule-bar-col:hover .capsule-bar-fill,
+    .capsule-bar-col.is-active .capsule-bar-fill {
+        filter: brightness(1.18);
     }
 
-    /* iOS Liquid Glass Floating Chart Tooltip */
+    /* Staggered Entrance Initial State */
+    [data-bento-card] {
+        will-change: transform, opacity;
+    }
+
+    /* iOS Liquid Glass Floating Tooltip */
     #metaChartTooltip {
-        background: rgba(15, 20, 34, 0.82);
-        backdrop-filter: blur(20px) saturate(180%);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        background: rgba(15, 20, 34, 0.84);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
         border: 1px solid rgba(255, 255, 255, 0.16);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.18),
-            0 20px 44px -14px rgba(0, 0, 0, 0.82);
+            inset 0 1px 0 rgba(255, 255, 255, 0.2),
+            0 22px 46px -14px rgba(0, 0, 0, 0.85);
         transition: opacity 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
         pointer-events: none;
     }
@@ -95,402 +130,600 @@
 </style>
 @endpush
 
+@php
+    $blueWinLabel = number_format($bluePct, 1) . '%';
+    $redWinLabel = number_format($redPct, 1) . '%';
+    $defaultFocusSide = $bluePct >= $redPct ? 'blue' : 'red';
+    $defaultFocusPct = $defaultFocusSide === 'blue' ? $blueWinLabel : $redWinLabel;
+    $defaultFocusWins = $defaultFocusSide === 'blue' ? $blueCount : $redCount;
+    $defaultFocusText = $defaultFocusSide === 'blue' ? 'BLUE' : 'RED';
+
+    // Semi-circle Arc geometry (desktop mini arc r=44, mobile arc r=54)
+    $deskArcR = 44;
+    $deskHalfArc = M_PI * $deskArcR;
+    $deskArcGap = 5;
+    $deskUsableArc = max(1, $deskHalfArc - $deskArcGap);
+    $deskBlueLen = round(($bluePct / 100) * $deskUsableArc, 2);
+    $deskRedLen = round(($redPct / 100) * $deskUsableArc, 2);
+
+    $mobArcR = 56;
+    $mobHalfArc = M_PI * $mobArcR;
+    $mobArcGap = 6;
+    $mobUsableArc = max(1, $mobHalfArc - $mobArcGap);
+    $mobBlueLen = round(($bluePct / 100) * $mobUsableArc, 2);
+    $mobRedLen = round(($redPct / 100) * $mobUsableArc, 2);
+@endphp
+
 @section('content')
-<div class="w-full space-y-0">
+<div class="w-full space-y-4 pb-4">
 
     <!-- FLASH NOTIFICATIONS -->
     @if(session('success_request'))
-        <div class="mb-5 px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center gap-2.5 text-xs font-bold">
+        <div class="px-4 py-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center gap-2.5 text-xs font-bold">
             <span class="text-emerald-400 text-base">✓</span>
             <span>{{ session('success_request') }}</span>
         </div>
     @endif
     @if(session('info'))
-        <div class="mb-5 px-4 py-3 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-200 flex items-center gap-2.5 text-xs font-bold">
+        <div class="px-4 py-3 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-200 flex items-center gap-2.5 text-xs font-bold">
             <span class="text-sky-400 text-base">ℹ</span>
             <span>{{ session('info') }}</span>
         </div>
     @endif
 
-    <!-- 1. OPEN-CANVAS HEADER & MINIMALIST ACTION STRIP -->
-    <header class="pt-1 pb-5 border-b border-white/[0.08]">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5">
-            <div>
-                <h1 data-gsap-words="hero" class="text-3xl sm:text-4xl lg:text-[42px] font-black text-white tracking-tight uppercase leading-none">
-                    DASHBOARD
-                </h1>
+    <!-- =================================================================== -->
+    <!-- DESKTOP LAYOUT (lg+): ASYMMETRIC BENTO COCKPIT                      -->
+    <!-- =================================================================== -->
+    <div id="desktopBentoDashboard" class="hidden lg:grid lg:grid-cols-12 gap-4 items-stretch">
+
+        <!-- ZONA KIRI + TENGAH (9 KOLOM) -->
+        <div class="lg:col-span-9 flex flex-col gap-4 min-w-0">
+
+            <!-- BARIS ATAS: KARTU OVERVIEW BESAR (8 COLS) + 2 KARTU AKSI BERTUMPUK (4 COLS) -->
+            <div class="grid grid-cols-12 gap-4 items-stretch">
+
+                <!-- ZONA KIRI ATAS: KARTU OVERVIEW UTAMA (FOCAL POINT) -->
+                <section data-bento-card
+                         class="col-span-8 bento-overview-card rounded-[28px] p-6 flex flex-col justify-between gap-5 min-w-0">
+
+                    <!-- Header Overview + Waktu Update -->
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <h1 data-gsap-words="hero"
+                                class="text-2xl xl:text-[28px] font-black text-white tracking-tight uppercase leading-none">
+                                OVERVIEW
+                            </h1>
+                            <p class="text-[11px] font-semibold text-slate-400 mt-1.5">
+                                MetaScout Tournament Cockpit &middot; MPL ID S18
+                            </p>
+                        </div>
+
+                        <div class="text-right flex-shrink-0">
+                            <div class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.14em]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>Terakhir Diperbarui</span>
+                            </div>
+                            <div class="text-[11px] font-bold text-slate-200 tabular-nums mt-0.5">
+                                UTC+7 &middot; {{ $lastUpdatedDate }} &middot; {{ $lastUpdatedTime }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Proporsi 4 Map Aktif (Interactive Soft Wave + Segmented Bar) -->
+                    <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <span class="font-bold uppercase tracking-wider text-slate-400">Proporsi 4 Map Aktif</span>
+                            <span class="map-prop-readout font-bold text-slate-200 tabular-nums truncate">
+                                Hover segmen map
+                            </span>
+                        </div>
+
+                        <!-- Soft SVG Wave Backdrop + Interactive Segmented Proportion Strip -->
+                        <div class="relative pt-1">
+                            <svg viewBox="0 0 400 34" preserveAspectRatio="none" class="w-full h-7 opacity-60 pointer-events-none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="overviewWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+                                        <stop offset="35%" stop-color="#34D399" stop-opacity="0.45"/>
+                                        <stop offset="68%" stop-color="#A78BFA" stop-opacity="0.45"/>
+                                        <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.45"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 0 26 C 50 8, 95 28, 145 14 C 195 2, 240 28, 295 15 C 340 5, 375 22, 400 11 L 400 34 L 0 34 Z"
+                                      fill="url(#overviewWaveGrad)" opacity="0.28"/>
+                                <path d="M 0 26 C 50 8, 95 28, 145 14 C 195 2, 240 28, 295 15 C 340 5, 375 22, 400 11"
+                                      fill="none" stroke="url(#overviewWaveGrad)" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+
+                            <div class="w-full h-2 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05] -mt-1.5 relative z-10">
+                                @foreach($mapVariants as $idx => $map)
+                                    <div class="map-seg-piece h-full cursor-pointer"
+                                         data-map-group="desktop"
+                                         data-map-seg-idx="{{ $idx }}"
+                                         data-map-name="{{ $map['name'] }}"
+                                         data-map-games="{{ $map['games_count'] ?? 0 }}"
+                                         data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}"
+                                         style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"></div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+                            @foreach($mapVariants as $idx => $map)
+                                <button type="button"
+                                        class="map-seg-legend inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
+                                        data-map-group="desktop"
+                                        data-map-seg-idx="{{ $idx }}"
+                                        data-map-name="{{ $map['name'] }}"
+                                        data-map-games="{{ $map['games_count'] ?? 0 }}"
+                                        data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}">
+                                    <span class="w-2 h-2 rounded-full flex-shrink-0 {{ $map['dot_class'] ?? 'bg-rose-400' }}"></span>
+                                    <span>{{ $map['name'] }}</span>
+                                    <span class="text-slate-500 tabular-nums">({{ $map['games_count'] ?? 0 }})</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <!-- Bagian Bawah Kartu Overview: 3 Metrik Sejajar -->
+                    <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/[0.08] items-end">
+
+                        <!-- Metrik 1: Total Game -->
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-1.5">
+                                Total Game
+                            </span>
+                            <div class="flex items-baseline gap-1.5">
+                                <span data-count-int="{{ $totalGames }}"
+                                      class="text-3xl xl:text-[34px] font-black text-white tracking-tight tabular-nums leading-none">{{ $totalGames }}</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Game</span>
+                            </div>
+                            <p class="text-[10.5px] font-medium text-slate-500 mt-2 truncate">
+                                Dataset MPL ID S18
+                            </p>
+                        </div>
+
+                        <!-- Metrik 2: Rata-Rata Durasi + Mini Skala Fastest-Longest -->
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-1.5">
+                                Rata-Rata Durasi
+                            </span>
+                            <div class="flex items-baseline gap-1.5">
+                                <span data-count-time="{{ $avgFormatted }}"
+                                      class="text-3xl xl:text-[34px] font-black text-white tracking-tight tabular-nums leading-none">{{ $avgFormatted }}</span>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">MENIT</span>
+                            </div>
+                            <div class="mt-2.5 space-y-1">
+                                <div class="relative h-2 flex items-center">
+                                    <div class="w-full h-1 rounded-full bg-white/[0.09] overflow-hidden">
+                                        <div class="h-full rounded-full bg-gradient-to-r from-sky-400/75 to-rose-500"
+                                             style="width: {{ $avgScalePct }}%;"></div>
+                                    </div>
+                                    <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#F43F5E] border border-white shadow-[0_0_10px_rgba(244,63,94,0.9)]"
+                                          style="left: {{ $avgScalePct }}%;"></span>
+                                </div>
+                                <div class="flex justify-between text-[9.5px] font-bold text-slate-400 tabular-nums">
+                                    <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span>
+                                    <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metrik 3: Map Faction Bias (Grafik Arc SVG Interaktif) -->
+                        <div class="min-w-0 flex items-center justify-between gap-2.5">
+                            <div class="relative w-[108px] h-[66px] flex-shrink-0 flex items-end justify-center">
+                                <svg viewBox="0 0 112 66" class="w-full h-full overflow-visible">
+                                    <path d="M 12 56 A 44 44 0 0 1 100 56"
+                                          fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" stroke-linecap="round"/>
+                                    <path d="M 12 56 A 44 44 0 0 1 100 56"
+                                          fill="none" stroke="#38BDF8" stroke-width="9" stroke-linecap="round"
+                                          stroke-dasharray="{{ $deskBlueLen }} {{ round($deskHalfArc + 16, 2) }}"
+                                          stroke-dashoffset="0"
+                                          class="faction-arc-seg text-sky-400"
+                                          data-gauge-group="desktop" data-side="blue"/>
+                                    <path d="M 12 56 A 44 44 0 0 1 100 56"
+                                          fill="none" stroke="#F43F5E" stroke-width="9" stroke-linecap="round"
+                                          stroke-dasharray="{{ $deskRedLen }} {{ round($deskHalfArc + 16, 2) }}"
+                                          stroke-dashoffset="-{{ round($deskBlueLen + $deskArcGap, 2) }}"
+                                          class="faction-arc-seg text-rose-500"
+                                          data-gauge-group="desktop" data-side="red"/>
+                                </svg>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0.5 text-center leading-none">
+                                    <span class="faction-readout-pct text-xs font-black text-white tabular-nums"
+                                          data-gauge-group="desktop"
+                                          data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
+                                    <span class="faction-readout-label block text-[8.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-0.5"
+                                          data-gauge-group="desktop">{{ $defaultFocusText }} {{ $defaultFocusWins }}W</span>
+                                </div>
+                            </div>
+
+                            <div class="min-w-0 flex-1 space-y-1.5 text-[10px]">
+                                <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block">Faction Bias</span>
+                                <button type="button"
+                                        class="faction-side-btn w-full flex items-center justify-between gap-1 text-left hover:text-sky-300 transition-colors cursor-pointer"
+                                        data-gauge-group="desktop" data-side="blue">
+                                    <span class="inline-flex items-center gap-1 font-bold text-slate-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Blue
+                                    </span>
+                                    <span class="font-black text-white tabular-nums" data-count-pct="{{ number_format($bluePct, 1, '.', '') }}">{{ $blueWinLabel }}</span>
+                                </button>
+                                <button type="button"
+                                        class="faction-side-btn w-full flex items-center justify-between gap-1 text-left hover:text-rose-300 transition-colors cursor-pointer"
+                                        data-gauge-group="desktop" data-side="red">
+                                    <span class="inline-flex items-center gap-1 font-bold text-slate-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Red
+                                    </span>
+                                    <span class="font-black text-white tabular-nums" data-count-pct="{{ number_format($redPct, 1, '.', '') }}">{{ $redWinLabel }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ZONA TENGAH ATAS: 2 KARTU AKSI BERTUMPUK -->
+                <div class="col-span-4 flex flex-col gap-4 min-w-0">
+
+                    <!-- Kartu Atas: Highlight Crimson Liquid Glass (5v5 Draft Pick) -->
+                    <a href="{{ route('draft.recommendation') }}"
+                       data-bento-card
+                       class="flex-1 bento-crimson-cta rounded-[24px] p-5 flex flex-col justify-between gap-4 group">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="text-[10px] font-black uppercase tracking-[0.16em] text-rose-100/90">
+                                Draft Arena
+                            </span>
+                            <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-white flex-shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xl xl:text-2xl font-black text-white tracking-tight leading-tight">
+                                5v5 Draft Pick
+                            </h2>
+                            <p class="text-[11px] font-medium text-rose-100/85 leading-snug mt-1">
+                                Rekomendasi hero real-time berbasis Draft DNA tim &amp; map aktif.
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-white/20 flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-white">
+                            <span>Buka Rekomendasi Draft</span>
+                            <span class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+                        </div>
+                    </a>
+
+                    <!-- Kartu Bawah: Slate Glass Quick Navigation -->
+                    <div data-bento-card
+                         class="bento-slate-glass rounded-[24px] p-4 flex flex-col justify-between divide-y divide-white/[0.08]">
+                        <a href="{{ route('hero.statistics') }}"
+                           class="pb-3 flex items-center justify-between gap-3 group">
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-white group-hover:text-rose-400 transition-colors uppercase tracking-wide truncate">
+                                    Statistik Hero
+                                </div>
+                                <div class="text-[10.5px] text-slate-400 font-medium truncate">
+                                    Win, pick &amp; ban rate {{ $totalHeroCount }} hero
+                                </div>
+                            </div>
+                            <span class="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-xs text-slate-300 group-hover:text-white group-hover:bg-rose-500/25 transition-colors flex-shrink-0">&rarr;</span>
+                        </a>
+
+                        <a href="{{ route('matches') }}"
+                           class="pt-3 flex items-center justify-between gap-3 group">
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-white group-hover:text-rose-400 transition-colors uppercase tracking-wide truncate">
+                                    Data Turnamen
+                                </div>
+                                <div class="text-[10.5px] text-slate-400 font-medium truncate">
+                                    Arsip {{ $totalGames }} game resmi MPL ID
+                                </div>
+                            </div>
+                            <span class="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-xs text-slate-300 group-hover:text-white group-hover:bg-rose-500/25 transition-colors flex-shrink-0">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
             </div>
 
-            <div data-gsap-fade class="flex items-center sm:flex-col sm:items-end justify-between gap-1 text-left sm:text-right">
-                <div class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-[0.16em]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Terakhir Diperbarui</span>
+            <!-- ZONA BAWAH: 3 KARTU GRAFIK BATANG TOP 5 SEJAJAR + FOOTER DINAMIS -->
+            <div class="flex-1 flex flex-col justify-between gap-3.5">
+                <div class="grid grid-cols-3 gap-4 items-stretch flex-1">
+
+                    <!-- Kartu 1: Top 5 Most Banned (Crimson) -->
+                    <div data-bento-card class="bento-surface rounded-[24px] p-4 xl:p-5 flex flex-col justify-between min-w-0">
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                            <h3 class="text-[11px] font-black uppercase tracking-[0.12em] text-white truncate">
+                                Top 5 Most Banned
+                            </h3>
+                            <span class="w-2 h-2 rounded-full bg-[#F43F5E] shadow-[0_0_8px_rgba(244,63,94,0.85)] flex-shrink-0"></span>
+                        </div>
+                        <div id="desktopBarBanned" class="pt-4 flex-1 flex flex-col justify-end"></div>
+                    </div>
+
+                    <!-- Kartu 2: Top 5 Most Picked (Sky/Blue) -->
+                    <div data-bento-card class="bento-surface rounded-[24px] p-4 xl:p-5 flex flex-col justify-between min-w-0">
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                            <h3 class="text-[11px] font-black uppercase tracking-[0.12em] text-white truncate">
+                                Top 5 Most Picked
+                            </h3>
+                            <span class="w-2 h-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_rgba(56,189,248,0.85)] flex-shrink-0"></span>
+                        </div>
+                        <div id="desktopBarPicked" class="pt-4 flex-1 flex flex-col justify-end"></div>
+                    </div>
+
+                    <!-- Kartu 3: Top 5 Win Rate (Emerald) -->
+                    <div data-bento-card class="bento-surface rounded-[24px] p-4 xl:p-5 flex flex-col justify-between min-w-0">
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                            <h3 class="text-[11px] font-black uppercase tracking-[0.12em] text-white truncate">
+                                Top 5 Win Rate
+                            </h3>
+                            <span class="w-2 h-2 rounded-full bg-[#10B981] shadow-[0_0_8px_rgba(16,185,129,0.85)] flex-shrink-0"></span>
+                        </div>
+                        <div id="desktopBarWinrate" class="pt-4 flex-1 flex flex-col justify-end"></div>
+                    </div>
+
                 </div>
-                <div class="text-xs font-semibold text-slate-300 tabular-nums">
-                    UTC+7 &middot; {{ $lastUpdatedDate }} &middot; {{ $lastUpdatedTime }}
+
+                <!-- Dynamic Footer Bar Below 3 Top-5 Cards -->
+                <div class="px-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <span class="tabular-nums">
+                        Menampilkan <strong class="text-white" data-count-int="{{ $allThreeUniqueTopCount }}">{{ $allThreeUniqueTopCount }}</strong> dari <strong class="text-white" data-count-int="{{ $totalHeroCount }}">{{ $totalHeroCount }}</strong> hero
+                    </span>
+                    <a href="{{ route('hero.statistics') }}"
+                       class="text-rose-400 hover:text-rose-300 font-extrabold inline-flex items-center gap-1.5 transition-colors">
+                        <span>Lihat Statistik Seluruh Hero</span>
+                        <span>&rarr;</span>
+                    </a>
                 </div>
             </div>
         </div>
 
-        <!-- Compact Editorial Action Strip -->
-        <div class="pt-4 border-t border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-            <a href="{{ route('draft.recommendation') }}"
-               class="dashboard-crimson-cta rounded-xl px-4 py-3 flex items-center justify-between gap-4 group">
-                <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                        <span>Buka Rekomendasi Draft 5v5</span>
-                        <span class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+        <!-- ZONA KANAN PENUH (FULL-HEIGHT RIGHT RAIL - 3 KOLOM): PANEL MAP -->
+        <aside data-bento-card
+               class="lg:col-span-3 bento-surface rounded-[28px] p-5 flex flex-col min-w-0 h-full">
+            <div class="pb-3.5 border-b border-white/[0.08] flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
+                <h2 data-gsap-words="scroll" class="text-xs font-black text-white uppercase tracking-[0.16em]">
+                    MAP
+                </h2>
+            </div>
+
+            <div class="flex-1 flex flex-col justify-between divide-y divide-white/[0.07] pt-1">
+                @foreach($mapVariants as $map)
+                    <div class="py-3.5 flex-1 flex items-center gap-3 min-w-0 hover:bg-white/[0.025] -mx-2 px-2 rounded-xl transition-colors">
+                        <img src="{{ $map['image'] }}"
+                             alt="{{ $map['name'] }}"
+                             class="w-11 h-11 rounded-xl object-cover border border-white/10 flex-shrink-0"
+                             onerror="this.onerror=null; this.src='/images/maps/healing_turtle.webp';">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-xs font-extrabold text-white tracking-tight truncate">
+                                {{ $map['name'] }}
+                            </h3>
+                            <p class="text-[11px] text-slate-400 font-medium leading-snug mt-0.5 line-clamp-3">
+                                {{ $map['desc'] }}
+                            </p>
+                        </div>
                     </div>
-                    <p class="text-[11px] text-rose-100/80 font-medium truncate mt-0.5">
-                        Simulasi pick 5v5 berbasis Draft DNA tim, sinergi, counter &amp; rotasi map aktif.
+                @endforeach
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MOBILE LAYOUT (< lg): COMPACT 2-COLUMN BENTO + ARC GAUGE            -->
+    <!-- =================================================================== -->
+    <div id="mobileBentoDashboard" class="lg:hidden space-y-3.5">
+
+        <!-- 1. Header Ringkas -->
+        <header data-bento-card class="flex items-center justify-between gap-3 px-1 pt-0.5">
+            <h1 class="text-2xl font-black text-white tracking-tight uppercase leading-none">
+                DASHBOARD
+            </h1>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[10px] font-bold text-slate-300 tabular-nums">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>{{ $lastUpdatedDate }}</span>
+            </div>
+        </header>
+
+        <!-- 2. Highlight Crimson (5v5 Draft Pick) + 2 Tombol Pill Sejajar -->
+        <div data-bento-card class="space-y-2.5">
+            <a href="{{ route('draft.recommendation') }}"
+               class="bento-crimson-cta rounded-2xl p-4 flex items-center justify-between gap-3 group">
+                <div class="min-w-0">
+                    <div class="text-[10px] font-black uppercase tracking-widest text-rose-100/85">Draft Arena</div>
+                    <div class="text-lg font-black text-white tracking-tight leading-tight mt-0.5">5v5 Draft Pick</div>
+                    <p class="text-[11px] text-rose-100/85 font-medium truncate mt-0.5">
+                        Rekomendasi Draft DNA &amp; rotasi map aktif
                     </p>
                 </div>
+                <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white text-sm font-black flex-shrink-0">&rarr;</span>
             </a>
 
-            <div class="flex items-center gap-5 sm:gap-7 flex-wrap">
+            <div class="grid grid-cols-2 gap-2.5">
                 <a href="{{ route('hero.statistics') }}"
-                   class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-200 hover:text-rose-400 transition-colors group py-1">
+                   class="bento-slate-glass rounded-full px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-white uppercase tracking-wider hover:border-rose-400/40 transition-colors">
                     <span>Statistik Hero</span>
-                    <span class="text-slate-400 group-hover:text-rose-400 transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
+                    <span class="text-rose-400">&rarr;</span>
                 </a>
-                <span class="h-3.5 w-px bg-white/10" aria-hidden="true"></span>
                 <a href="{{ route('matches') }}"
-                   class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-200 hover:text-rose-400 transition-colors group py-1">
+                   class="bento-slate-glass rounded-full px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-white uppercase tracking-wider hover:border-rose-400/40 transition-colors">
                     <span>Data Turnamen</span>
-                    <span class="text-slate-400 group-hover:text-rose-400 transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
+                    <span class="text-rose-400">&rarr;</span>
                 </a>
             </div>
         </div>
-    </header>
 
-    <!-- 2. STRIP METRIK VISUAL (3 KOLOM DIPISAH HAIRLINE VERTIKAL, TANPA KOTAK) -->
-    <section data-motion-group="hero-metrics"
-             class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08] border-b border-white/[0.08]">
-
-        <!-- KOLOM 1: TOTAL GAME + SEGMENTED PROPORTION BAR 4 MAP -->
-        <div class="py-6 lg:pr-7 flex flex-col justify-between gap-5 min-w-0">
-            <div>
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.16em] block mb-2">
-                    TOTAL GAME
-                </span>
-                <div class="flex items-baseline gap-2.5">
-                    <span data-count-int="{{ $totalGames }}"
-                          class="text-4xl sm:text-[42px] font-black text-white tracking-tight tabular-nums leading-none">{{ $totalGames }}</span>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Game MPL ID S18</span>
+        <!-- 3. Bento 2 Kolom Berdampingan (Total Game | Durasi Match) -->
+        <div class="grid grid-cols-2 gap-3 items-stretch">
+            <!-- Kiri: Total Game + Mini Bar Proporsi 4 Map -->
+            <div data-bento-card class="bento-surface rounded-2xl p-3.5 flex flex-col justify-between gap-3 min-w-0">
+                <div>
+                    <span class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400 block">Total Game</span>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span data-count-int="{{ $totalGames }}"
+                              class="text-2xl font-black text-white tabular-nums leading-none">{{ $totalGames }}</span>
+                        <span class="text-[9.5px] font-bold text-slate-400 uppercase">S18</span>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="w-full h-1.5 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05]">
+                        @foreach($mapVariants as $idx => $map)
+                            <div class="h-full"
+                                 style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"></div>
+                        @endforeach
+                    </div>
+                    <div class="flex items-center justify-between text-[9px] font-bold text-slate-400 tabular-nums">
+                        <span>4 Map Aktif</span>
+                        <span>100%</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="space-y-2.5">
-                <div class="flex items-center justify-between gap-2 text-[11px]">
-                    <span class="text-slate-400 font-semibold">Proporsi 4 Map Aktif</span>
-                    <span id="mapProportionReadout" class="font-bold text-slate-200 tabular-nums truncate">Hover segmen map</span>
+            <!-- Kanan: Durasi Match + Mini Range Fastest - Longest -->
+            <div data-bento-card class="bento-surface rounded-2xl p-3.5 flex flex-col justify-between gap-3 min-w-0">
+                <div>
+                    <span class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400 block">Durasi Match</span>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span data-count-time="{{ $avgFormatted }}"
+                              class="text-2xl font-black text-white tabular-nums leading-none">{{ $avgFormatted }}</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase">MIN</span>
+                    </div>
                 </div>
-
-                <!-- Segmented Proportion Bar -->
-                <div id="mapSegmentedBar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-white/[0.05]">
-                    @foreach($mapVariants as $idx => $map)
-                        <div class="map-seg-piece h-full cursor-pointer"
-                             data-map-seg-idx="{{ $idx }}"
-                             data-map-name="{{ $map['name'] }}"
-                             data-map-games="{{ $map['games_count'] ?? 0 }}"
-                             data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}"
-                             style="width: {{ max(4, $map['pct_bar'] ?? 25) }}%; background-color: {{ $map['color'] ?? '#F43F5E' }};"
-                             title="{{ $map['name'] }}: {{ $map['games_count'] ?? 0 }} game ({{ number_format($map['pct_total'] ?? 0, 1) }}%)"></div>
-                    @endforeach
-                </div>
-
-                <!-- Compact Color Dot Legend -->
-                <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-0.5">
-                    @foreach($mapVariants as $idx => $map)
-                        <button type="button"
-                                class="map-seg-legend inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
-                                data-map-seg-idx="{{ $idx }}"
-                                data-map-name="{{ $map['name'] }}"
-                                data-map-games="{{ $map['games_count'] ?? 0 }}"
-                                data-map-pct="{{ number_format($map['pct_total'] ?? 0, 1) }}">
-                            <span class="w-2 h-2 rounded-full flex-shrink-0 {{ $map['dot_class'] ?? 'bg-rose-400' }}"></span>
-                            <span>{{ $map['name'] }}</span>
-                            <span class="text-slate-500 tabular-nums">({{ $map['games_count'] ?? 0 }})</span>
-                        </button>
-                    @endforeach
+                <div class="space-y-1.5">
+                    <div class="relative h-2 flex items-center">
+                        <div class="w-full h-1 rounded-full bg-white/[0.08] overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-sky-400/75 to-rose-500"
+                                 style="width: {{ $avgScalePct }}%;"></div>
+                        </div>
+                        <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#F43F5E] border border-white shadow-[0_0_8px_rgba(244,63,94,0.9)]"
+                              style="left: {{ $avgScalePct }}%;"></span>
+                    </div>
+                    <div class="flex items-center justify-between text-[9px] font-bold text-slate-400 tabular-nums">
+                        <span data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</span>
+                        <span>&ndash;</span>
+                        <span data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- KOLOM 2: RATA-RATA DURASI MATCH + RANGE TIMELINE SCALE -->
-        <div class="py-6 lg:px-7 flex flex-col justify-between gap-5 min-w-0">
-            <div>
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.16em] block mb-2">
-                    RATA-RATA DURASI MATCH
-                </span>
-                <div class="flex items-baseline gap-2">
-                    <span data-count-time="{{ $avgFormatted }}"
-                          class="text-4xl sm:text-[42px] font-black text-white tracking-tight tabular-nums leading-none">{{ $avgFormatted }}</span>
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">MENIT</span>
-                </div>
-            </div>
-
-            <div class="space-y-2">
-                <div class="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
-                    <span>Range Timeline Scale</span>
-                    <span class="text-rose-400 font-bold tabular-nums">Avg {{ $avgFormatted }}</span>
-                </div>
-
-                <!-- Horizontal Range Scale with Proportional Glowing Marker -->
-                <div class="relative h-6 flex items-center">
-                    <div class="w-full h-1.5 rounded-full bg-white/[0.08] relative overflow-hidden">
-                        <div class="h-full rounded-full bg-gradient-to-r from-sky-400/70 via-rose-500 to-rose-400"
-                             style="width: {{ $avgScalePct }}%;"></div>
-                    </div>
-                    <!-- Proportional Glowing Marker -->
-                    <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none"
-                         style="left: {{ $avgScalePct }}%;">
-                        <span class="block w-3.5 h-3.5 rounded-full bg-[#F43F5E] border-2 border-white shadow-[0_0_16px_rgba(244,63,94,0.95)]"></span>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 tabular-nums">
-                    <span>Fastest: <strong class="text-slate-200" data-count-time="{{ $fastestFormatted }}">{{ $fastestFormatted }}</strong></span>
-                    <span>Longest: <strong class="text-slate-200" data-count-time="{{ $longestFormatted }}">{{ $longestFormatted }}</strong></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- KOLOM 3: MAP FACTION BIAS (SVG INTERACTIVE ARC / DONUT) -->
-        @php
-            $blueWinLabel = number_format($bluePct, 1) . '%';
-            $redWinLabel = number_format($redPct, 1) . '%';
-            $defaultFocusSide = $bluePct >= $redPct ? 'blue' : 'red';
-            $defaultFocusPct = $defaultFocusSide === 'blue' ? $blueWinLabel : $redWinLabel;
-            $defaultFocusWins = $defaultFocusSide === 'blue' ? $blueCount : $redCount;
-            $defaultFocusText = $defaultFocusSide === 'blue' ? 'BLUE SIDE' : 'RED SIDE';
-
-            // Semi-circle Arc geometry (r=74, circumference=464.96, half=232.48)
-            $arcRadius = 74;
-            $halfArc = M_PI * $arcRadius;
-            $arcGap = 6;
-            $usableHalfArc = max(1, $halfArc - $arcGap);
-            $arcBlueLen = round(($bluePct / 100) * $usableHalfArc, 2);
-            $arcRedLen = round(($redPct / 100) * $usableHalfArc, 2);
-
-            // Full Donut geometry (r=54, circumference=339.29)
-            $donutRadius = 54;
-            $fullCirc = 2 * M_PI * $donutRadius;
-            $donutGap = 8;
-            $usableDonut = max(1, $fullCirc - ($donutGap * 2));
-            $donutBlueLen = round(($bluePct / 100) * $usableDonut, 2);
-            $donutRedLen = round(($redPct / 100) * $usableDonut, 2);
-        @endphp
-        <div class="py-6 lg:pl-7 flex flex-col justify-between gap-3 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.16em]">
-                    MAP FACTION BIAS
-                </span>
-
-                <!-- Arc / Donut Mode Toggle -->
-                <div class="inline-flex items-center rounded-full bg-white/[0.05] border border-white/10 p-0.5 text-[10px] font-bold">
-                    <button type="button"
-                            data-gauge-mode="arc"
-                            class="gauge-mode-btn px-2.5 py-0.5 rounded-full bg-white/15 text-white transition-colors cursor-pointer">
-                        Arc
-                    </button>
-                    <button type="button"
-                            data-gauge-mode="donut"
-                            class="gauge-mode-btn px-2.5 py-0.5 rounded-full text-slate-400 hover:text-white transition-colors cursor-pointer">
-                        Donut
-                    </button>
-                </div>
-            </div>
-
+        <!-- 4. Kartu Map Faction Bias (Grafik Arc di Kiri + Blue vs Red di Kanan) -->
+        <div data-bento-card class="bento-surface rounded-2xl p-4">
             <div class="flex items-center justify-between gap-4">
-                <!-- Interactive SVG Gauge -->
-                <div id="factionGaugeStage" class="relative w-[176px] h-[112px] flex items-center justify-center flex-shrink-0">
-                    <!-- Arc Mode SVG -->
-                    <svg id="factionArcSvg" viewBox="0 0 180 105" class="w-full h-full overflow-visible">
-                        <path d="M 16 90 A 74 74 0 0 1 164 90"
-                              fill="none"
-                              stroke="rgba(255,255,255,0.08)"
-                              stroke-width="12"
-                              stroke-linecap="round" />
-                        <!-- Blue Segment -->
-                        <path d="M 16 90 A 74 74 0 0 1 164 90"
-                              fill="none"
-                              stroke="#38BDF8"
-                              stroke-width="12"
-                              stroke-linecap="round"
-                              stroke-dasharray="{{ $arcBlueLen }} {{ round($halfArc + 20, 2) }}"
+                <!-- Kiri: Arc Semi-Circle SVG -->
+                <div class="relative w-[132px] h-[78px] flex-shrink-0 flex items-end justify-center">
+                    <svg viewBox="0 0 140 80" class="w-full h-full overflow-visible">
+                        <path d="M 14 70 A 56 56 0 0 1 126 70"
+                              fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M 14 70 A 56 56 0 0 1 126 70"
+                              fill="none" stroke="#38BDF8" stroke-width="11" stroke-linecap="round"
+                              stroke-dasharray="{{ $mobBlueLen }} {{ round($mobHalfArc + 18, 2) }}"
                               stroke-dashoffset="0"
-                              class="faction-svg-seg text-sky-400"
-                              data-side="blue" />
-                        <!-- Red Segment -->
-                        <path d="M 16 90 A 74 74 0 0 1 164 90"
-                              fill="none"
-                              stroke="#F43F5E"
-                              stroke-width="12"
-                              stroke-linecap="round"
-                              stroke-dasharray="{{ $arcRedLen }} {{ round($halfArc + 20, 2) }}"
-                              stroke-dashoffset="-{{ round($arcBlueLen + $arcGap, 2) }}"
-                              class="faction-svg-seg text-rose-500"
-                              data-side="red" />
+                              class="faction-arc-seg text-sky-400"
+                              data-gauge-group="mobile" data-side="blue"/>
+                        <path d="M 14 70 A 56 56 0 0 1 126 70"
+                              fill="none" stroke="#F43F5E" stroke-width="11" stroke-linecap="round"
+                              stroke-dasharray="{{ $mobRedLen }} {{ round($mobHalfArc + 18, 2) }}"
+                              stroke-dashoffset="-{{ round($mobBlueLen + $mobArcGap, 2) }}"
+                              class="faction-arc-seg text-rose-500"
+                              data-gauge-group="mobile" data-side="red"/>
                     </svg>
-
-                    <!-- Donut Mode SVG -->
-                    <svg id="factionDonutSvg" viewBox="0 0 140 140" class="hidden w-[112px] h-[112px] -rotate-90 overflow-visible">
-                        <circle cx="70" cy="70" r="{{ $donutRadius }}"
-                                fill="none"
-                                stroke="rgba(255,255,255,0.08)"
-                                stroke-width="12" />
-                        <circle cx="70" cy="70" r="{{ $donutRadius }}"
-                                fill="none"
-                                stroke="#38BDF8"
-                                stroke-width="12"
-                                stroke-linecap="round"
-                                stroke-dasharray="{{ $donutBlueLen }} {{ round($fullCirc, 2) }}"
-                                stroke-dashoffset="0"
-                                class="faction-svg-seg text-sky-400"
-                                data-side="blue" />
-                        <circle cx="70" cy="70" r="{{ $donutRadius }}"
-                                fill="none"
-                                stroke="#F43F5E"
-                                stroke-width="12"
-                                stroke-linecap="round"
-                                stroke-dasharray="{{ $donutRedLen }} {{ round($fullCirc, 2) }}"
-                                stroke-dashoffset="-{{ round($donutBlueLen + $donutGap, 2) }}"
-                                class="faction-svg-seg text-rose-500"
-                                data-side="red" />
-                    </svg>
-
-                    <!-- Dynamic Center Readout -->
-                    <div id="factionCenterReadout"
-                         class="pointer-events-none absolute inset-x-0 bottom-2 flex flex-col items-center justify-center text-center transition-all duration-150">
-                        <span id="factionCenterPct" class="text-xl font-black text-white tabular-nums leading-none">{{ $defaultFocusPct }}</span>
-                        <span id="factionCenterMeta" class="text-[9.5px] font-extrabold uppercase tracking-wider text-sky-400 mt-1 tabular-nums">
-                            {{ $defaultFocusText }} &middot; {{ $defaultFocusWins }} W
-                        </span>
+                    <div class="pointer-events-none absolute inset-x-0 bottom-1 text-center leading-none">
+                        <span class="faction-readout-pct text-base font-black text-white tabular-nums"
+                              data-gauge-group="mobile"
+                              data-count-pct="{{ number_format($defaultFocusSide === 'blue' ? $bluePct : $redPct, 1, '.', '') }}">{{ $defaultFocusPct }}</span>
+                        <span class="faction-readout-label block text-[8.5px] font-extrabold uppercase tracking-wider {{ $defaultFocusSide === 'blue' ? 'text-sky-400' : 'text-rose-400' }} mt-0.5"
+                              data-gauge-group="mobile">{{ $defaultFocusText }} &middot; {{ $defaultFocusWins }}W</span>
                     </div>
                 </div>
 
-                <!-- Interactive Side Breakdown Labels -->
-                <div class="flex-1 min-w-0 space-y-2.5">
+                <!-- Kanan: Rincian Blue Side vs Red Side -->
+                <div class="flex-1 min-w-0 space-y-2">
+                    <span class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400 block">
+                        Map Faction Bias
+                    </span>
                     <button type="button"
-                            class="faction-side-trigger w-full text-left flex items-center justify-between gap-2 py-1 border-b border-white/[0.06] cursor-pointer group"
-                            data-side="blue">
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 group-hover:text-sky-300">
-                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-                            <span>Blue Side</span>
+                            class="faction-side-btn w-full flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.07] text-left cursor-pointer"
+                            data-gauge-group="mobile" data-side="blue">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>Blue Side
                         </span>
                         <span class="text-xs font-black text-white tabular-nums">
-                            {{ $blueWinLabel }} <span class="text-[10px] font-semibold text-slate-400">({{ $blueCount }}W)</span>
+                            <span data-count-pct="{{ number_format($bluePct, 1, '.', '') }}">{{ $blueWinLabel }}</span>
+                            <span class="text-[10px] font-semibold text-slate-400">(<span data-count-int="{{ $blueCount }}">{{ $blueCount }}</span>W)</span>
                         </span>
                     </button>
-
                     <button type="button"
-                            class="faction-side-trigger w-full text-left flex items-center justify-between gap-2 py-1 cursor-pointer group"
-                            data-side="red">
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 group-hover:text-rose-300">
-                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            <span>Red Side</span>
+                            class="faction-side-btn w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+                            data-gauge-group="mobile" data-side="red">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>Red Side
                         </span>
                         <span class="text-xs font-black text-white tabular-nums">
-                            {{ $redWinLabel }} <span class="text-[10px] font-semibold text-slate-400">({{ $redCount }}W)</span>
+                            <span data-count-pct="{{ number_format($redPct, 1, '.', '') }}">{{ $redWinLabel }}</span>
+                            <span class="text-[10px] font-semibold text-slate-400">(<span data-count-int="{{ $redCount }}">{{ $redCount }}</span>W)</span>
                         </span>
                     </button>
                 </div>
             </div>
         </div>
 
-    </section>
-
-    <!-- 3. SECTION UTAMA BAWAH (12 KOLOM: KIRI 8 TOP 5 META TURNAMEN, KANAN 4 MAP) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 border-b border-white/[0.08]">
-
-        <!-- KIRI (lg:col-span-8): GRAFIK BATANG "TOP 5 META TURNAMEN" -->
-        <div class="lg:col-span-8 lg:pr-8 py-7 flex flex-col justify-between min-w-0">
-            <div>
-                <!-- Header & Interactive Toolbar -->
-                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 pb-5 border-b border-white/[0.08]">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                        <h2 data-gsap-words="scroll" class="text-xs sm:text-sm font-black text-white uppercase tracking-[0.14em]">
-                            TOP 5 META TURNAMEN
-                        </h2>
-                    </div>
-
-                    <div class="flex items-center justify-between sm:justify-end gap-2.5 flex-wrap">
-                        <!-- Mode Tabs -->
-                        <div id="metaModeTabs"
-                             class="inline-flex items-center rounded-xl bg-white/[0.04] border border-white/[0.09] p-1 gap-0.5 flex-wrap">
-                            <button type="button" data-chart-mode="side-by-side"
-                                    class="meta-mode-tab px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#9F1239] text-white transition-colors cursor-pointer">
-                                Side-by-Side
-                            </button>
-                            <button type="button" data-chart-mode="banned"
-                                    class="meta-mode-tab px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-colors cursor-pointer">
-                                Most Banned
-                            </button>
-                            <button type="button" data-chart-mode="picked"
-                                    class="meta-mode-tab px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-colors cursor-pointer">
-                                Most Picked
-                            </button>
-                            <button type="button" data-chart-mode="winrate"
-                                    class="meta-mode-tab px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-colors cursor-pointer">
-                                Win Rate
-                            </button>
-                        </div>
-
-                        <!-- Orientation Toggle -->
-                        <div id="metaOrientToggle"
-                             class="inline-flex items-center rounded-xl bg-white/[0.04] border border-white/[0.09] p-1 gap-0.5">
-                            <button type="button" data-chart-orient="vertical"
-                                    class="meta-orient-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/15 text-white transition-colors cursor-pointer">
-                                Vertikal
-                            </button>
-                            <button type="button" data-chart-orient="horizontal"
-                                    class="meta-orient-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-colors cursor-pointer">
-                                Horizontal
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Dynamic Chart Stage -->
-                <div id="metaChartStage" class="pt-6 min-h-[300px]"></div>
+        <!-- 5. Kartu Top 5 Meta (1 Baris Tab Filter + Batang Kapsul Ber-Track) -->
+        <div data-bento-card class="bento-surface rounded-2xl p-4 pb-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                <h2 class="text-xs font-black text-white uppercase tracking-[0.12em]">Top 5 Meta</h2>
+                <span class="text-[10px] font-bold text-slate-400">Tap batang</span>
             </div>
 
-            <!-- 100% Dynamic Footer -->
-            <div class="border-t border-white/[0.08] pt-4 mt-6 flex justify-between items-center text-[11px] font-bold uppercase tracking-wider text-slate-400 flex-wrap gap-2">
+            <!-- 1 Row Tab Filter -->
+            <div class="grid grid-cols-3 gap-1.5 mt-3 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <button type="button" data-mobile-tab="banned"
+                        class="mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold bg-[#9F1239] text-white transition-colors cursor-pointer">
+                    Most Banned
+                </button>
+                <button type="button" data-mobile-tab="picked"
+                        class="mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold text-slate-400 transition-colors cursor-pointer">
+                    Most Picked
+                </button>
+                <button type="button" data-mobile-tab="winrate"
+                        class="mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold text-slate-400 transition-colors cursor-pointer">
+                    Win Rate
+                </button>
+            </div>
+
+            <div id="mobileBarStage" class="pt-4 pb-2"></div>
+
+            <div class="pt-3 mt-3 border-t border-white/[0.07] flex items-center justify-between gap-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
                 <span class="tabular-nums">
-                    Menampilkan <strong id="metaVisibleHeroCount" class="text-white">{{ $initialUniqueTopCount }}</strong> dari <strong class="text-white">{{ $totalHeroCount }}</strong> hero
+                    Menampilkan <strong id="mobileMetaVisibleCount" class="text-white">5</strong> dari <strong class="text-white" data-count-int="{{ $totalHeroCount }}">{{ $totalHeroCount }}</strong> hero
                 </span>
-                <a href="{{ route('hero.statistics') }}"
-                   class="text-rose-400 hover:text-rose-300 font-extrabold inline-flex items-center gap-1.5 transition-colors">
-                    <span>Lihat Statistik Seluruh Hero</span>
+                <a href="{{ route('hero.statistics') }}" class="text-rose-400 font-extrabold inline-flex items-center gap-1">
+                    <span>Seluruh Hero</span>
                     <span>&rarr;</span>
                 </a>
             </div>
         </div>
 
-        <!-- KANAN (lg:col-span-4): PANEL "MAP" BERSIH TANPA ELEMEN REDUNDAN -->
-        <div class="lg:col-span-4 lg:pl-8 border-t lg:border-t-0 lg:border-l border-white/[0.08] py-7 min-w-0">
-            <div class="pb-4 border-b border-white/[0.08] flex items-center gap-2.5">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                <h2 data-gsap-words="scroll" class="text-xs sm:text-sm font-black text-white uppercase tracking-[0.14em]">
-                    MAP
-                </h2>
+        <!-- 6. Kartu MAP (4 Map Bersih tanpa AKTIF & tanpa baris meta) -->
+        <div data-bento-card class="bento-surface rounded-2xl p-4">
+            <div class="pb-3 border-b border-white/[0.08] flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
+                <h2 class="text-xs font-black text-white uppercase tracking-[0.14em]">MAP</h2>
             </div>
 
-            <div class="divide-y divide-white/[0.07]">
+            <div class="divide-y divide-white/[0.07] pt-1">
                 @foreach($mapVariants as $map)
-                    <div class="py-4 flex items-start gap-3.5 hover:bg-white/[0.025] -mx-2 px-2 rounded-lg transition-colors">
+                    <div class="py-3 flex items-start gap-3">
                         <img src="{{ $map['image'] }}"
                              alt="{{ $map['name'] }}"
-                             class="w-12 h-12 rounded-xl object-cover border border-white/10 flex-shrink-0 mt-0.5"
+                             class="w-11 h-11 rounded-xl object-cover border border-white/10 flex-shrink-0"
                              onerror="this.onerror=null; this.src='/images/maps/healing_turtle.webp';">
                         <div class="min-w-0 flex-1">
-                            <h3 class="text-sm font-extrabold text-white tracking-tight">
+                            <h3 class="text-xs font-extrabold text-white tracking-tight">
                                 {{ $map['name'] }}
                             </h3>
-                            <p class="text-xs text-slate-400 font-medium leading-relaxed mt-1 line-clamp-2">
+                            <p class="text-[11px] text-slate-400 font-medium leading-snug mt-0.5">
                                 {{ $map['desc'] }}
                             </p>
                         </div>
@@ -499,35 +732,31 @@
             </div>
         </div>
 
-    </section>
+    </div>
 
-    <!-- 4. ADMIN ACCESS STRIP (OPEN HAIRLINE, PRESERVES LOGIN & REQUEST MODAL) -->
-    <section class="py-6 border-b border-white/[0.08] flex items-center justify-between flex-wrap gap-4">
+    <!-- =================================================================== -->
+    <!-- ADMIN CALLOUT STRIP (PRESERVES ACCESS REQUEST MODAL & LOGIN)        -->
+    <!-- =================================================================== -->
+    <section data-bento-card
+             class="bento-surface rounded-2xl px-4 py-3.5 sm:px-5 flex items-center justify-between flex-wrap gap-3">
         <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-400/25 text-rose-400 flex items-center justify-center flex-shrink-0">
+            <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-400/25 text-rose-400 flex items-center justify-center flex-shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
             </div>
-            <h3 class="text-xs sm:text-sm font-bold text-slate-200">
+            <span class="text-xs font-bold text-slate-200">
                 Ingin bergabung menjadi admin?
-            </h3>
+            </span>
         </div>
 
-        <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="openRequestAccessModal()"
-                    class="bg-[#9F1239] hover:bg-[#BE123C] text-white text-xs font-bold py-2.5 px-4 rounded-xl inline-flex items-center gap-2 transition-colors uppercase tracking-wider cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                </svg>
+                    class="bg-[#9F1239] hover:bg-[#BE123C] text-white text-[11px] font-bold py-2 px-3.5 rounded-xl inline-flex items-center gap-1.5 transition-colors uppercase tracking-wider cursor-pointer">
                 <span>REQUEST AKSES ADMIN</span>
             </button>
-
             <a href="{{ route('login') }}"
-               class="bg-white/[0.05] hover:bg-white/[0.10] text-slate-200 border border-white/10 text-xs font-bold py-2.5 px-4 rounded-xl inline-flex items-center gap-1.5 transition-colors uppercase tracking-wider">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                </svg>
+               class="bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 border border-white/10 text-[11px] font-bold py-2 px-3.5 rounded-xl inline-flex items-center gap-1.5 transition-colors uppercase tracking-wider">
                 <span>LOGIN LANGSUNG</span>
             </a>
         </div>
@@ -535,10 +764,10 @@
 
 </div>
 
-<!-- FLOATING iOS LIQUID GLASS TOOLTIP FOR BAR CHART -->
+<!-- FLOATING iOS LIQUID GLASS TOOLTIP -->
 <div id="metaChartTooltip"
      role="tooltip"
-     class="fixed z-[90] opacity-0 scale-95 w-60 rounded-2xl p-3.5 hidden">
+     class="fixed z-[90] opacity-0 scale-95 w-56 rounded-2xl p-3.5 hidden">
     <div class="flex items-center gap-2.5 pb-2.5 border-b border-white/10">
         <img id="tooltipHeroImg" src="" alt="" class="w-9 h-9 rounded-full object-cover border border-white/20 flex-shrink-0">
         <div class="min-w-0">
@@ -686,10 +915,10 @@
     document.addEventListener('DOMContentLoaded', () => {
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // 1. Segmented Map Proportion Bar Hover / Tap
+        // 1. Segmented Map Proportion Hover / Tap
         const segPieces = Array.from(document.querySelectorAll('.map-seg-piece'));
         const segLegends = Array.from(document.querySelectorAll('.map-seg-legend'));
-        const readoutEl = document.getElementById('mapProportionReadout');
+        const readoutEl = document.querySelector('.map-prop-readout');
 
         const highlightMapSeg = (targetIdx) => {
             if (targetIdx === null) {
@@ -714,88 +943,53 @@
             el.addEventListener('click', () => highlightMapSeg(idx));
         });
 
-        // 2. Interactive SVG Map Faction Bias (Arc / Donut + Hover Readout)
-        const gaugeModeBtns = Array.from(document.querySelectorAll('.gauge-mode-btn'));
-        const arcSvg = document.getElementById('factionArcSvg');
-        const donutSvg = document.getElementById('factionDonutSvg');
-        const centerReadout = document.getElementById('factionCenterReadout');
-        const centerPct = document.getElementById('factionCenterPct');
-        const centerMeta = document.getElementById('factionCenterMeta');
-        const svgSegments = Array.from(document.querySelectorAll('.faction-svg-seg'));
-        const sideTriggers = Array.from(document.querySelectorAll('.faction-side-trigger'));
-
+        // 2. Interactive Arc SVG Gauge (Desktop & Mobile)
         const factionStats = {
-            blue: {
-                pct: @json($blueWinLabel),
-                wins: @json($blueCount),
-                label: 'BLUE SIDE',
-                colorClass: 'text-sky-400',
-            },
-            red: {
-                pct: @json($redWinLabel),
-                wins: @json($redCount),
-                label: 'RED SIDE',
-                colorClass: 'text-rose-400',
-            },
+            blue: { pct: @json($blueWinLabel), wins: @json($blueCount), shortLabel: 'BLUE', colorClass: 'text-sky-400' },
+            red:  { pct: @json($redWinLabel),  wins: @json($redCount),  shortLabel: 'RED',  colorClass: 'text-rose-400' },
         };
         const defaultFactionSide = @json($defaultFocusSide);
 
-        const setFactionFocus = (side) => {
+        const setFactionGroupFocus = (group, side) => {
             const target = side || defaultFactionSide;
             const info = factionStats[target];
-            if (centerPct && centerMeta && info) {
-                centerPct.textContent = info.pct;
-                centerMeta.textContent = info.label + ' · ' + info.wins + ' W';
-                centerMeta.className = 'text-[9.5px] font-extrabold uppercase tracking-wider mt-1 tabular-nums ' + info.colorClass;
+            const pctEl = document.querySelector('.faction-readout-pct[data-gauge-group="' + group + '"]');
+            const lblEl = document.querySelector('.faction-readout-label[data-gauge-group="' + group + '"]');
+            if (pctEl && lblEl && info) {
+                pctEl.textContent = info.pct;
+                lblEl.textContent = (group === 'mobile' ? info.shortLabel + ' · ' + info.wins + 'W' : info.shortLabel + ' ' + info.wins + 'W');
+                lblEl.className = 'faction-readout-label block text-[8.5px] font-extrabold uppercase tracking-wider mt-0.5 ' + info.colorClass;
             }
-            svgSegments.forEach((seg) => {
+            const baseStroke = group === 'mobile' ? '11' : '9';
+            const activeStroke = group === 'mobile' ? '14' : '12';
+            const dimStroke = group === 'mobile' ? '9' : '7.5';
+            document.querySelectorAll('.faction-arc-seg[data-gauge-group="' + group + '"]').forEach((seg) => {
                 if (!side) {
                     seg.classList.remove('is-dimmed', 'is-active');
-                    seg.setAttribute('stroke-width', '12');
+                    seg.setAttribute('stroke-width', baseStroke);
                 } else {
                     const active = seg.dataset.side === side;
                     seg.classList.toggle('is-dimmed', !active);
                     seg.classList.toggle('is-active', active);
-                    seg.setAttribute('stroke-width', active ? '15' : '10');
+                    seg.setAttribute('stroke-width', active ? activeStroke : dimStroke);
                 }
             });
         };
 
-        gaugeModeBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const mode = btn.dataset.gaugeMode;
-                gaugeModeBtns.forEach((b) => {
-                    const isSel = b.dataset.gaugeMode === mode;
-                    b.className = 'gauge-mode-btn px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ' +
-                        (isSel ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white');
-                });
-                if (arcSvg && donutSvg && centerReadout) {
-                    const isDonut = mode === 'donut';
-                    arcSvg.classList.toggle('hidden', isDonut);
-                    donutSvg.classList.toggle('hidden', !isDonut);
-                    centerReadout.classList.toggle('bottom-2', !isDonut);
-                    centerReadout.classList.toggle('inset-y-0', isDonut);
-                }
-            });
-        });
-
-        [...svgSegments, ...sideTriggers].forEach((el) => {
+        document.querySelectorAll('.faction-arc-seg, .faction-side-btn').forEach((el) => {
+            const group = el.dataset.gaugeGroup;
             const side = el.dataset.side;
-            el.addEventListener('mouseenter', () => setFactionFocus(side));
-            el.addEventListener('mouseleave', () => setFactionFocus(null));
-            el.addEventListener('click', () => setFactionFocus(side));
+            el.addEventListener('mouseenter', () => setFactionGroupFocus(group, side));
+            el.addEventListener('mouseleave', () => setFactionGroupFocus(group, null));
+            el.addEventListener('click', () => setFactionGroupFocus(group, side));
         });
 
-        // 3. TOP 5 META TURNAMEN Interactive Bar Charts + Liquid Glass Tooltip
+        // 3. Slim Capsule Vertical Bar Charts + Liquid Glass Tooltip
         const chartDatasets = {
-            banned: @json($topBannedHeroes),
-            picked: @json($topPickedHeroes),
+            banned:  @json($topBannedHeroes),
+            picked:  @json($topPickedHeroes),
             winrate: @json($topWinRateHeroes),
         };
-        const chartStage = document.getElementById('metaChartStage');
-        const visibleCountEl = document.getElementById('metaVisibleHeroCount');
-        const modeButtons = Array.from(document.querySelectorAll('.meta-mode-tab'));
-        const orientButtons = Array.from(document.querySelectorAll('.meta-orient-btn'));
 
         const tooltip = document.getElementById('metaChartTooltip');
         const ttImg = document.getElementById('tooltipHeroImg');
@@ -804,10 +998,7 @@
         const ttBan = document.getElementById('tooltipBanRate');
         const ttPick = document.getElementById('tooltipPickRate');
         const ttWin = document.getElementById('tooltipWinRate');
-
-        let activeMode = 'side-by-side';
-        let activeOrient = 'vertical';
-        let activePinnedEl = null;
+        let activePinnedBar = null;
 
         const showHeroTooltip = (hero, anchorX, anchorY) => {
             if (!tooltip) return;
@@ -824,13 +1015,10 @@
             ttWin.textContent = hero.win_rate || '0.0%';
 
             tooltip.classList.remove('hidden');
-            const ttWidth = 240;
-            const ttHeight = 132;
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
-            const left = Math.min(vw - ttWidth - 12, Math.max(12, anchorX + 14));
-            const top = Math.min(vh - ttHeight - 12, Math.max(12, anchorY - ttHeight - 10));
-
+            const ttW = 224;
+            const ttH = 128;
+            const left = Math.min(window.innerWidth - ttW - 12, Math.max(12, anchorX + 12));
+            const top = Math.min(window.innerHeight - ttH - 12, Math.max(12, anchorY - ttH - 10));
             tooltip.style.left = left + 'px';
             tooltip.style.top = top + 'px';
             requestAnimationFrame(() => tooltip.classList.add('is-visible'));
@@ -840,322 +1028,182 @@
             if (!tooltip) return;
             tooltip.classList.remove('is-visible');
             tooltip.classList.add('hidden');
-            if (activePinnedEl) {
-                activePinnedEl.classList.remove('is-active');
-                activePinnedEl = null;
+            if (activePinnedBar) {
+                activePinnedBar.classList.remove('is-active');
+                activePinnedBar = null;
             }
         };
 
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.meta-bar-col') && !e.target.closest('.meta-bar-row')) {
-                hideHeroTooltip();
-            }
+            if (!e.target.closest('.capsule-bar-col')) hideHeroTooltip();
         });
 
-        const attachBarTooltipEvents = (el, hero) => {
+        const attachBarTooltip = (el, hero) => {
             el.addEventListener('mousemove', (e) => showHeroTooltip(hero, e.clientX, e.clientY));
             el.addEventListener('mouseleave', hideHeroTooltip);
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (activePinnedEl === el) {
+                if (activePinnedBar === el) {
                     hideHeroTooltip();
                     return;
                 }
-                if (activePinnedEl) activePinnedEl.classList.remove('is-active');
-                activePinnedEl = el;
+                if (activePinnedBar) activePinnedBar.classList.remove('is-active');
+                activePinnedBar = el;
                 el.classList.add('is-active');
                 const rect = el.getBoundingClientRect();
                 showHeroTooltip(hero, rect.left + (rect.width / 2), rect.top);
             });
         };
 
-        const buildChartPanel = (title, items, metricKey, barGradient, accentTextClass, compact = false) => {
-            const panel = document.createElement('div');
-            panel.className = 'min-w-0 flex flex-col justify-between';
+        const renderCapsuleChart = (container, items, metricKey, fillGradient, pctColorClass, trackHeightClass) => {
+            if (!container) return;
+            container.replaceChildren();
 
-            const heading = document.createElement('div');
-            heading.className = 'flex items-center justify-between mb-4 pb-2 border-b border-white/[0.06]';
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-5 gap-1.5 sm:gap-2 items-end';
 
-            const hLeft = document.createElement('span');
-            hLeft.className = 'text-[11px] font-black uppercase tracking-[0.14em] text-slate-200';
-            hLeft.textContent = title;
+            const maxVal = Math.max(20, ...items.map((h) => Number(h[metricKey] || 0)));
 
-            const hRight = document.createElement('span');
-            hRight.className = 'text-[10px] font-bold uppercase tracking-wider ' + accentTextClass;
-            hRight.textContent = metricKey === 'ban_num' ? 'Ban Rate' : (metricKey === 'pick_num' ? 'Pick Rate' : 'Win Rate');
+            items.forEach((hero, idx) => {
+                const rawVal = Number(hero[metricKey] || 0);
+                const pctH = Math.max(10, Math.min(100, (rawVal / maxVal) * 100));
 
-            heading.appendChild(hLeft);
-            heading.appendChild(hRight);
-            panel.appendChild(heading);
+                const col = document.createElement('div');
+                col.className = 'capsule-bar-col flex flex-col items-center text-center min-w-0 cursor-pointer';
+                attachBarTooltip(col, hero);
 
-            const maxVal = Math.max(20, ...items.map((item) => Number(item[metricKey] || 0)));
+                const pctLabel = document.createElement('span');
+                pctLabel.className = 'text-[9.5px] xl:text-[10px] font-black tabular-nums mb-1.5 ' + pctColorClass;
+                pctLabel.textContent = rawVal.toFixed(1) + '%';
 
-            if (activeOrient === 'vertical') {
-                const plot = document.createElement('div');
-                plot.className = 'relative pt-6';
+                const track = document.createElement('div');
+                track.className = 'w-2.5 sm:w-3 ' + trackHeightClass + ' rounded-full bg-white/[0.06] p-px flex items-end overflow-hidden';
 
-                // Subtle horizontal baseline gridlines
-                const gridWrap = document.createElement('div');
-                gridWrap.className = 'relative h-44 sm:h-48 grid grid-cols-5 gap-2 sm:gap-3 items-end border-b border-white/10 pb-0';
+                const fill = document.createElement('div');
+                fill.className = 'capsule-bar-fill w-full rounded-full';
+                fill.style.background = fillGradient;
+                fill.style.height = prefersReducedMotion ? (pctH.toFixed(1) + '%') : '0%';
 
-                items.forEach((hero, idx) => {
-                    const rawVal = Number(hero[metricKey] || 0);
-                    const pctHeight = Math.max(6, Math.min(100, (rawVal / maxVal) * 100));
+                track.appendChild(fill);
 
-                    const col = document.createElement('div');
-                    col.className = 'meta-bar-col h-full flex flex-col items-center justify-end group cursor-pointer';
-                    attachBarTooltipEvents(col, hero);
+                const avatar = document.createElement('img');
+                avatar.src = hero.portrait || '';
+                avatar.alt = hero.name || '';
+                avatar.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-white/15 mt-2 flex-shrink-0';
+                avatar.onerror = () => {
+                    avatar.onerror = null;
+                    avatar.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(hero.name || 'H') + '&background=700B1A&color=fff';
+                };
 
-                    const pctLabel = document.createElement('span');
-                    pctLabel.className = 'text-[10px] sm:text-[11px] font-black tabular-nums mb-1.5 ' + accentTextClass;
-                    pctLabel.textContent = rawVal.toFixed(1) + '%';
+                const nm = document.createElement('span');
+                nm.className = 'text-[9.5px] xl:text-[10px] font-bold text-slate-200 truncate w-full mt-1 leading-tight';
+                nm.textContent = hero.name || '';
 
-                    const barTrack = document.createElement('div');
-                    barTrack.className = 'w-full max-w-[34px] sm:max-w-[40px] flex-1 flex items-end justify-center';
+                col.appendChild(pctLabel);
+                col.appendChild(track);
+                col.appendChild(avatar);
+                col.appendChild(nm);
+                grid.appendChild(col);
 
-                    const bar = document.createElement('div');
-                    bar.className = 'meta-bar-fill-v w-full rounded-t-lg shadow-sm';
-                    bar.style.background = barGradient;
-                    bar.style.height = '0%';
-
-                    barTrack.appendChild(bar);
-                    col.appendChild(pctLabel);
-                    col.appendChild(barTrack);
-                    gridWrap.appendChild(col);
-
+                if (!prefersReducedMotion) {
                     requestAnimationFrame(() => {
-                        setTimeout(() => {
-                            bar.style.height = pctHeight.toFixed(1) + '%';
-                        }, idx * 45);
+                        window.setTimeout(() => {
+                            fill.style.height = pctH.toFixed(1) + '%';
+                        }, 90 + (idx * 55));
                     });
-                });
+                }
+            });
 
-                plot.appendChild(gridWrap);
-
-                // X-axis Hero Avatars & Names below baseline
-                const labelsRow = document.createElement('div');
-                labelsRow.className = 'grid grid-cols-5 gap-2 sm:gap-3 pt-3';
-                items.forEach((hero) => {
-                    const metaCol = document.createElement('div');
-                    metaCol.className = 'flex flex-col items-center text-center min-w-0 cursor-pointer';
-                    attachBarTooltipEvents(metaCol, hero);
-
-                    const avatar = document.createElement('img');
-                    avatar.src = hero.portrait || '';
-                    avatar.alt = hero.name || '';
-                    avatar.className = (compact ? 'w-7 h-7' : 'w-8 h-8 sm:w-9 sm:h-9') + ' rounded-full object-cover border border-white/15 mb-1.5 flex-shrink-0';
-                    avatar.onerror = () => {
-                        avatar.onerror = null;
-                        avatar.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(hero.name || 'H') + '&background=700B1A&color=fff';
-                    };
-
-                    const nm = document.createElement('span');
-                    nm.className = 'text-[10.5px] sm:text-[11px] font-extrabold text-white truncate w-full leading-tight';
-                    nm.textContent = hero.name || '';
-
-                    const rl = document.createElement('span');
-                    rl.className = 'text-[9px] font-bold uppercase tracking-wider text-slate-500 truncate w-full mt-0.5';
-                    rl.textContent = hero.role || '';
-
-                    metaCol.appendChild(avatar);
-                    metaCol.appendChild(nm);
-                    metaCol.appendChild(rl);
-                    labelsRow.appendChild(metaCol);
-                });
-
-                plot.appendChild(labelsRow);
-                panel.appendChild(plot);
-            } else {
-                const list = document.createElement('div');
-                list.className = 'space-y-3.5 pt-1';
-
-                items.forEach((hero, idx) => {
-                    const rawVal = Number(hero[metricKey] || 0);
-                    const pctWidth = Math.max(6, Math.min(100, (rawVal / maxVal) * 100));
-
-                    const row = document.createElement('div');
-                    row.className = 'meta-bar-row space-y-1.5 cursor-pointer group';
-                    attachBarTooltipEvents(row, hero);
-
-                    const top = document.createElement('div');
-                    top.className = 'flex items-center justify-between gap-2';
-
-                    const heroMeta = document.createElement('div');
-                    heroMeta.className = 'flex items-center gap-2.5 min-w-0';
-
-                    const avatar = document.createElement('img');
-                    avatar.src = hero.portrait || '';
-                    avatar.alt = hero.name || '';
-                    avatar.className = 'w-7 h-7 rounded-full object-cover border border-white/15 flex-shrink-0';
-                    avatar.onerror = () => {
-                        avatar.onerror = null;
-                        avatar.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(hero.name || 'H') + '&background=700B1A&color=fff';
-                    };
-
-                    const textWrap = document.createElement('div');
-                    textWrap.className = 'flex items-baseline gap-2 min-w-0';
-
-                    const nm = document.createElement('span');
-                    nm.className = 'text-xs font-extrabold text-white truncate';
-                    nm.textContent = hero.name || '';
-
-                    const rl = document.createElement('span');
-                    rl.className = 'text-[9.5px] font-bold uppercase tracking-wider text-slate-500 truncate';
-                    rl.textContent = hero.role || '';
-
-                    textWrap.appendChild(nm);
-                    textWrap.appendChild(rl);
-                    heroMeta.appendChild(avatar);
-                    heroMeta.appendChild(textWrap);
-
-                    const valSpan = document.createElement('span');
-                    valSpan.className = 'text-xs font-black tabular-nums flex-shrink-0 ' + accentTextClass;
-                    valSpan.textContent = rawVal.toFixed(1) + '%';
-
-                    top.appendChild(heroMeta);
-                    top.appendChild(valSpan);
-
-                    const track = document.createElement('div');
-                    track.className = 'w-full h-2.5 rounded-full bg-white/[0.06] overflow-hidden';
-
-                    const bar = document.createElement('div');
-                    bar.className = 'meta-bar-fill-h h-full rounded-full';
-                    bar.style.background = barGradient;
-                    bar.style.width = '0%';
-
-                    track.appendChild(bar);
-                    row.appendChild(top);
-                    row.appendChild(track);
-                    list.appendChild(row);
-
-                    requestAnimationFrame(() => {
-                        setTimeout(() => {
-                            bar.style.width = pctWidth.toFixed(1) + '%';
-                        }, idx * 45);
-                    });
-                });
-
-                panel.appendChild(list);
-            }
-
-            return panel;
+            container.appendChild(grid);
         };
 
-        const renderMetaCharts = () => {
-            if (!chartStage) return;
-            hideHeroTooltip();
-            chartStage.replaceChildren();
+        // Render all 3 Desktop Capsule Charts simultaneously
+        renderCapsuleChart(
+            document.getElementById('desktopBarBanned'),
+            chartDatasets.banned,
+            'ban_num',
+            'linear-gradient(180deg, #FB7185 0%, #F43F5E 55%, #9F1239 100%)',
+            'text-rose-400',
+            'h-36 xl:h-40'
+        );
+        renderCapsuleChart(
+            document.getElementById('desktopBarPicked'),
+            chartDatasets.picked,
+            'pick_num',
+            'linear-gradient(180deg, #7DD3FC 0%, #38BDF8 55%, #0284C7 100%)',
+            'text-sky-400',
+            'h-36 xl:h-40'
+        );
+        renderCapsuleChart(
+            document.getElementById('desktopBarWinrate'),
+            chartDatasets.winrate,
+            'win_num',
+            'linear-gradient(180deg, #6EE7B7 0%, #10B981 55%, #047857 100%)',
+            'text-emerald-400',
+            'h-36 xl:h-40'
+        );
 
-            let uniqueNames = new Set();
-
-            if (activeMode === 'side-by-side') {
-                const grid = document.createElement('div');
-                grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-7';
-
-                grid.appendChild(buildChartPanel(
-                    'Top 5 Most Banned',
-                    chartDatasets.banned,
-                    'ban_num',
-                    'linear-gradient(180deg, #FB7185 0%, #E11D48 100%)',
-                    'text-rose-400',
-                    true
-                ));
-                grid.appendChild(buildChartPanel(
-                    'Top 5 Most Picked',
-                    chartDatasets.picked,
-                    'pick_num',
-                    'linear-gradient(180deg, #38BDF8 0%, #6366F1 100%)',
-                    'text-sky-400',
-                    true
-                ));
-                chartStage.appendChild(grid);
-
-                [...chartDatasets.banned, ...chartDatasets.picked].forEach((h) => uniqueNames.add(h.name));
-            } else if (activeMode === 'banned') {
-                chartStage.appendChild(buildChartPanel(
-                    'Top 5 Most Banned',
-                    chartDatasets.banned,
-                    'ban_num',
-                    'linear-gradient(180deg, #FB7185 0%, #E11D48 100%)',
-                    'text-rose-400',
-                    false
-                ));
-                chartDatasets.banned.forEach((h) => uniqueNames.add(h.name));
-            } else if (activeMode === 'picked') {
-                chartStage.appendChild(buildChartPanel(
-                    'Top 5 Most Picked',
-                    chartDatasets.picked,
-                    'pick_num',
-                    'linear-gradient(180deg, #38BDF8 0%, #6366F1 100%)',
-                    'text-sky-400',
-                    false
-                ));
-                chartDatasets.picked.forEach((h) => uniqueNames.add(h.name));
-            } else {
-                chartStage.appendChild(buildChartPanel(
-                    'Top 5 Win Rate',
-                    chartDatasets.winrate,
-                    'win_num',
-                    'linear-gradient(180deg, #34D399 0%, #059669 100%)',
-                    'text-emerald-400',
-                    false
-                ));
-                chartDatasets.winrate.forEach((h) => uniqueNames.add(h.name));
-            }
-
-            if (visibleCountEl) {
-                visibleCountEl.textContent = String(uniqueNames.size);
-            }
+        // Mobile Tabbed Capsule Chart (Most Banned | Most Picked | Win Rate)
+        const mobileStage = document.getElementById('mobileBarStage');
+        const mobileVisibleEl = document.getElementById('mobileMetaVisibleCount');
+        const mobileTabs = Array.from(document.querySelectorAll('.mob-meta-tab'));
+        const mobileConfig = {
+            banned:  { key: 'ban_num',  grad: 'linear-gradient(180deg, #FB7185 0%, #F43F5E 100%)', cls: 'text-rose-400' },
+            picked:  { key: 'pick_num', grad: 'linear-gradient(180deg, #7DD3FC 0%, #38BDF8 100%)', cls: 'text-sky-400' },
+            winrate: { key: 'win_num',  grad: 'linear-gradient(180deg, #6EE7B7 0%, #10B981 100%)', cls: 'text-emerald-400' },
         };
 
-        modeButtons.forEach((btn) => {
+        const renderMobileTab = (tabKey) => {
+            const items = chartDatasets[tabKey] || [];
+            const cfg = mobileConfig[tabKey] || mobileConfig.banned;
+            renderCapsuleChart(mobileStage, items, cfg.key, cfg.grad, cfg.cls, 'h-32');
+            if (mobileVisibleEl) mobileVisibleEl.textContent = String(items.length);
+        };
+
+        mobileTabs.forEach((btn) => {
             btn.addEventListener('click', () => {
-                activeMode = btn.dataset.chartMode;
-                modeButtons.forEach((b) => {
-                    const active = b.dataset.chartMode === activeMode;
-                    b.className = 'meta-mode-tab px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ' +
-                        (active ? 'bg-[#9F1239] text-white' : 'text-slate-400 hover:text-white');
+                const mode = btn.dataset.mobileTab;
+                mobileTabs.forEach((b) => {
+                    const active = b.dataset.mobileTab === mode;
+                    b.className = 'mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold transition-colors cursor-pointer ' +
+                        (active ? 'bg-[#9F1239] text-white' : 'text-slate-400');
                 });
-                renderMetaCharts();
+                hideHeroTooltip();
+                renderMobileTab(mode);
             });
         });
-
-        orientButtons.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                activeOrient = btn.dataset.chartOrient;
-                orientButtons.forEach((b) => {
-                    const active = b.dataset.chartOrient === activeOrient;
-                    b.className = 'meta-orient-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ' +
-                        (active ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white');
-                });
-                renderMetaCharts();
-            });
-        });
-
-        renderMetaCharts();
+        renderMobileTab('banned');
 
         if (prefersReducedMotion) return;
 
-        // 4. Smooth Lenis + GSAP Word & Metric Entrance
-        if (typeof Lenis !== 'undefined') {
-            const lenis = new Lenis({
-                duration: 1.1,
-                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-                smoothWheel: true,
-                wheelMultiplier: 0.95,
-                touchMultiplier: 1.4,
-            });
-            window.__metaScoutLenis = lenis;
-            if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-                lenis.on('scroll', ScrollTrigger.update);
-                gsap.ticker.add((time) => lenis.raf(time * 1000));
-                gsap.ticker.lagSmoothing(0);
-            }
-        }
+        // 4. Staggered Entrance Animation for Bento Cards (on visible layout)
+        const isDesktopView = window.innerWidth >= 1024;
+        const bentoCards = Array.from(document.querySelectorAll('[data-bento-card]')).filter((el) => {
+            if (el.closest('#desktopBentoDashboard')) return isDesktopView;
+            if (el.closest('#mobileBentoDashboard')) return !isDesktopView;
+            return true;
+        });
 
-        if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-            gsap.registerPlugin(ScrollTrigger);
+        if (typeof gsap !== 'undefined') {
+            if (bentoCards.length) {
+                gsap.fromTo(
+                    bentoCards,
+                    { opacity: 0, y: 20, scale: 0.985 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        scale: 1,
+                        duration: 0.56,
+                        stagger: 0.068,
+                        ease: 'power3.out',
+                        clearProps: 'transform,opacity,willChange',
+                    }
+                );
+            }
+
+            // Word Reveal on Headings
             document.querySelectorAll('[data-gsap-words]').forEach((heading) => {
+                if (heading.offsetParent === null) return;
                 const words = [];
                 const walk = (node, parent) => {
                     if (node.nodeType === Node.TEXT_NODE) {
@@ -1183,34 +1231,76 @@
                 };
                 Array.from(heading.childNodes).forEach((c) => walk(c, heading));
                 if (!words.length) return;
-                gsap.set(words, { yPercent: 110, opacity: 0 });
-                const isHero = heading.dataset.gsapWords === 'hero';
-                gsap.to(words, {
-                    yPercent: 0,
-                    opacity: 1,
-                    duration: 0.65,
-                    stagger: 0.045,
-                    delay: isHero ? 0.05 : 0,
-                    ease: 'power3.out',
-                    clearProps: 'transform,willChange',
-                    ...(isHero ? {} : { scrollTrigger: { trigger: heading, start: 'top 88%', once: true } }),
-                });
+                gsap.fromTo(
+                    words,
+                    { yPercent: 110, opacity: 0 },
+                    { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.045, ease: 'power3.out', clearProps: 'transform,willChange' }
+                );
             });
         }
 
-        // Count-up KPI integers & durations cleanly
-        document.querySelectorAll('[data-count-int]').forEach((el) => {
+        // 5. Count-Up Animation (Integer, MM:SS Time, & Percentage)
+        const animateValue = (durationMs, delayMs, onStep) => {
+            window.setTimeout(() => {
+                const start = performance.now();
+                const tick = (now) => {
+                    const t = Math.min(1, (now - start) / durationMs);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    onStep(eased);
+                    if (t < 1) requestAnimationFrame(tick);
+                };
+                requestAnimationFrame(tick);
+            }, delayMs);
+        };
+
+        document.querySelectorAll('[data-count-int]').forEach((el, idx) => {
+            if (el.offsetParent === null) return;
             const target = parseInt(el.dataset.countInt, 10) || 0;
-            const start = performance.now();
-            const dur = 950;
-            const step = (now) => {
-                const t = Math.min(1, (now - start) / dur);
-                const ease = 1 - Math.pow(1 - t, 3);
-                el.textContent = String(Math.round(target * ease));
-                if (t < 1) requestAnimationFrame(step);
-            };
-            requestAnimationFrame(step);
+            el.textContent = '0';
+            animateValue(1100, 60 + (idx * 35), (p) => {
+                el.textContent = String(Math.round(target * p));
+            });
         });
+
+        document.querySelectorAll('[data-count-pct]').forEach((el, idx) => {
+            if (el.offsetParent === null) return;
+            const target = parseFloat(el.dataset.countPct) || 0;
+            el.textContent = '0.0%';
+            animateValue(1150, 90 + (idx * 45), (p) => {
+                el.textContent = (target * p).toFixed(1) + '%';
+            });
+        });
+
+        document.querySelectorAll('[data-count-time]').forEach((el, idx) => {
+            if (el.offsetParent === null) return;
+            const parts = String(el.dataset.countTime || '00:00').split(':');
+            const totalSec = ((parseInt(parts[0], 10) || 0) * 60) + (parseInt(parts[1], 10) || 0);
+            el.textContent = '00:00';
+            animateValue(1150, 80 + (idx * 40), (p) => {
+                const cur = Math.round(totalSec * p);
+                const mm = String(Math.floor(cur / 60)).padStart(2, '0');
+                const ss = String(cur % 60).padStart(2, '0');
+                el.textContent = mm + ':' + ss;
+            });
+        });
+
+        // 6. Lenis Smooth Scroll
+        if (typeof Lenis !== 'undefined') {
+            const lenis = new Lenis({
+                duration: 1.1,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smoothWheel: true,
+                wheelMultiplier: 0.95,
+                touchMultiplier: 1.4,
+            });
+            window.__metaScoutLenis = lenis;
+            if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+                gsap.registerPlugin(ScrollTrigger);
+                lenis.on('scroll', ScrollTrigger.update);
+                gsap.ticker.add((time) => lenis.raf(time * 1000));
+                gsap.ticker.lagSmoothing(0);
+            }
+        }
     });
 </script>
 @endpush
