@@ -419,22 +419,8 @@
             </div>
         </section>
 
-        <!-- 7. FOOTER DENGAN KREDIT ATRIBUSI RESMI LIQUIPEDIA -->
-        <footer class="border-t border-subtle pt-6 pb-2 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="w-2 h-2 rounded-full bg-maroon"></span>
-                <span>METASCOUT : LAND OF DAWN</span>
-                <span>•</span>
-                <span>ALL TIMESTAMPS IN UTC+7</span>
-            </div>
-            <div class="flex items-center">
-                <a href="https://liquipedia.net/mobilelegends" target="_blank" rel="noopener noreferrer" 
-                   class="inline-flex items-center gap-1.5 text-[#0A285F] hover:text-[#0072CE] transition font-extrabold">
-                    <img src="/images/liquipedia_logo.png" alt="Liquipedia Logo" class="w-3.5 h-3.5 object-contain">
-                    <span>DATA BERSUMBER DARI LIQUIPEDIA MLBB</span>
-                </a>
-            </div>
-        </footer>
+        <!-- 7. FOOTER MINIMALIS -->
+        <x-footer />
 
         </main>
     </div>
