@@ -20,7 +20,7 @@ RUN composer install \
 
 COPY . .
 RUN mkdir -p \
-        storage/framework/cache \
+        storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/views \
         bootstrap/cache \
@@ -40,7 +40,7 @@ ENV PORT=80 \
     APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    CACHE_STORE=database \
+    CACHE_STORE=file \
     SESSION_DRIVER=cookie \
     SESSION_SECURE_COOKIE=true \
     QUEUE_CONNECTION=sync
