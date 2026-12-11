@@ -6,6 +6,15 @@
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
 <style>
+    /* Ensure sticky positioning works cleanly across all ancestors without horizontal scrollbar */
+    html,
+    body,
+    main,
+    #landingFlowRoot,
+    #annualMapScrollTrack {
+        overflow-x: clip !important;
+    }
+
     .gsap-word-wrap {
         display: inline-block;
         overflow: hidden;
@@ -24,6 +33,25 @@
     #landingHeroSection.hero-intro-pending [data-gsap-hero-item],
     #landingHeroSection.hero-intro-pending #rough-draft-pick {
         opacity: 0;
+    }
+
+    /* Sticky Scroll Track + Stage for Annual Map Changes -> Circle Reveal */
+    .annual-map-track {
+        position: relative;
+        min-height: 185vh;
+    }
+    @media (min-width: 1024px) {
+        .annual-map-track {
+            min-height: 220vh;
+        }
+    }
+    .annual-map-sticky-stage {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-height: 600px;
+        overflow: hidden;
+        background-color: #0B0D13;
     }
 
     /* Giant Half-Circle Orbital Wheel (Right Edge) */
@@ -63,39 +91,63 @@
         will-change: transform;
     }
 
-    /* Slow Right-to-Left Marquee Ticker */
-    @keyframes landingMarqueeRtl {
-        0%   { transform: translate3d(0%, 0, 0); }
-        100% { transform: translate3d(-50%, 0, 0); }
+    /* Circle Reveal Overlay & Matching FAQ Surface (#F5F6F8) */
+    #mapCircleSweepLayer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 20;
+        background-color: #F5F6F8;
+        clip-path: circle(0% at 100% 50%);
+        will-change: clip-path;
     }
-    .landing-marquee-mask {
-        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
-        mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    #faqSection.faq-light-surface {
+        background-color: #F5F6F8 !important;
+        color: #18181B !important;
     }
-    .landing-marquee-track {
-        display: flex;
-        width: max-content;
-        animation: landingMarqueeRtl 42s linear infinite;
-        will-change: transform;
+    .faq-heading-ink {
+        color: #18181B !important;
     }
-    .landing-marquee-track:hover {
-        animation-play-state: paused;
+    .faq-rail-track-light {
+        background-color: #E2E5EC;
     }
-
-    /* FAQ Scroll-Progress Rail Dots & Smooth Accordion */
-    .faq-rail-dot {
+    .faq-rail-fill-crimson {
+        background: linear-gradient(180deg, #9F1239 0%, #700B1A 100%);
+    }
+    .faq-rail-dot-light {
         width: 11px;
         height: 11px;
         border-radius: 9999px;
-        background-color: #161A26;
-        border: 2px solid #353F5B;
+        background-color: #F5F6F8;
+        border: 2px solid #CBD5E1;
         transition: background-color 280ms ease, border-color 280ms ease, box-shadow 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .faq-rail-dot.is-dot-lit {
-        background-color: #FB7185;
-        border-color: #FFE4E6;
-        box-shadow: 0 0 14px rgba(251, 113, 133, 0.85);
-        transform: scale(1.22);
+    .faq-rail-dot-light.is-dot-lit {
+        background-color: #700B1A;
+        border-color: #9F1239;
+        box-shadow: 0 0 12px rgba(112, 11, 26, 0.40);
+        transform: scale(1.24);
+    }
+    .faq-row-light {
+        border-bottom: 1px solid #E2E5EC;
+    }
+    .faq-q-ink {
+        color: #18181B !important;
+        transition: color 200ms ease;
+    }
+    .faq-toggle-btn:hover .faq-q-ink {
+        color: #700B1A !important;
+    }
+    .faq-a-ink {
+        color: #52525B !important;
+    }
+    .faq-plus-light {
+        color: #71717A !important;
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+    }
+    .faq-item-row.is-open .faq-plus-light {
+        transform: rotate(45deg);
+        color: #700B1A !important;
     }
     .faq-answer-panel {
         display: grid;
@@ -110,32 +162,60 @@
     .faq-answer-inner {
         overflow: hidden;
     }
-    .faq-plus-icon {
-        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
-    }
-    .faq-item-row.is-open .faq-plus-icon {
-        transform: rotate(45deg);
-        color: #FB7185;
-    }
 
-    /* Expanding Circle Portal Transition Surface */
-    #mapCircleSweepLayer {
-        background: radial-gradient(circle at 100% 50%, rgba(159, 18, 57, 0.24) 0%, #121727 40%, #0E121E 100%);
-        will-change: clip-path;
+    /* Dual-Row Opposing Marquee Cards */
+    @keyframes reviewMarqueeLoop {
+        0%   { transform: translate3d(0%, 0, 0); }
+        100% { transform: translate3d(-50%, 0, 0); }
     }
-    #lowerLandingCanvas {
-        background: linear-gradient(180deg, #0E121E 0%, #111626 24%, #0B0D13 85%);
-        will-change: clip-path;
+    .review-marquee-mask {
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+        overflow: hidden;
+    }
+    .review-track-rtl {
+        display: flex;
+        width: max-content;
+        animation: reviewMarqueeLoop 38s linear infinite;
+        will-change: transform;
+    }
+    .review-track-ltr {
+        display: flex;
+        width: max-content;
+        animation: reviewMarqueeLoop 42s linear infinite reverse;
+        will-change: transform;
+    }
+    .review-marquee-mask:hover .review-track-rtl,
+    .review-marquee-mask:hover .review-track-ltr {
+        animation-play-state: paused;
+    }
+    .review-card-slate {
+        background-color: #131724 !important;
+        border: 1px solid #242C42 !important;
+    }
+    .review-card-crimson {
+        background-color: #1A1320 !important;
+        border: 1px solid #381C2C !important;
+    }
+    .review-card-quote {
+        color: #E5E7EB !important;
+    }
+    .review-card-author {
+        color: #FFFFFF !important;
+    }
+    .review-card-role {
+        color: #9CA3AF !important;
     }
 
     @media (prefers-reduced-motion: reduce) {
         #mapOrbitSpinner,
         .map-orbit-counter,
-        .landing-marquee-track {
+        .review-track-rtl,
+        .review-track-ltr {
             animation: none !important;
         }
-        #lowerLandingCanvas {
-            clip-path: none !important;
+        #mapCircleSweepLayer {
+            clip-path: circle(175% at 100% 50%) !important;
         }
     }
 
@@ -245,7 +325,7 @@
                     Simulator Draft DNA, Ringkasan Turnamen, dan Statistik Hero.
                 </h2>
                 <p data-gsap-text-line class="text-sm sm:text-base text-gray-400 font-medium leading-relaxed max-w-2xl">
-                    Dirancang bersih tanpa kotak berlebih — seluruh instrumen analisis pertandingan MPL ID tersaji langsung per bagian.
+                    Seluruh instrumen analisis draft dan turnamen MPL ID tersaji langsung tanpa kotak berlebih.
                 </p>
             </div>
 
@@ -289,7 +369,7 @@
         </div>
     </section>
 
-    <!-- 3. SECTION: ANNUAL MAP CHANGES (GIANT HALF-CIRCLE WHEEL AT RIGHT EDGE + 100% 50% CIRCLE REVEAL) -->
+    <!-- 3. SECTION: ANNUAL MAP CHANGES (STICKY STAGE + GIANT RIGHT HALF-CIRCLE + 100% 50% CIRCLE REVEAL TO FAQ) -->
     @php
         $orbGlowMap = [
             'flying cloud'    => 'border-sky-400/80 shadow-[0_0_30px_rgba(56,189,248,0.45)]',
@@ -298,32 +378,31 @@
             'golden turret'   => 'border-amber-400/85 shadow-[0_0_30px_rgba(251,191,36,0.50)]',
         ];
     @endphp
-    <div id="annualMapScrollTrack" class="relative lg:h-[185vh]" style="overflow-x: clip;">
-        <section id="annualMapSection" class="px-5 sm:px-6 md:px-10 py-14 lg:py-0 lg:sticky lg:top-0 lg:h-screen lg:min-h-[680px] relative overflow-hidden flex items-center rounded-2xl">
+    <div id="annualMapScrollTrack" class="annual-map-track" style="overflow-x: clip;">
+        <section id="annualMapSection" class="annual-map-sticky-stage px-5 sm:px-6 md:px-10 flex items-center rounded-t-2xl">
             <div class="w-full relative z-10 flex flex-col lg:block">
 
-                <!-- Left Column: Minimal Bold Typography (Zero Redundant Bullets / Zero Eyebrow) -->
-                <div class="max-w-[440px] space-y-5 relative z-20">
+                <!-- Left Column: Bold 2-Line Display Heading + Exact Description -->
+                <div class="max-w-[440px] space-y-5 relative z-10">
                     <h2 data-gsap-words="scroll" class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight uppercase leading-[0.95]">
                         ANNUAL MAP <br>CHANGES
                     </h2>
                     <p data-gsap-text-line class="text-sm sm:text-base text-gray-400 font-medium leading-relaxed">
-                        Empat map aktif patch ini. Beda mekanik, beda prioritas draft.
+                        Feature that brings diverse in-game battlefield effects to the default map
                     </p>
                 </div>
 
-                <!-- Mobile Right/Center Half-Circle Anchor Spacer -->
-                <div class="h-[340px] lg:hidden"></div>
+                <!-- Mobile Half-Circle Height Spacer -->
+                <div class="h-[310px] lg:hidden"></div>
             </div>
 
             <!-- Giant Right-Edge Half-Circle Orbit Wheel (Center fixed at right: 0, top: 50%) -->
             <div id="mapOrbitStage"
-                 class="pointer-events-none absolute right-0 top-[68%] lg:top-1/2 translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] lg:w-[min(740px,88vh)] lg:h-[min(740px,88vh)] flex items-center justify-center z-10">
-                <!-- Outer Giant Subtle Ring -->
+                 class="pointer-events-none absolute right-0 top-[70%] lg:top-1/2 translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] lg:w-[min(740px,88vh)] lg:h-[min(740px,88vh)] flex items-center justify-center z-10">
                 <div class="absolute inset-0 rounded-full border border-white/[0.08]"></div>
                 <div class="absolute inset-[11%] rounded-full border border-dashed border-white/15"></div>
 
-                <!-- Minimal Center Anchor Glow (No "ANNUAL 4 MAPS" text) -->
+                <!-- Minimal Center Ambient Glow (Visual Transition Origin) -->
                 <div id="mapOrbitCore"
                      class="w-[110px] h-[110px] lg:w-[220px] lg:h-[220px] rounded-full bg-[#131828]/85 border border-[#FB7185]/35 shadow-[0_0_90px_rgba(159,18,57,0.48)]"></div>
 
@@ -352,238 +431,275 @@
                 </div>
             </div>
 
-            <!-- Expanding Circle Reveal Wipe Layer (Originates strictly from 100% 50% center of right wheel) -->
-            <div id="mapCircleSweepLayer"
-                 aria-hidden="true"
-                 class="hidden lg:block absolute inset-0 z-30 pointer-events-none"
-                 style="clip-path: circle(0% at 100% 50%);">
-                <div class="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border border-[#FB7185]/35 shadow-[0_0_80px_rgba(225,29,72,0.35)]"></div>
-            </div>
+            <!-- Contrasting Circle Reveal Overlay (#F5F6F8 matches FAQ Section 100%, expands 0% -> 175% from 100% 50%) -->
+            <div id="mapCircleSweepLayer" aria-hidden="true"></div>
         </section>
     </div>
 
-    <!-- 4-7. LOWER LANDING CANVAS -->
-    <div id="lowerLandingPortalWrap" class="relative overflow-hidden">
-        <div id="lowerLandingCanvas" class="relative z-10">
+    <!-- 4. SECTION: FAQ (EXACT #F5F6F8 CONTINUATION FROM CIRCLE REVEAL + SCROLL PROGRESS RAIL DOTS) -->
+    @php
+        $faqItems = [
+            [
+                'q' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit?',
+                'a' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet.',
+            ],
+            [
+                'q' => 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua?',
+                'a' => 'Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa. Vestibulum lacinia arcu eget nulla.',
+            ],
+            [
+                'q' => 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris?',
+                'a' => 'Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Curabitur sodales ligula in libero. Sed dignissim lacinia nunc.',
+            ],
+            [
+                'q' => 'Duis aute irure dolor in reprehenderit in voluptate velit esse?',
+                'a' => 'Curabitur tortor. Pellentesque nibh. Aenean quam. In scelerisque sem at dolor. Maecenas mattis. Sed convallis tristique sem.',
+            ],
+            [
+                'q' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa?',
+                'a' => 'Proin ut ligula vel nunc egestas porttitor. Morbi lectus risus, iaculis vel, suscipit quis, luctus non, massa. Fusce ac turpis quis ligula lacinia aliquet.',
+            ],
+        ];
+    @endphp
+    <section id="faqSection" class="faq-light-surface px-5 sm:px-8 md:px-12 py-16 sm:py-24 rounded-b-3xl">
+        <div class="max-w-4xl">
+            <h2 data-gsap-words="scroll" class="faq-heading-ink text-2xl sm:text-4xl font-black tracking-tight uppercase mb-10">
+                FAQ
+            </h2>
 
-            <!-- 4. SECTION: SLOW RIGHT-TO-LEFT REVIEW MARQUEE -->
-            @php
-                $marqueeItems = $coachReviews->isNotEmpty()
-                    ? $coachReviews->map(fn ($r) => ['quote' => $r->quote, 'author' => $r->reviewer_name, 'role' => $r->reviewer_role])->all()
-                    : [
-                        ['quote' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.', 'author' => 'Coach A', 'role' => 'MPL Analyst'],
-                        ['quote' => 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.', 'author' => 'Coach B', 'role' => 'Head Coach'],
-                        ['quote' => 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu.', 'author' => 'Coach C', 'role' => 'Draft Specialist'],
-                        ['quote' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.', 'author' => 'Coach D', 'role' => 'Strategic Analyst'],
-                    ];
-            @endphp
-            <section id="reviewMarqueeSection" class="py-6 border-b border-white/10 overflow-hidden">
-                <div id="reviewMarqueeTrackWrap" class="landing-marquee-mask w-full overflow-hidden">
-                    <div class="landing-marquee-track flex items-center">
-                        @for($copy = 0; $copy < 2; $copy++)
-                            <div class="flex items-center gap-10 pr-10 flex-shrink-0" @if($copy === 1) aria-hidden="true" @endif>
-                                @foreach($marqueeItems as $mItem)
-                                    <div class="flex items-center gap-4 whitespace-nowrap">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-[#FB7185] flex-shrink-0"></span>
-                                        <p class="text-xs sm:text-sm font-medium text-gray-300 italic">
-                                            “{{ $mItem['quote'] }}”
-                                        </p>
-                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#FDA4AF]/90">
-                                            — {{ $mItem['author'] }}
-                                        </span>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @endfor
-                    </div>
+            <div id="faqTimelineList" class="relative pl-8 sm:pl-12">
+                <!-- Vertical Progress Rail Track -->
+                <div class="faq-rail-track-light absolute left-2 sm:left-3.5 top-3 bottom-4 w-[2px] rounded-full overflow-hidden">
+                    <div id="faqProgressFill"
+                         class="faq-rail-fill-crimson w-full h-full origin-top"
+                         style="transform: scaleY(0);"></div>
                 </div>
-            </section>
 
-            <!-- 5. SECTION: FAQ WITH VERTICAL DOTTED SCROLL-PROGRESS RAIL & TOP-TO-BOTTOM STAGGER -->
-            @php
-                $faqItems = [
-                    [
-                        'q' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit?',
-                        'a' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet.',
-                    ],
-                    [
-                        'q' => 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua?',
-                        'a' => 'Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa. Vestibulum lacinia arcu eget nulla.',
-                    ],
-                    [
-                        'q' => 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris?',
-                        'a' => 'Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Curabitur sodales ligula in libero. Sed dignissim lacinia nunc.',
-                    ],
-                    [
-                        'q' => 'Duis aute irure dolor in reprehenderit in voluptate velit esse?',
-                        'a' => 'Curabitur tortor. Pellentesque nibh. Aenean quam. In scelerisque sem at dolor. Maecenas mattis. Sed convallis tristique sem.',
-                    ],
-                    [
-                        'q' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa?',
-                        'a' => 'Proin ut ligula vel nunc egestas porttitor. Morbi lectus risus, iaculis vel, suscipit quis, luctus non, massa. Fusce ac turpis quis ligula lacinia aliquet.',
-                    ],
-                ];
-            @endphp
-            <section id="faqSection" class="px-5 sm:px-6 md:px-10 py-14 sm:py-20">
-                <div class="max-w-4xl">
-                    <h2 data-gsap-words="scroll" class="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase mb-10">
-                        FAQ
-                    </h2>
+                @foreach($faqItems as $idx => $faq)
+                    <div data-faq-item
+                         data-faq-index="{{ $idx }}"
+                         class="faq-item-row faq-row-light {{ $idx === 0 ? 'is-open' : '' }} relative py-5">
+                        <!-- Timeline Dot -->
+                        <span class="faq-rail-dot-light {{ $idx === 0 ? 'is-dot-lit' : '' }} absolute -left-[29px] sm:-left-[39px] top-6 z-10 block"></span>
 
-                    <div id="faqTimelineList" class="relative pl-8 sm:pl-12">
-                        <!-- Vertical Progress Rail Track -->
-                        <div class="absolute left-2 sm:left-3.5 top-3 bottom-4 w-[2px] bg-[#242A3B] rounded-full overflow-hidden">
-                            <div id="faqProgressFill"
-                                 class="w-full h-full bg-gradient-to-b from-[#FB7185] via-[#E11D48] to-[#9F1239] origin-top"
-                                 style="transform: scaleY(0);"></div>
-                        </div>
-
-                        @foreach($faqItems as $idx => $faq)
-                            <div data-faq-item
-                                 data-faq-index="{{ $idx }}"
-                                 class="faq-item-row {{ $idx === 0 ? 'is-open' : '' }} relative border-b border-white/10 py-5">
-                                <!-- Timeline Dot -->
-                                <span class="faq-rail-dot {{ $idx === 0 ? 'is-dot-lit' : '' }} absolute -left-[29px] sm:-left-[39px] top-6 z-10 block"></span>
-
-                                <button type="button"
-                                        class="faq-toggle-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
-                                        aria-expanded="{{ $idx === 0 ? 'true' : 'false' }}">
-                                    <span class="text-sm sm:text-base font-bold text-gray-100 group-hover:text-[#FDA4AF] transition-colors">
-                                        {{ $faq['q'] }}
-                                    </span>
-                                    <span class="faq-plus-icon text-xl font-light text-gray-400 leading-none flex-shrink-0">+</span>
-                                </button>
-
-                                <div class="faq-answer-panel">
-                                    <div class="faq-answer-inner">
-                                        <p class="pt-3 pr-6 text-xs sm:text-sm text-gray-400 font-medium leading-relaxed">
-                                            {{ $faq['a'] }}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </section>
-
-            <!-- 6. SECTION: POPPING REVIEW QUOTES (CLEAN, NO BOX CLUTTER, ZERO AI SLOP) -->
-            @php
-                $displayReviews = $coachReviews->isNotEmpty()
-                    ? $coachReviews->map(fn ($r) => ['quote' => $r->quote, 'author' => $r->reviewer_name, 'role' => $r->reviewer_role ?: 'Coach'])->all()
-                    : [
-                        ['quote' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.', 'author' => 'Nama Coach', 'role' => 'Head Coach'],
-                        ['quote' => 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.', 'author' => 'Nama Analyst', 'role' => 'Draft Analyst'],
-                        ['quote' => 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.', 'author' => 'Nama Player', 'role' => 'Team Captain'],
-                    ];
-            @endphp
-            <section id="coachReviewQuotesSection" class="px-5 sm:px-6 md:px-10 py-12 sm:py-16 border-t border-white/10">
-                <div class="max-w-5xl space-y-8">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <h2 data-gsap-words="scroll" class="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
-                            ULASAN
-                        </h2>
-                        @if(session('review_success'))
-                            <span class="text-xs font-bold text-emerald-400">
-                                {{ session('review_success') }}
+                        <button type="button"
+                                class="faq-toggle-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                                aria-expanded="{{ $idx === 0 ? 'true' : 'false' }}">
+                            <span class="faq-q-ink text-sm sm:text-base font-bold">
+                                {{ $faq['q'] }}
                             </span>
-                        @endif
-                    </div>
+                            <span class="faq-plus-light text-xl font-light leading-none flex-shrink-0">+</span>
+                        </button>
 
-                    <div id="reviewPopGrid" class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-                        @foreach($displayReviews as $rev)
-                            <blockquote data-review-pop class="border-t border-white/15 pt-5 space-y-4">
-                                <p class="text-sm sm:text-base font-semibold text-gray-100 leading-relaxed">
-                                    “{{ $rev['quote'] }}”
+                        <div class="faq-answer-panel">
+                            <div class="faq-answer-inner">
+                                <p class="faq-a-ink pt-3 pr-6 text-xs sm:text-sm font-medium leading-relaxed">
+                                    {{ $faq['a'] }}
                                 </p>
-                                <footer class="text-xs text-gray-400">
-                                    <span class="font-extrabold text-white">{{ $rev['author'] }}</span>
-                                    <span class="mx-1.5 text-[#FB7185]">•</span>
-                                    <span>{{ $rev['role'] }}</span>
-                                </footer>
-                            </blockquote>
-                        @endforeach
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </section>
+                @endforeach
+            </div>
+        </div>
+    </section>
 
-            <!-- 7. SECTION: COACH REVIEW INPUT FORM -->
-            <section id="coachReviewFormSection" class="px-5 sm:px-6 md:px-10 py-12 sm:py-16 border-t border-white/10">
-                <div class="max-w-2xl space-y-6">
-                    <div class="space-y-1.5">
-                        <h3 data-gsap-words="scroll" class="text-xl sm:text-2xl font-black text-white tracking-tight uppercase">
-                            Tulis Ulasan
-                        </h3>
-                        <p class="text-xs sm:text-sm text-gray-400">
-                            Masukan dari coach, analis, maupun pemain langsung ditampilkan pada halaman ini.
-                        </p>
-                    </div>
+    <!-- 5. SECTION: DUAL-ROW OPPOSING MARQUEE REVIEW CARDS + INPUT REVIEW -->
+    @php
+        $dummyRowOne = [
+            ['quote' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio praesent libero cursus ante.', 'author' => 'Coach Adrian', 'role' => 'Head Coach'],
+            ['quote' => 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis.', 'author' => 'Coach Raka', 'role' => 'Draft Analyst'],
+            ['quote' => 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.', 'author' => 'Coach Bima', 'role' => 'Tactical Coach'],
+            ['quote' => 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.', 'author' => 'Coach Nando', 'role' => 'Team Captain'],
+        ];
+        $dummyRowTwo = [
+            ['quote' => 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est.', 'author' => 'Analyst Tara', 'role' => 'Meta Researcher'],
+            ['quote' => 'Curabitur sodales ligula in libero. Sed dignissim lacinia nunc curabitur tortor pellentesque nibh.', 'author' => 'Coach Vieri', 'role' => 'Assistant Coach'],
+            ['quote' => 'Praesent mauris fusce nec tellus sed augue semper porta mauris massa vestibulum lacinia arcu eget.', 'author' => 'Coach Kevin', 'role' => 'Scrim Director'],
+            ['quote' => 'Maecenas mattis sed convallis tristique sem proin ut ligula vel nunc egestas porttitor morbi lectus.', 'author' => 'Coach Dion', 'role' => 'Strategic Lead'],
+        ];
 
-                    @if($errors->has('reviewer_name') || $errors->has('reviewer_role') || $errors->has('quote'))
-                        <div class="text-xs font-semibold text-rose-400 space-y-1">
-                            @foreach($errors->all() as $err)
-                                <p>{{ $err }}</p>
+        $realReviewsMapped = $coachReviews->map(fn ($r) => [
+            'quote'  => $r->quote,
+            'author' => $r->reviewer_name,
+            'role'   => $r->reviewer_role ?: 'Coach / Analyst',
+        ])->values()->all();
+
+        if (!empty($realReviewsMapped)) {
+            $rowOneCards = array_slice(array_merge($realReviewsMapped, $dummyRowOne), 0, max(4, count($realReviewsMapped)));
+            $rowTwoCards = count($realReviewsMapped) > 1
+                ? array_slice(array_merge(array_reverse($realReviewsMapped), $dummyRowTwo), 0, max(4, count($realReviewsMapped)))
+                : $dummyRowTwo;
+        } else {
+            $rowOneCards = $dummyRowOne;
+            $rowTwoCards = $dummyRowTwo;
+        }
+
+        $getInitials = function (string $name): string {
+            $parts = preg_split('/\s+/', trim($name)) ?: [];
+            $initials = '';
+            foreach (array_slice($parts, 0, 2) as $p) {
+                $initials .= mb_strtoupper(mb_substr($p, 0, 1));
+            }
+            return $initials !== '' ? $initials : 'MS';
+        };
+    @endphp
+    <section id="coachReviewQuotesSection" class="py-16 sm:py-24 space-y-12" style="overflow-x: clip;">
+        <div class="px-5 sm:px-6 md:px-10 max-w-5xl flex flex-wrap items-center justify-between gap-3">
+            <h2 data-gsap-words="scroll" class="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
+                ULASAN
+            </h2>
+            @if(session('review_success'))
+                <span class="text-xs font-bold text-emerald-400">
+                    {{ session('review_success') }}
+                </span>
+            @endif
+        </div>
+
+        <!-- Dual-Row Opposing Marquee -->
+        <div class="space-y-5">
+            <!-- Row 1: Right -> Left -->
+            <div class="review-marquee-mask w-full">
+                <div class="review-track-rtl">
+                    @for($copy = 0; $copy < 2; $copy++)
+                        <div class="flex items-stretch gap-5 pr-5 flex-shrink-0" @if($copy === 1) aria-hidden="true" @endif>
+                            @foreach($rowOneCards as $idx => $rev)
+                                <article class="{{ $idx % 2 === 0 ? 'review-card-slate' : 'review-card-crimson' }} w-[290px] sm:w-[350px] flex-shrink-0 rounded-2xl p-6 flex flex-col justify-between gap-5">
+                                    <div class="space-y-3.5">
+                                        <div class="flex items-center gap-1 text-amber-400">
+                                            @for($star = 0; $star < 5; $star++)
+                                                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                            @endfor
+                                        </div>
+                                        <p class="review-card-quote text-xs sm:text-sm font-medium leading-relaxed line-clamp-3">
+                                            “{{ $rev['quote'] }}”
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-3 pt-2 border-t border-white/10">
+                                        <div class="w-9 h-9 rounded-full bg-[#9F1239]/35 border border-[#FB7185]/40 text-[#FDA4AF] flex items-center justify-center text-xs font-black flex-shrink-0">
+                                            {{ $getInitials($rev['author']) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="review-card-author text-xs font-extrabold truncate">{{ $rev['author'] }}</div>
+                                            <div class="review-card-role text-[11px] truncate">{{ $rev['role'] }}</div>
+                                        </div>
+                                    </div>
+                                </article>
                             @endforeach
                         </div>
-                    @endif
-
-                    <form action="{{ route('reviews.store') }}" method="POST" class="space-y-4">
-                        @csrf
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="reviewer_name" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-                                    Nama
-                                </label>
-                                <input id="reviewer_name"
-                                       type="text"
-                                       name="reviewer_name"
-                                       value="{{ old('reviewer_name') }}"
-                                       required
-                                       maxlength="80"
-                                       placeholder="Nama Anda"
-                                       class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
-                            </div>
-
-                            <div>
-                                <label for="reviewer_role" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-                                    Peran / Tim
-                                </label>
-                                <input id="reviewer_role"
-                                       type="text"
-                                       name="reviewer_role"
-                                       value="{{ old('reviewer_role') }}"
-                                       maxlength="80"
-                                       placeholder="Contoh: Coach / Analyst"
-                                       class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="review_quote" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-                                Ulasan
-                            </label>
-                            <textarea id="review_quote"
-                                      name="quote"
-                                      rows="3"
-                                      required
-                                      minlength="8"
-                                      maxlength="360"
-                                      placeholder="Tulis pendapat atau masukan Anda..."
-                                      class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors resize-none">{{ old('quote') }}</textarea>
-                        </div>
-
-                        <div>
-                            <button type="submit"
-                                    class="bg-[#700B1A] hover:bg-[#550713] text-white px-6 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
-                                Kirim Ulasan
-                            </button>
-                        </div>
-                    </form>
+                    @endfor
                 </div>
-            </section>
+            </div>
 
+            <!-- Row 2: Left -> Right (Opposite Direction) -->
+            <div class="review-marquee-mask w-full">
+                <div class="review-track-ltr">
+                    @for($copy = 0; $copy < 2; $copy++)
+                        <div class="flex items-stretch gap-5 pr-5 flex-shrink-0" @if($copy === 1) aria-hidden="true" @endif>
+                            @foreach($rowTwoCards as $idx => $rev)
+                                <article class="{{ $idx % 2 === 0 ? 'review-card-crimson' : 'review-card-slate' }} w-[290px] sm:w-[350px] flex-shrink-0 rounded-2xl p-6 flex flex-col justify-between gap-5">
+                                    <div class="space-y-3.5">
+                                        <div class="flex items-center gap-1 text-amber-400">
+                                            @for($star = 0; $star < 5; $star++)
+                                                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                            @endfor
+                                        </div>
+                                        <p class="review-card-quote text-xs sm:text-sm font-medium leading-relaxed line-clamp-3">
+                                            “{{ $rev['quote'] }}”
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-3 pt-2 border-t border-white/10">
+                                        <div class="w-9 h-9 rounded-full bg-[#1E2538] border border-white/20 text-gray-200 flex items-center justify-center text-xs font-black flex-shrink-0">
+                                            {{ $getInitials($rev['author']) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="review-card-author text-xs font-extrabold truncate">{{ $rev['author'] }}</div>
+                                            <div class="review-card-role text-[11px] truncate">{{ $rev['role'] }}</div>
+                                        </div>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @endfor
+                </div>
+            </div>
         </div>
-    </div>
+
+        <!-- Coach Review Input Form -->
+        <div id="coachReviewFormSection" class="px-5 sm:px-6 md:px-10 pt-8 border-t border-white/10">
+            <div class="max-w-2xl space-y-6">
+                <div class="space-y-1.5">
+                    <h3 data-gsap-words="scroll" class="text-xl sm:text-2xl font-black text-white tracking-tight uppercase">
+                        Tulis Ulasan
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-400">
+                        Masukan dari coach, analis, maupun pemain langsung ditampilkan pada halaman ini.
+                    </p>
+                </div>
+
+                @if($errors->has('reviewer_name') || $errors->has('reviewer_role') || $errors->has('quote'))
+                    <div class="text-xs font-semibold text-rose-400 space-y-1">
+                        @foreach($errors->all() as $err)
+                            <p>{{ $err }}</p>
+                        @endforeach
+                    </div>
+                @endif
+
+                <form action="{{ route('reviews.store') }}" method="POST" class="space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="reviewer_name" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+                                Nama
+                            </label>
+                            <input id="reviewer_name"
+                                   type="text"
+                                   name="reviewer_name"
+                                   value="{{ old('reviewer_name') }}"
+                                   required
+                                   maxlength="80"
+                                   placeholder="Nama Anda"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
+                        </div>
+
+                        <div>
+                            <label for="reviewer_role" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+                                Peran / Tim
+                            </label>
+                            <input id="reviewer_role"
+                                   type="text"
+                                   name="reviewer_role"
+                                   value="{{ old('reviewer_role') }}"
+                                   maxlength="80"
+                                   placeholder="Contoh: Coach / Analyst"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="review_quote" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+                            Ulasan
+                        </label>
+                        <textarea id="review_quote"
+                                  name="quote"
+                                  rows="3"
+                                  required
+                                  minlength="8"
+                                  maxlength="360"
+                                  placeholder="Tulis pendapat atau masukan Anda..."
+                                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#101420] border border-[#262D40] text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FB7185] transition-colors resize-none">{{ old('quote') }}</textarea>
+                    </div>
+
+                    <div>
+                        <button type="submit"
+                                class="bg-[#700B1A] hover:bg-[#550713] text-white px-6 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
+                            Kirim Ulasan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
 
 </div>
 @endsection
@@ -598,7 +714,28 @@
 document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // FAQ Accordion Interaction (works regardless of reduced motion)
+    // Hover slowdown for orbiting map orbs (smooth Web Animations API playbackRate)
+    const orbitSpinner = document.getElementById('mapOrbitSpinner');
+    const orbitCounterItems = Array.from(document.querySelectorAll('.map-orbit-counter'));
+    const orbHits = Array.from(document.querySelectorAll('.map-orb-hit'));
+    if (orbitSpinner && orbHits.length) {
+        const setOrbitRate = (rate) => {
+            if (typeof orbitSpinner.getAnimations === 'function') {
+                orbitSpinner.getAnimations().forEach((anim) => { anim.playbackRate = rate; });
+            }
+            orbitCounterItems.forEach((el) => {
+                if (typeof el.getAnimations === 'function') {
+                    el.getAnimations().forEach((anim) => { anim.playbackRate = rate; });
+                }
+            });
+        };
+        orbHits.forEach((orb) => {
+            orb.addEventListener('mouseenter', () => setOrbitRate(0.22));
+            orb.addEventListener('mouseleave', () => setOrbitRate(1));
+        });
+    }
+
+    // FAQ Accordion Interaction
     const faqRows = Array.from(document.querySelectorAll('#faqTimelineList .faq-item-row'));
     faqRows.forEach((row) => {
         const btn = row.querySelector('.faq-toggle-btn');
@@ -619,9 +756,84 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Robust Circle Reveal & FAQ Scroll-Progress Rail using rAF + Scroll Container Auto-Detection
+    const mapTrack = document.getElementById('annualMapScrollTrack');
+    const mapStage = document.getElementById('annualMapSection');
+    const sweepLayer = document.getElementById('mapCircleSweepLayer');
+    const faqList = document.getElementById('faqTimelineList');
+    const faqProgressFill = document.getElementById('faqProgressFill');
+    const faqDots = Array.from(document.querySelectorAll('#faqTimelineList .faq-rail-dot-light'));
+
+    const detectScrollContainer = (el) => {
+        let node = el ? el.parentElement : null;
+        while (node && node !== document.documentElement && node !== document.body) {
+            const style = window.getComputedStyle(node);
+            const oy = style.overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight + 2) {
+                return node;
+            }
+            node = node.parentElement;
+        }
+        return window;
+    };
+
+    const updateScrollDrivenFX = () => {
+        if (prefersReducedMotion) return;
+
+        // A. Circle Reveal Transition (0.00-0.35 dwell -> 0.35-0.95 expand 0% to 175% at 100% 50%)
+        if (mapTrack && mapStage && sweepLayer) {
+            const trackRect = mapTrack.getBoundingClientRect();
+            const span = Math.max(1, mapTrack.offsetHeight - mapStage.offsetHeight);
+            const rawP = Math.max(0, Math.min(1, -trackRect.top / span));
+
+            let radiusPct = 0;
+            if (rawP > 0.35) {
+                const t = Math.min(1, (rawP - 0.35) / 0.60);
+                const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                radiusPct = eased * 175;
+            }
+            sweepLayer.style.clipPath = 'circle(' + radiusPct.toFixed(2) + '% at 100% 50%)';
+        }
+
+        // B. FAQ Vertical Scroll-Progress Line + Glowing Dots
+        if (faqList && faqProgressFill && faqDots.length) {
+            const faqRect = faqList.getBoundingClientRect();
+            const vh = window.innerHeight || document.documentElement.clientHeight;
+            const startY = vh * 0.72;
+            const endY = vh * 0.32;
+            const totalTravel = Math.max(1, (faqRect.height + startY) - endY);
+            const p = Math.max(0, Math.min(1, (startY - faqRect.top) / totalTravel));
+
+            faqProgressFill.style.transform = 'scaleY(' + p.toFixed(3) + ')';
+            const maxIdx = Math.max(1, faqDots.length - 1);
+            faqDots.forEach((dot, idx) => {
+                const threshold = idx === 0 ? 0 : (idx / maxIdx) * 0.90;
+                dot.classList.toggle('is-dot-lit', p >= threshold);
+            });
+        }
+    };
+
+    let rafPending = false;
+    const scheduleScrollUpdate = () => {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+            rafPending = false;
+            updateScrollDrivenFX();
+        });
+    };
+
+    const detectedContainer = detectScrollContainer(mapTrack || faqList);
+    window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+    window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+    if (detectedContainer && detectedContainer !== window) {
+        detectedContainer.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+    }
+    updateScrollDrivenFX();
+
     if (prefersReducedMotion) return;
 
-    // 1. LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER SYNC
+    // 1. LENIS SMOOTH SCROLL + SYNC
     let lenis = null;
     if (typeof Lenis !== 'undefined') {
         lenis = new Lenis({
@@ -633,6 +845,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         window.__metaScoutLenis = lenis;
+        lenis.on('scroll', scheduleScrollUpdate);
 
         if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
             lenis.on('scroll', ScrollTrigger.update);
@@ -968,84 +1181,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. EXPANDING CIRCLE PORTAL TRANSITION FROM RIGHT HALF-CIRCLE CENTER (0% -> 175% at 100% 50%)
-    const orbitSpinner = document.getElementById('mapOrbitSpinner');
-    const orbitCounterItems = Array.from(document.querySelectorAll('.map-orbit-counter'));
-    const orbHits = Array.from(document.querySelectorAll('.map-orb-hit'));
-    if (orbitSpinner && orbHits.length) {
-        const setOrbitRate = (rate) => {
-            if (typeof orbitSpinner.getAnimations === 'function') {
-                orbitSpinner.getAnimations().forEach((anim) => { anim.playbackRate = rate; });
-            }
-            orbitCounterItems.forEach((el) => {
-                if (typeof el.getAnimations === 'function') {
-                    el.getAnimations().forEach((anim) => { anim.playbackRate = rate; });
-                }
-            });
-        };
-        orbHits.forEach((orb) => {
-            orb.addEventListener('mouseenter', () => setOrbitRate(0.22));
-            orb.addEventListener('mouseleave', () => setOrbitRate(1));
-        });
-    }
-
-    const mapScrollTrack = document.getElementById('annualMapScrollTrack');
-    const circleSweepLayer = document.getElementById('mapCircleSweepLayer');
-    const portalWrap = document.getElementById('lowerLandingPortalWrap');
-    const lowerCanvas = document.getElementById('lowerLandingCanvas');
-
-    if (mapScrollTrack && circleSweepLayer && window.innerWidth >= 1024) {
-        const alreadyPastTrack = mapScrollTrack.getBoundingClientRect().bottom <= window.innerHeight || Boolean(window.location.hash);
-        if (alreadyPastTrack) {
-            circleSweepLayer.style.clipPath = 'circle(175% at 100% 50%)';
-        } else {
-            gsap.set(circleSweepLayer, { clipPath: 'circle(0% at 100% 50%)' });
-        }
-
-        gsap.to(circleSweepLayer, {
-            clipPath: 'circle(175% at 100% 50%)',
-            ease: 'power1.inOut',
-            scrollTrigger: {
-                trigger: mapScrollTrack,
-                start: '30% top',
-                end: 'bottom bottom',
-                scrub: 0.35,
-                invalidateOnRefresh: true,
-            },
-        });
-    } else if (portalWrap && lowerCanvas) {
-        const alreadyPastPortal = portalWrap.getBoundingClientRect().top <= window.innerHeight * 0.28 || Boolean(window.location.hash);
-        if (alreadyPastPortal) {
-            lowerCanvas.style.clipPath = 'none';
-        } else {
-            gsap.set(lowerCanvas, { clipPath: 'circle(10% at 100% 50%)' });
-        }
-
-        ScrollTrigger.create({
-            trigger: portalWrap,
-            start: 'top 92%',
-            end: 'top 25%',
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-                const p = self.progress;
-                if (p >= 0.96) {
-                    lowerCanvas.style.clipPath = 'none';
-                } else {
-                    const pct = 10 + (p * 165);
-                    lowerCanvas.style.clipPath = `circle(${pct.toFixed(1)}% at 100% 50%)`;
-                }
-            },
-            onLeave: () => {
-                lowerCanvas.style.clipPath = 'none';
-            },
-        });
-    }
-
-    // 5. FAQ SEQUENTIAL TOP-TO-BOTTOM REVEAL + VERTICAL SCROLL-PROGRESS DOTS
-    const faqList = document.getElementById('faqTimelineList');
-    const faqProgressFill = document.getElementById('faqProgressFill');
-    const faqDots = Array.from(document.querySelectorAll('#faqTimelineList .faq-rail-dot'));
+    // 4. FAQ SEQUENTIAL TOP-TO-BOTTOM STAGGER REVEAL
     if (faqList && faqRows.length) {
         gsap.set(faqRows, { y: 24, opacity: 0 });
         gsap.to(faqRows, {
@@ -1061,48 +1197,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 once: true,
             },
         });
-
-        if (faqProgressFill && faqDots.length) {
-            ScrollTrigger.create({
-                trigger: faqList,
-                start: 'top 72%',
-                end: 'bottom 58%',
-                scrub: 0.35,
-                onUpdate: (self) => {
-                    const p = Math.max(0, Math.min(1, self.progress));
-                    faqProgressFill.style.transform = `scaleY(${p.toFixed(3)})`;
-                    const total = Math.max(1, faqDots.length - 1);
-                    faqDots.forEach((dot, idx) => {
-                        const threshold = idx === 0 ? 0 : (idx / total) * 0.92;
-                        dot.classList.toggle('is-dot-lit', p >= threshold);
-                    });
-                },
-            });
-        }
-    }
-
-    // 6. POPPING REVIEW QUOTES (SLOW SCALE-UP POP)
-    const reviewGrid = document.getElementById('reviewPopGrid');
-    const reviewPopCards = Array.from(document.querySelectorAll('#reviewPopGrid [data-review-pop]'));
-    if (reviewGrid && reviewPopCards.length) {
-        gsap.set(reviewPopCards, { scale: 0.84, opacity: 0, transformOrigin: 'center center' });
-        gsap.to(reviewPopCards, {
-            scale: 1,
-            opacity: 1,
-            duration: 0.88,
-            stagger: 0.16,
-            ease: 'back.out(1.2)',
-            clearProps: 'transform',
-            scrollTrigger: {
-                trigger: reviewGrid,
-                start: 'top 85%',
-                once: true,
-            },
-        });
     }
 
     if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => ScrollTrigger.refresh());
+        document.fonts.ready.then(() => {
+            ScrollTrigger.refresh();
+            scheduleScrollUpdate();
+        });
     }
 });
 </script>
