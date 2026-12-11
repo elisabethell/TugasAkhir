@@ -6,6 +6,40 @@
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
 <style>
+    html,
+    body {
+        overflow-x: clip !important;
+    }
+
+    /* Full-bleed Unified Deep Crimson Header on Mobile (< md / 768px) sliding cleanly behind #mobileHeaderBar */
+    .mobile-crimson-header-bleed {
+        background:
+            radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22) 0%, transparent 52%),
+            linear-gradient(155deg, #4A0D1E 0%, #6E1029 44%, #881337 78%, #9F1239 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+            inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+            0 22px 46px -20px rgba(136, 19, 55, 0.55);
+    }
+    @media (max-width: 639px) {
+        .mobile-crimson-header-bleed {
+            margin-left: -0.75rem;
+            margin-right: -0.75rem;
+            width: calc(100% + 1.5rem);
+            margin-top: -5.25rem;
+            padding-top: 6rem;
+        }
+    }
+    @media (min-width: 640px) and (max-width: 767px) {
+        .mobile-crimson-header-bleed {
+            margin-left: -1.5rem;
+            margin-right: -1.5rem;
+            width: calc(100% + 3rem);
+            margin-top: -5.75rem;
+            padding-top: 6.5rem;
+        }
+    }
+
     .gsap-word-wrap {
         display: inline-block;
         overflow: hidden;
@@ -363,10 +397,9 @@
                 <!-- ZONA TENGAH ATAS: 2 KARTU AKSI BERTUMPUK -->
                 <div class="col-span-4 flex flex-col gap-4 min-w-0">
 
-                    <!-- Kartu Atas: Highlight Crimson Liquid Glass (5v5 Draft Pick) -->
-                    <a href="{{ route('draft.recommendation') }}"
-                       data-bento-card
-                       class="flex-1 bento-crimson-cta rounded-[24px] p-5 flex flex-col justify-between gap-4 group">
+                    <!-- Kartu Atas: Highlight Crimson Liquid Glass (REKOMENDASI DRAFT PICK) -->
+                    <div data-bento-card
+                         class="flex-1 bento-crimson-cta rounded-[24px] p-5 flex flex-col justify-between gap-4">
                         <div class="flex items-start justify-between gap-2">
                             <span class="text-[10px] font-black uppercase tracking-[0.16em] text-rose-100/90">
                                 Draft Arena
@@ -379,19 +412,22 @@
                         </div>
 
                         <div>
-                            <h2 class="text-xl xl:text-2xl font-black text-white tracking-tight leading-tight">
-                                5v5 Draft Pick
+                            <h2 class="text-lg xl:text-xl font-black text-white tracking-tight uppercase leading-tight">
+                                REKOMENDASI DRAFT PICK
                             </h2>
-                            <p class="text-[11px] font-medium text-rose-100/85 leading-snug mt-1">
-                                Rekomendasi hero real-time berbasis Draft DNA tim &amp; map aktif.
+                            <p class="text-[11.5px] font-medium text-rose-100/90 leading-relaxed mt-1.5 line-clamp-2">
+                                Cek sinergi tim &amp; counter lawan dari data MPL ID.
                             </p>
                         </div>
 
-                        <div class="pt-3 border-t border-white/20 flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-white">
-                            <span>Buka Rekomendasi Draft</span>
-                            <span class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+                        <div class="pt-1">
+                            <a href="{{ route('draft.recommendation') }}"
+                               class="inline-flex items-center justify-center gap-2 bg-white hover:bg-rose-50 text-[#0B0E17] text-xs font-black px-5 py-2.5 rounded-full transition-colors group">
+                                <span>Mulai Draft</span>
+                                <span class="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
+                            </a>
                         </div>
-                    </a>
+                    </div>
 
                     <!-- Kartu Bawah: Slate Glass Quick Navigation -->
                     <div data-bento-card
@@ -511,47 +547,79 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- MOBILE LAYOUT (< lg): COMPACT 2-COLUMN BENTO + ARC GAUGE            -->
+    <!-- MOBILE LAYOUT (< lg): FULL-BLEED CRIMSON HEADER + 2-COL BENTO + ARC -->
     <!-- =================================================================== -->
     <div id="mobileBentoDashboard" class="lg:hidden space-y-3.5">
 
-        <!-- 1. Header Ringkas -->
-        <header data-bento-card class="flex items-center justify-between gap-3 px-1 pt-0.5">
-            <h1 class="text-2xl font-black text-white tracking-tight uppercase leading-none">
-                DASHBOARD
-            </h1>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[10px] font-bold text-slate-300 tabular-nums">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>{{ $lastUpdatedDate }}</span>
-            </div>
-        </header>
-
-        <!-- 2. Highlight Crimson (5v5 Draft Pick) + 2 Tombol Pill Sejajar -->
-        <div data-bento-card class="space-y-2.5">
-            <a href="{{ route('draft.recommendation') }}"
-               class="bento-crimson-cta rounded-2xl p-4 flex items-center justify-between gap-3 group">
-                <div class="min-w-0">
-                    <div class="text-[10px] font-black uppercase tracking-widest text-rose-100/85">Draft Arena</div>
-                    <div class="text-lg font-black text-white tracking-tight leading-tight mt-0.5">5v5 Draft Pick</div>
-                    <p class="text-[11px] text-rose-100/85 font-medium truncate mt-0.5">
-                        Rekomendasi Draft DNA &amp; rotasi map aktif
-                    </p>
+        <!-- 1. Unified Full-Bleed Deep Crimson Header (Seamless behind #mobileHeaderBar down to rounded bottom) -->
+        <section class="mobile-crimson-header-bleed rounded-b-[28px] md:rounded-[28px] px-5 pb-6 md:pt-6">
+            <div data-bento-card class="space-y-4">
+                <!-- Title & Update Row -->
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <h1 class="text-2xl font-black text-white tracking-tight uppercase leading-none">
+                        DASHBOARD
+                    </h1>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 border border-white/15 text-[10px] font-bold text-rose-100 tabular-nums">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>{{ $lastUpdatedDate }}</span>
+                    </div>
                 </div>
-                <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white text-sm font-black flex-shrink-0">&rarr;</span>
+
+                <!-- Unified CTA Content -->
+                <div class="pt-2 border-t border-white/15 space-y-3.5">
+                    <div>
+                        <h2 class="text-lg font-black text-white tracking-tight uppercase leading-snug">
+                            REKOMENDASI DRAFT PICK
+                        </h2>
+                        <p class="text-xs text-rose-100/90 font-medium leading-relaxed mt-1 max-w-sm">
+                            Cek sinergi tim &amp; counter lawan dari data MPL ID.
+                        </p>
+                    </div>
+
+                    <div>
+                        <a href="{{ route('draft.recommendation') }}"
+                           class="inline-flex items-center justify-center gap-2 bg-white hover:bg-rose-50 text-[#0B0E17] text-xs font-black px-5 py-2.5 rounded-full transition-colors">
+                            <span>Mulai Draft</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Dua Kartu Akses Cepat Sejajar di Atas Kanvas Gelap (#0B0E17) -->
+        <div class="grid grid-cols-2 gap-3">
+            <a href="{{ route('hero.statistics') }}"
+               data-bento-card
+               class="bento-slate-glass rounded-2xl p-3.5 flex items-center justify-between gap-2.5 hover:border-rose-400/35 transition-colors group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/10 text-rose-400 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A2.25 2.25 0 013 18.75v-5.625zM16.5 7.5V18.75m0 0A2.25 2.25 0 0114.25 21h-2.25a2.25 2.25 0 01-2.25-2.25V9.75m6 9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-2.25a2.25 2.25 0 00-2.25 2.25v1.5m6 0v7.5"/>
+                        </svg>
+                    </span>
+                    <span class="text-xs font-extrabold text-white tracking-tight leading-tight">
+                        Statistik Hero
+                    </span>
+                </div>
+                <span class="text-slate-400 group-hover:text-white text-base font-bold leading-none flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">&rsaquo;</span>
             </a>
 
-            <div class="grid grid-cols-2 gap-2.5">
-                <a href="{{ route('hero.statistics') }}"
-                   class="bento-slate-glass rounded-full px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-white uppercase tracking-wider hover:border-rose-400/40 transition-colors">
-                    <span>Statistik Hero</span>
-                    <span class="text-rose-400">&rarr;</span>
-                </a>
-                <a href="{{ route('matches') }}"
-                   class="bento-slate-glass rounded-full px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-white uppercase tracking-wider hover:border-rose-400/40 transition-colors">
-                    <span>Data Turnamen</span>
-                    <span class="text-rose-400">&rarr;</span>
-                </a>
-            </div>
+            <a href="{{ route('matches') }}"
+               data-bento-card
+               class="bento-slate-glass rounded-2xl p-3.5 flex items-center justify-between gap-2.5 hover:border-rose-400/35 transition-colors group">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-white/[0.06] border border-white/10 text-sky-400 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.003 0H9.497m5.003 0a3 3 0 002.993-2.658L18 7.5H6l.507 5.217A3 3 0 009.497 15.375m7.5-7.875v-1.5a2.25 2.25 0 00-2.25-2.25h-5.25a2.25 2.25 0 00-2.25 2.25v1.5m9.75 0H4.5"/>
+                        </svg>
+                    </span>
+                    <span class="text-xs font-extrabold text-white tracking-tight leading-tight">
+                        Data Turnamen
+                    </span>
+                </div>
+                <span class="text-slate-400 group-hover:text-white text-base font-bold leading-none flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">&rsaquo;</span>
+            </a>
         </div>
 
         <!-- 3. Bento 2 Kolom Berdampingan (Total Game | Durasi Match) -->
