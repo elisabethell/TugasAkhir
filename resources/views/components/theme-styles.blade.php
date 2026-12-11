@@ -184,10 +184,6 @@
         filter: brightness(0) invert(1);
         opacity: 0.9;
     }
-    html.theme-dark footer {
-        border-color: #1E2433 !important;
-        color: #9CA3AF !important;
-    }
     html.theme-dark input,
     html.theme-dark select,
     html.theme-dark textarea {

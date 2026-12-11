@@ -35,17 +35,20 @@
         opacity: 0;
     }
 
-    /* Sticky Scroll Track + Stage for Annual Map Changes -> Circle Reveal */
+    /* Sticky Scroll Track + Stage for Annual Map Changes -> Circle Reveal (Desktop & Mobile) */
     .annual-map-track {
         position: relative;
         z-index: 10;
-        height: auto;
+        width: 100%;
+        height: 165vh;
+        height: 165svh;
     }
     .annual-map-sticky-stage {
-        position: relative;
-        min-height: 540px;
-        padding-top: 3.5rem;
-        padding-bottom: 3.5rem;
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100svh;
         overflow: hidden;
         background-color: #0B0D13;
     }
@@ -54,18 +57,18 @@
             height: 175vh;
         }
         .annual-map-sticky-stage {
-            position: sticky;
-            top: 0;
             height: 100vh;
-            min-height: 0;
-            padding-top: 0;
-            padding-bottom: 0;
         }
     }
 
     /* Giant Half-Circle Orbital Wheel (Right Edge) */
     #mapOrbitStage {
-        --orbit-radius: 120px;
+        --orbit-radius: 106px;
+    }
+    @media (min-width: 640px) {
+        #mapOrbitStage {
+            --orbit-radius: 145px;
+        }
     }
     @media (min-width: 1024px) {
         #mapOrbitStage {
@@ -116,14 +119,14 @@
         color: #F8FAFC !important;
         position: relative;
         z-index: 30;
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
+        width: 100%;
+        margin-top: -65vh;
+        margin-top: -65svh;
+        will-change: opacity, transform;
     }
     @media (min-width: 1024px) {
         #faq-section.faq-slate-surface {
             margin-top: -88vh;
-            will-change: opacity, transform;
         }
     }
     .faq-heading-ink {
@@ -254,20 +257,35 @@
             animation: none !important;
         }
         #mapCircleSweepLayer {
-            -webkit-clip-path: circle(125vmax at 100% 50%) !important;
-            clip-path: circle(125vmax at 100% 50%) !important;
+            -webkit-clip-path: circle(130vmax at 100% 50%) !important;
+            clip-path: circle(130vmax at 100% 50%) !important;
         }
         #faq-section.faq-slate-surface {
+            margin-top: 0 !important;
             opacity: 1 !important;
             transform: none !important;
             pointer-events: auto !important;
         }
     }
 
+    /* Full-bleed edge-to-edge on mobile (< md) across px-3 and sm:px-6 body paddings */
     @media (max-width: 639px) {
         #landingFlowRoot {
             margin-left: -0.75rem;
             margin-right: -0.75rem;
+        }
+        #landingFlowRoot .landing-seamless-card {
+            border-radius: 0 !important;
+            border-left-width: 0 !important;
+            border-right-width: 0 !important;
+            border-top-width: 0 !important;
+            box-shadow: none !important;
+        }
+    }
+    @media (min-width: 640px) and (max-width: 767px) {
+        #landingFlowRoot {
+            margin-left: -1.5rem;
+            margin-right: -1.5rem;
         }
         #landingFlowRoot .landing-seamless-card {
             border-radius: 0 !important;
@@ -423,33 +441,30 @@
             'golden turret'   => 'border-amber-400/85 shadow-[0_0_30px_rgba(251,191,36,0.50)]',
         ];
     @endphp
-    <div id="annual-map-track" class="annual-map-track" style="overflow-x: clip;">
-        <section id="annualMapSection" class="annual-map-sticky-stage px-5 sm:px-6 md:px-10 flex items-center">
-            <div class="w-full relative z-10 flex flex-col lg:block">
+    <div id="annual-map-track" class="annual-map-track w-full" style="overflow-x: clip;">
+        <section id="annualMapSection" class="annual-map-sticky-stage w-full flex items-start pt-12 sm:pt-16 lg:pt-0 lg:items-center">
+            <div class="w-full px-5 sm:px-6 md:px-10 relative z-10 flex flex-col lg:block">
 
                 <!-- Left Column: Bold 2-Line Display Heading + Exact Description -->
-                <div class="max-w-[440px] space-y-5 relative z-10">
-                    <h2 data-gsap-words="scroll" class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight uppercase leading-[0.95]">
+                <div class="max-w-[270px] sm:max-w-[380px] lg:max-w-[440px] space-y-4 sm:space-y-5 relative z-10">
+                    <h2 data-gsap-words="scroll" class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight uppercase leading-[0.95]">
                         ANNUAL MAP <br>CHANGES
                     </h2>
-                    <p data-gsap-text-line class="text-sm sm:text-base text-gray-400 font-medium leading-relaxed">
+                    <p data-gsap-text-line class="text-xs sm:text-base text-gray-400 font-medium leading-relaxed">
                         Feature that brings diverse in-game battlefield effects to the default map
                     </p>
                 </div>
-
-                <!-- Mobile Half-Circle Height Spacer -->
-                <div class="h-[310px] lg:hidden"></div>
             </div>
 
-            <!-- Giant Right-Edge Half-Circle Orbit Wheel (Center fixed at right: 0, top: 50%) -->
+            <!-- Giant Right-Edge Half-Circle Orbit Wheel (Center fixed at right: 0, top: 50% on mobile & desktop) -->
             <div id="mapOrbitStage"
-                 class="pointer-events-none absolute right-0 top-[70%] lg:top-1/2 translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] lg:w-[min(740px,88vh)] lg:h-[min(740px,88vh)] flex items-center justify-center z-10">
+                 class="pointer-events-none absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-[310px] h-[310px] sm:w-[400px] sm:h-[400px] lg:w-[min(740px,88vh)] lg:h-[min(740px,88vh)] flex items-center justify-center z-10">
                 <div class="absolute inset-0 rounded-full border border-white/[0.08]"></div>
                 <div class="absolute inset-[11%] rounded-full border border-dashed border-white/15"></div>
 
                 <!-- Minimal Center Ambient Glow (Visual Transition Origin) -->
                 <div id="mapOrbitCore"
-                     class="w-[110px] h-[110px] lg:w-[220px] lg:h-[220px] rounded-full bg-[#131828]/85 border border-[#FB7185]/35 shadow-[0_0_90px_rgba(159,18,57,0.48)]"></div>
+                     class="w-[100px] h-[100px] sm:w-[130px] sm:h-[130px] lg:w-[220px] lg:h-[220px] rounded-full bg-[#131828]/85 border border-[#FB7185]/35 shadow-[0_0_90px_rgba(159,18,57,0.48)]"></div>
 
                 <!-- Continuous Rotating Ring of 4 Upright Map Orbs (0, 90, 180, 270 deg) -->
                 <div id="mapOrbitSpinner" class="absolute inset-0">
@@ -461,12 +476,12 @@
                         <div class="map-orbit-node" style="--orbit-angle: {{ $idx * 90 }}deg;">
                             <div class="map-orbit-upright">
                                 <div class="map-orbit-counter map-orb-hit pointer-events-auto flex flex-col items-center group cursor-pointer">
-                                    <div class="w-[74px] h-[74px] lg:w-[120px] lg:h-[120px] rounded-full overflow-hidden border-2 {{ $haloClass }} bg-[#131620] transition-transform duration-300 group-hover:scale-105">
+                                    <div class="w-[68px] h-[68px] sm:w-[86px] sm:h-[86px] lg:w-[120px] lg:h-[120px] rounded-full overflow-hidden border-2 {{ $haloClass }} bg-[#131620] transition-transform duration-300 group-hover:scale-105">
                                         <img src="{{ $mapItem['image'] }}"
                                              alt="{{ $mapItem['name'] }}"
                                              class="w-full h-full object-cover">
                                     </div>
-                                    <span class="mt-2 text-[10px] lg:text-xs font-extrabold tracking-wide text-white whitespace-nowrap bg-[#0B0D13]/90 px-2.5 py-0.5 rounded-full border border-white/15 shadow-sm">
+                                    <span class="mt-2 text-[9px] sm:text-[10px] lg:text-xs font-extrabold tracking-wide text-white whitespace-nowrap bg-[#0B0D13]/90 px-2 sm:px-2.5 py-0.5 rounded-full border border-white/15 shadow-sm">
                                         {{ $mapItem['name'] }}
                                     </span>
                                 </div>
@@ -476,12 +491,12 @@
                 </div>
             </div>
 
-            <!-- Contrasting Circle Reveal Overlay (#161D31 matches FAQ Section 100%, expands 0vmax -> 125vmax from 100% 50%) -->
-            <div id="mapCircleSweepLayer" class="hidden lg:block" aria-hidden="true"></div>
+            <!-- Contrasting Circle Reveal Overlay (#161D31 matches FAQ Section 100%, expands 0vmax -> 130vmax from 100% 50% on BOTH Mobile & Desktop) -->
+            <div id="mapCircleSweepLayer" aria-hidden="true"></div>
         </section>
     </div>
 
-    <!-- 4. SECTION: FAQ (OPSI 3 #161D31 SEAMLESS OVERLAP + SCROLL PROGRESS RAIL DOTS) -->
+    <!-- 4. SECTION: FAQ (OPSI 3 #161D31 FULL-BLEED + SEAMLESS OVERLAP + SCROLL PROGRESS RAIL DOTS) -->
     @php
         $faqItems = [
             [
@@ -506,8 +521,9 @@
             ],
         ];
     @endphp
-    <section id="faq-section" class="faq-slate-surface px-5 sm:px-8 md:px-12 py-16 sm:py-24">
-        <div class="max-w-4xl">
+    <section id="faq-section" class="faq-slate-surface w-full py-16 sm:py-24">
+        <div class="w-full px-5 sm:px-8 md:px-12">
+            <div class="max-w-4xl">
             <h2 data-gsap-words="scroll" class="faq-heading-ink text-2xl sm:text-4xl font-black tracking-tight uppercase mb-10">
                 FAQ
             </h2>
@@ -547,6 +563,7 @@
                 @endforeach
             </div>
         </div>
+        </div>
     </section>
 
     <!-- 5. SECTION: ABSEN DULU (2-COLUMN: LIQUID GLASS INPUT + IPHONE LIVE CHAT MOCKUP) -->
@@ -573,18 +590,21 @@
 
         $initialAttendanceCount = count($initialChatFeed);
     @endphp
-    <section id="absenDuluSection" class="relative overflow-hidden px-5 sm:px-6 md:px-10 pt-16 sm:pt-20 pb-16 lg:pb-0">
+    <section id="absenDuluSection" class="w-full relative overflow-hidden pt-16 sm:pt-20 pb-16 lg:pb-0">
         <!-- Floating 3-Lane Background Chat Layer (Behind Form & iPhone) -->
         <div id="absenBgStreamLayer" aria-hidden="true" class="absen-bg-mask absolute inset-0 z-0 pointer-events-none overflow-hidden"></div>
 
-        <div class="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-start lg:items-end gap-10 lg:gap-20">
+        <div class="relative z-10 px-5 sm:px-6 md:px-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-20 lg:gap-y-0">
 
-            <!-- Left Column: Form Input "Absen Dulu" (Liquid Glass Card) -->
-            <div class="lg:col-span-5 lg:pb-20 space-y-5">
+            <!-- Title ("ABSEN DULU"): Always first on mobile & top-left on desktop -->
+            <div class="order-1 lg:order-none lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end lg:pb-5">
                 <h2 data-gsap-words="scroll" class="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">
                     ABSEN DULU
                 </h2>
+            </div>
 
+            <!-- Form Input Card: Order 3 on mobile (below iPhone), bottom-left on desktop -->
+            <div class="order-3 lg:order-none lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start lg:pb-20">
                 <div class="rounded-3xl bg-[#131724]/82 backdrop-blur-xl border border-white/[0.12] p-6 sm:p-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)]">
                     @if(session('review_success'))
                         <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
@@ -656,8 +676,8 @@
                 </div>
             </div>
 
-            <!-- Right Column: Mockup Frame iPhone 6/8 Flush Bottom ("List yang Udah Absen") -->
-            <div class="lg:col-span-7 flex justify-center lg:justify-end lg:self-end">
+            <!-- Mockup Frame iPhone ("List yang Udah Absen"): Order 2 on mobile (below heading), Right col on desktop -->
+            <div class="order-2 lg:order-none lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-end flex justify-center lg:justify-end">
                 <div class="w-full max-w-[360px] sm:max-w-[395px] lg:max-w-[405px] relative">
                     <!-- Decorative Hardware Side Buttons -->
                     <span aria-hidden="true" class="hidden sm:block absolute -left-[3px] top-24 w-[3px] h-6 rounded-l bg-[#2B334B]"></span>
@@ -849,7 +869,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const computeMapTargetProgress = () => {
-        if (!mapTrack || !mapStage || window.innerWidth < 1024) return 1;
+        if (!mapTrack || !mapStage) return 1;
         const trackRect = mapTrack.getBoundingClientRect();
         const span = Math.max(1, mapTrack.offsetHeight - mapStage.offsetHeight);
         return Math.max(0, Math.min(1, -trackRect.top / span));
@@ -857,27 +877,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const applyCircleAndFaqState = (p) => {
         if (prefersReducedMotion) return;
-        const isDesktop = window.innerWidth >= 1024;
 
-        // A. Circle Reveal Overlay (p = 0.08 .. 0.72 -> 0vmax .. 125vmax at 100% 50%)
-        if (sweepLayer && isDesktop) {
+        // A. Circle Reveal Overlay (p = 0.08 .. 0.72 -> 0vmax .. 130vmax at 100% 50% on BOTH Mobile & Desktop)
+        if (sweepLayer) {
             let radiusVmax = 0;
             if (p > 0.08) {
                 const t = Math.min(1, (p - 0.08) / 0.64);
-                radiusVmax = easeInOutCubic(t) * 125;
+                radiusVmax = easeInOutCubic(t) * 130;
             }
             const clipVal = 'circle(' + radiusVmax.toFixed(3) + 'vmax at 100% 50%)';
             sweepLayer.style.clipPath = clipVal;
             sweepLayer.style.webkitClipPath = clipVal;
         }
 
-        // B. FAQ Section Smooth Arrival Overlapping Track (-88vh on desktop)
+        // B. FAQ Section Smooth Arrival Overlapping Track (-65svh mobile, -88vh desktop)
         if (faqSection) {
-            if (!isDesktop) {
-                faqSection.style.opacity = '1';
-                faqSection.style.transform = 'none';
-                faqSection.style.pointerEvents = 'auto';
-            } else if (p < 0.65) {
+            if (p < 0.65) {
                 faqSection.style.opacity = '0';
                 faqSection.style.transform = 'translate3d(0, 28px, 0)';
                 faqSection.style.pointerEvents = 'none';
@@ -892,7 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 faqSection.style.transform = 'translate3d(0, 0, 0)';
                 faqSection.style.pointerEvents = 'auto';
             }
-            if (isDesktop && p >= 0.68) {
+            if (p >= 0.68) {
                 revealFaqRows();
             }
         }
@@ -940,23 +955,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (!prefersReducedMotion && faqRows.length) {
-        if (window.innerWidth >= 1024 && currentP < 0.68) {
+        if (currentP < 0.68) {
             faqRows.forEach((r) => {
                 r.style.opacity = '0';
                 r.style.transform = 'translate3d(0, 22px, 0)';
             });
-        } else if (window.innerWidth < 1024 && faqList && 'IntersectionObserver' in window) {
-            faqRows.forEach((r) => {
-                r.style.opacity = '0';
-                r.style.transform = 'translate3d(0, 22px, 0)';
-            });
-            const mobFaqObs = new IntersectionObserver((entries, obs) => {
-                if (entries.some((e) => e.isIntersecting)) {
-                    revealFaqRows();
-                    obs.disconnect();
-                }
-            }, { threshold: 0.14 });
-            mobFaqObs.observe(faqList);
         } else {
             faqRowsRevealed = true;
         }
