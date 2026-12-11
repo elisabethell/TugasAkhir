@@ -133,6 +133,42 @@ class HomeController extends Controller
             ->with('review_success', 'Terima kasih, absen dan masukan berhasil ditampilkan.');
     }
 
+    public function latestReviews(Request $request)
+    {
+        $afterId = max(0, (int) $request->query('after_id', 0));
+
+        if (!Schema::hasTable('coach_reviews')) {
+            return response()->json([
+                'status'    => 'success',
+                'reviews'   => [],
+                'latest_id' => $afterId,
+            ]);
+        }
+
+        $rows = $afterId > 0
+            ? CoachReview::visible()->where('id', '>', $afterId)->orderBy('id', 'asc')->limit(20)->get()
+            : CoachReview::visible()->orderBy('id', 'desc')->limit(20)->get()->reverse()->values();
+
+        $reviews = $rows->map(fn (CoachReview $r) => [
+            'id'     => (int) $r->id,
+            'author' => $r->reviewer_name,
+            'role'   => $r->reviewer_role ?: 'Player',
+            'quote'  => $r->quote,
+            'time'   => $r->created_at ? $r->created_at->diffForHumans(null, true) . ' lalu' : 'Baru saja',
+            'isUser' => false,
+        ])->values()->all();
+
+        $latestId = $rows->isNotEmpty()
+            ? (int) $rows->max('id')
+            : $afterId;
+
+        return response()->json([
+            'status'    => 'success',
+            'reviews'   => $reviews,
+            'latest_id' => $latestId,
+        ]);
+    }
+
     public function index()
     {
         try {

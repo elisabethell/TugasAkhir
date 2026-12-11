@@ -55,6 +55,17 @@ test('coach can submit a review on landing page via form and ajax without rating
         ->assertStatus(200)
         ->assertSee('Coach Test')
         ->assertSee('Coach Zeys');
+
+    $latestFirst = $this->getJson('/reviews/latest?after_id=0');
+    $latestFirst->assertStatus(200)
+        ->assertJsonPath('status', 'success')
+        ->assertJsonCount(2, 'reviews');
+
+    $afterFirstId = (int) $latestFirst->json('reviews.0.id');
+    $latestDelta = $this->getJson('/reviews/latest?after_id=' . $afterFirstId);
+    $latestDelta->assertStatus(200)
+        ->assertJsonCount(1, 'reviews')
+        ->assertJsonPath('reviews.0.author', 'Coach Zeys');
 });
 
 test('the homepage dashboard renders successfully', function () {

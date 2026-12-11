@@ -11,6 +11,7 @@ use App\Http\Controllers\AdminController;
 
 // Public Routes
 Route::get('/', [HomeController::class, 'landing'])->name('landing');
+Route::get('/reviews/latest', [HomeController::class, 'latestReviews'])->name('reviews.latest');
 Route::post('/reviews', [HomeController::class, 'storeReview'])->middleware('throttle:5,1')->name('reviews.store');
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');

@@ -584,6 +584,7 @@
         ];
 
         $dbChats = $coachReviews->map(fn ($r) => [
+            'id'     => (int) $r->id,
             'author' => $r->reviewer_name,
             'role'   => $r->reviewer_role ?: 'Player',
             'quote'  => $r->quote,
@@ -1420,6 +1421,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (chatViewport && chatStack && Array.isArray(initialFeed) && initialFeed.length) {
         const feedPool = initialFeed.slice();
+        const knownReviewIds = new Set(
+            feedPool.map((item) => Number(item.id || 0)).filter((id) => id > 0)
+        );
+        let latestReviewId = knownReviewIds.size ? Math.max(...knownReviewIds) : 0;
+        let isPollingInFlight = false;
         const itemBuffer = [];
         let nextIndex = 0;
         let attendanceCount = feedPool.length;
@@ -1767,6 +1773,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     };
                     newItem.isUser = true;
                     newItem.time = 'Baru saja';
+                    if (newItem.id) {
+                        const nid = Number(newItem.id);
+                        knownReviewIds.add(nid);
+                        latestReviewId = Math.max(latestReviewId, nid);
+                    }
 
                     feedPool.push(newItem);
                     appendBubble(newItem, true);
@@ -1788,6 +1799,73 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+
+        // Smart Polling (5s, pauses automatically when tab is hidden or user clicked Pause)
+        const latestReviewsPath = @json(route('reviews.latest', [], false));
+        const pollLatestReviews = async () => {
+            if (document.hidden || isPaused || isPollingInFlight) return;
+            isPollingInFlight = true;
+            try {
+                const res = await fetch(latestReviewsPath + '?after_id=' + encodeURIComponent(latestReviewId), {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                const incomingList = Array.isArray(data?.reviews) ? data.reviews : [];
+                let lastAuthor = null;
+
+                incomingList.forEach((item) => {
+                    const itemId = Number(item?.id || 0);
+                    if (itemId > 0 && knownReviewIds.has(itemId)) return;
+                    if (itemId > 0) {
+                        knownReviewIds.add(itemId);
+                        latestReviewId = Math.max(latestReviewId, itemId);
+                    }
+                    const bubbleItem = {
+                        id: itemId || undefined,
+                        author: item?.author || 'Anonim',
+                        role: item?.role || 'Player',
+                        quote: item?.quote || '',
+                        time: item?.time || 'Baru saja',
+                        isUser: false,
+                    };
+                    feedPool.push(bubbleItem);
+                    appendBubble(bubbleItem, true);
+                    attendanceCount += 1;
+                    lastAuthor = bubbleItem.author;
+                });
+
+                if (data?.latest_id) {
+                    latestReviewId = Math.max(latestReviewId, Number(data.latest_id));
+                }
+                if (lastAuthor) {
+                    if (countEl) countEl.textContent = String(attendanceCount);
+                    if (!isHovered) {
+                        chatViewport.scrollTop = chatViewport.scrollHeight;
+                    }
+                    if (!isUserTyping) {
+                        setTypingIndicator(false, lastAuthor + ' baru saja absen!');
+                    }
+                }
+            } catch (_) {
+                // Abaikan gangguan jaringan sementara; dicoba lagi siklus polling berikutnya
+            } finally {
+                isPollingInFlight = false;
+            }
+        };
+
+        window.setInterval(pollLatestReviews, 5000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !isPaused) {
+                pollLatestReviews();
+            }
+        });
     }
 });
 </script>
