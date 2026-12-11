@@ -8,6 +8,7 @@ use App\Services\LiquipediaApiService;
 use App\Models\MatchDataset;
 use App\Models\MatchGame;
 use App\Models\MapPool;
+use App\Models\CoachReview;
 use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 
@@ -27,6 +28,8 @@ class HomeController extends Controller
         $totalHeroes = 133;
         $totalGames = 0;
         $totalMatches = 0;
+        $activeMaps = [];
+        $coachReviews = collect();
 
         try {
             if (Schema::hasTable('match_games')) {
@@ -38,11 +41,62 @@ class HomeController extends Controller
             if (Schema::hasTable('match_datasets')) {
                 $totalMatches = MatchDataset::count();
             }
+            if (Schema::hasTable('map_pools') && MapPool::count() > 0) {
+                $activeMaps = MapPool::active()->orderBy('id', 'asc')->limit(4)->get()->map(function (MapPool $m) {
+                    return [
+                        'name'  => $m->name,
+                        'image' => $this->csvService->getMapImage($m->name),
+                    ];
+                })->values()->all();
+            }
+            if (Schema::hasTable('coach_reviews')) {
+                $coachReviews = CoachReview::visible()->latest()->limit(6)->get();
+            }
         } catch (\Throwable $e) {
-            // Gunakan default 0 bila tabel belum siap
+            // Gunakan default aman bila tabel belum tersedia
         }
 
-        return view('landing', compact('totalHeroes', 'totalGames', 'totalMatches'));
+        if (empty($activeMaps)) {
+            $activeMaps = [
+                ['name' => 'Flying Cloud',    'image' => asset('images/maps/flying_cloud.webp')],
+                ['name' => 'Healing Turtle',  'image' => asset('images/maps/healing_turtle.webp')],
+                ['name' => 'Revealing Wisps', 'image' => asset('images/maps/revealing_wisps.webp')],
+                ['name' => 'Golden Turret',   'image' => asset('images/maps/golden_turret.webp')],
+            ];
+        }
+
+        return view('landing', compact('totalHeroes', 'totalGames', 'totalMatches', 'activeMaps', 'coachReviews'));
+    }
+
+    public function storeReview(Request $request)
+    {
+        $validated = $request->validate([
+            'reviewer_name' => 'required|string|min:2|max:80',
+            'reviewer_role' => 'nullable|string|max:80',
+            'quote'         => 'required|string|min:8|max:360',
+        ]);
+
+        $name  = trim(strip_tags((string) $validated['reviewer_name']));
+        $role  = trim(strip_tags((string) ($validated['reviewer_role'] ?? '')));
+        $quote = trim(strip_tags((string) $validated['quote']));
+
+        if ($name === '' || $quote === '') {
+            return redirect(route('landing') . '#coachReviewFormSection')
+                ->withErrors(['quote' => 'Nama dan ulasan wajib diisi dengan teks yang valid.'])
+                ->withInput();
+        }
+
+        if (Schema::hasTable('coach_reviews')) {
+            CoachReview::create([
+                'reviewer_name' => $name,
+                'reviewer_role' => $role !== '' ? $role : 'Coach / Analyst',
+                'quote'         => $quote,
+                'is_visible'    => true,
+            ]);
+        }
+
+        return redirect(route('landing') . '#coachReviewQuotesSection')
+            ->with('review_success', 'Terima kasih, ulasan berhasil ditampilkan.');
     }
 
     public function index()
