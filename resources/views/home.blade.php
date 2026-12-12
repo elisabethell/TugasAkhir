@@ -4,6 +4,7 @@
 @section('custom_motion', true)
 
 @push('styles')
+<link rel="preload" as="image" href="{{ asset('images/hirara-desktop.webp') }}" fetchpriority="high">
 <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
 <style>
     html,
@@ -186,9 +187,6 @@
                 : asset('images/heroes/hirara.png')));
 @endphp
 
-@push('head')
-    <link rel="preload" as="image" href="{{ $hiraraRenderAsset }}" fetchpriority="high">
-@endpush
 
 @section('content')
 <div class="w-full space-y-5 pb-4">
@@ -564,29 +562,25 @@
             </div>
         </header>
 
-        <!-- 1. Kartu Hero Crimson Terpisah (rounded-[24px] mt-10) + Hirara 3D Pop-Out -->
-        <section class="hero-instant-enter relative mt-10">
-            <!-- LAYER 0 (z-0): Latar & Border Kartu Crimson -->
+        <!-- 1. Kartu Hero Crimson Terpisah (rounded-[24px]) + Hirara 3D Pop-Out -->
+        <section class="hero-instant-enter relative mt-6">
+            <!-- LAYER 0 (z-0): Latar Gelap-ke-Crimson & Border (berada di BELAKANG Hirara) -->
             <div class="absolute inset-0 z-0 rounded-[24px] border border-white/10 shadow-[0_20px_44px_-18px_rgba(136,19,55,0.60)]"
-                 style="background: linear-gradient(135deg, #520B21 0%, #7C0E2E 52%, #9F1239 100%);"></div>
+                 style="background: linear-gradient(108deg, #1B0711 0%, #3E091E 44%, #820F33 76%, #B81443 100%);"></div>
 
-            <!-- LAYER 1 (z-10): Wadah Hirara Pop-Out (di atas border atas kartu, terpotong rapi di sudut bawah & kanan) -->
-            <div class="absolute inset-x-0 bottom-0 -top-16 rounded-b-[24px] overflow-hidden pointer-events-none z-10">
+            <!-- LAYER 1 (z-10): Hirara Pop-Out (tanpa overlay kotak di atasnya = 0 garis potong) -->
+            <div class="absolute inset-x-0 bottom-0 -top-10 rounded-b-[24px] overflow-hidden pointer-events-none z-10">
                 <img src="{{ $hiraraRenderAsset }}"
                      alt="Hirara"
                      loading="eager"
                      fetchpriority="high"
                      decoding="sync"
-                     class="absolute -right-8 bottom-0 h-[calc(100%-8px)] w-auto max-w-none object-contain select-none"
-                     style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%, black 100%); filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4));">
+                     class="absolute -right-10 bottom-[-6px] h-[238px] w-auto max-w-none object-contain select-none"
+                     style="filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.38));">
             </div>
 
-            <!-- LAYER 2 (z-[15]): Gradient Fade Kiri Lembut untuk Kontras Teks -->
-            <div class="pointer-events-none absolute inset-0 z-[15] rounded-[24px] overflow-hidden"
-                 style="background: linear-gradient(90deg, rgba(16, 8, 16, 0.90) 0%, rgba(45, 9, 24, 0.72) 48%, rgba(82, 11, 33, 0.20) 76%, transparent 100%);"></div>
-
-            <!-- LAYER 3 (z-20): Teks & CTA Putih Solid -->
-            <div class="relative z-20 p-5 max-w-[74%] space-y-3.5">
+            <!-- LAYER 2 (z-20): Teks & CTA Putih Solid -->
+            <div class="relative z-20 p-5 max-w-[66%] space-y-3.5">
                 <div>
                     <span class="text-[9.5px] font-black uppercase tracking-[0.16em] text-rose-200/90 block mb-1">
                         MPL ID S18 &middot; LIQUIPEDIA
@@ -598,7 +592,6 @@
                         Cek sinergi tim &amp; counter lawan dari data MPL ID.
                     </p>
                 </div>
-
                 <div>
                     <a href="{{ route('draft.recommendation') }}"
                        class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center justify-center gap-2 active:scale-95 transition-all">
