@@ -11,6 +11,20 @@
         overflow-x: clip !important;
     }
 
+    @keyframes heroInstantReveal {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 8px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+    .hero-instant-enter {
+        animation: heroInstantReveal 280ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+    }
+
     .gsap-word-wrap {
         display: inline-block;
         overflow: hidden;
@@ -163,12 +177,18 @@
     $mobBlueLen = round(($bluePct / 100) * $mobUsableArc, 2);
     $mobRedLen = round(($redPct / 100) * $mobUsableArc, 2);
 
-    $hiraraRenderAsset = file_exists(public_path('images/hirara desktop.PNG'))
-        ? asset('images/' . rawurlencode('hirara desktop.PNG'))
-        : (file_exists(public_path('images/hirara.png'))
-            ? asset('images/hirara.png')
-            : asset('images/heroes/hirara.png'));
+    $hiraraRenderAsset = file_exists(public_path('images/hirara-desktop.webp'))
+        ? asset('images/hirara-desktop.webp')
+        : (file_exists(public_path('images/hirara desktop.PNG'))
+            ? asset('images/' . rawurlencode('hirara desktop.PNG'))
+            : (file_exists(public_path('images/hirara.png'))
+                ? asset('images/hirara.png')
+                : asset('images/heroes/hirara.png')));
 @endphp
+
+@push('head')
+    <link rel="preload" as="image" href="{{ $hiraraRenderAsset }}" fetchpriority="high">
+@endpush
 
 @section('content')
 <div class="w-full space-y-5 pb-4">
@@ -209,26 +229,30 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch mb-5">
 
             <!-- KIRI (lg:col-span-8): HERO BANNER REKOMENDASI DRAFT PICK + HIRARA 3D POP-OUT -->
-            <div data-bento-card class="lg:col-span-8 relative h-full min-h-[260px]">
-                <!-- LAYER 1 (z-10): Container Deep Crimson tanpa overflow-hidden -->
-                <div class="relative z-10 h-full rounded-[26px] border border-white/15 shadow-[0_24px_54px_-22px_rgba(136,19,55,0.62)] flex items-center"
-                     style="background: linear-gradient(135deg, #520B21 0%, #7C0E2E 52%, #9F1239 100%);">
+            <div class="hero-instant-enter lg:col-span-8 relative h-full min-h-[260px]">
+                <!-- LAYER 0 (z-0): Container Latar & Border Deep Crimson -->
+                <div class="absolute inset-0 z-0 rounded-[26px] border border-white/15 shadow-[0_24px_54px_-22px_rgba(136,19,55,0.62)]"
+                     style="background: linear-gradient(135deg, #520B21 0%, #7C0E2E 52%, #9F1239 100%);"></div>
 
-                    <!-- LAYER 2 (z-20): Hirara 3D Pop-Out (atas & kanan bebas, bawah sejajar 26px radius) -->
-                    <div class="pointer-events-none absolute inset-0 z-20"
-                         style="-webkit-clip-path: inset(-150px -30px 0px 0px round 0 0 26px 26px); clip-path: inset(-150px -30px 0px 0px round 0 0 26px 26px);">
-                        <img src="{{ $hiraraRenderAsset }}"
-                             alt="Hirara"
-                             class="absolute right-[-36px] top-[-96px] h-[calc(100%+96px)] w-auto max-w-none object-contain select-none"
-                             style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 22%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 22%, black 100%); filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));">
-                    </div>
+                <!-- LAYER 1 (z-10): Hirara 3D Pop-Out (di atas garis border atas, bawah sejajar 26px radius) -->
+                <div class="pointer-events-none absolute inset-0 z-10"
+                     style="-webkit-clip-path: inset(-150px -30px 0px 0px round 0 0 26px 26px); clip-path: inset(-150px -30px 0px 0px round 0 0 26px 26px);">
+                    <img src="{{ $hiraraRenderAsset }}"
+                         alt="Hirara"
+                         loading="eager"
+                         fetchpriority="high"
+                         decoding="sync"
+                         class="absolute right-[-36px] top-[-96px] h-[calc(100%+96px)] w-auto max-w-none object-contain select-none"
+                         style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 22%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 10%, black 22%, black 100%); filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));">
+                </div>
 
-                    <!-- LAYER 3 (z-30): Smooth Feathered Radial Dark Scrim -->
-                    <div class="pointer-events-none absolute inset-0 z-30 rounded-[26px] overflow-hidden"
-                         style="background: radial-gradient(ellipse 68% 125% at 18% 54%, rgba(14, 6, 14, 0.82) 0%, rgba(14, 6, 14, 0.52) 45%, rgba(14, 6, 14, 0.14) 74%, transparent 100%);"></div>
+                <!-- LAYER 2 (z-[15]): Smooth Feathered Radial Dark Scrim -->
+                <div class="pointer-events-none absolute inset-0 z-[15] rounded-[26px] overflow-hidden"
+                     style="background: radial-gradient(ellipse 68% 125% at 18% 54%, rgba(14, 6, 14, 0.82) 0%, rgba(14, 6, 14, 0.52) 45%, rgba(14, 6, 14, 0.14) 74%, transparent 100%);"></div>
 
-                    <!-- LAYER 4 (z-40): Foreground Text & CTAs -->
-                    <div class="relative z-40 p-6 xl:p-7 max-w-[490px] space-y-4">
+                <!-- LAYER 3 (z-20): Foreground Text & CTAs -->
+                <div class="relative z-20 h-full flex items-center">
+                    <div class="p-6 xl:p-7 max-w-[490px] space-y-4">
                         <div class="space-y-1.5">
                             <span class="inline-block text-[10px] font-black uppercase tracking-[0.18em] text-rose-200/90">
                                 MPL ID S18 &middot; LIQUIPEDIA
@@ -540,46 +564,47 @@
             </div>
         </header>
 
-        <!-- 1. Kartu Hero Crimson Terpisah (rounded-[24px] mt-8) + Hirara 3D Pop-Out -->
-        <section data-bento-card class="relative mt-8">
-            <!-- LAYER 1 (z-10): Kotak Kartu Crimson (tanpa overflow-hidden agar Hirara mencuat ke atas) -->
-            <div class="relative z-10 rounded-[24px] border border-white/15 shadow-[0_20px_44px_-18px_rgba(136,19,55,0.60)]"
-                 style="background: linear-gradient(135deg, #520B21 0%, #7C0E2E 52%, #9F1239 100%);">
+        <!-- 1. Kartu Hero Crimson Terpisah (rounded-[24px] mt-10) + Hirara 3D Pop-Out -->
+        <section class="hero-instant-enter relative mt-10">
+            <!-- LAYER 0 (z-0): Latar & Border Kartu Crimson -->
+            <div class="absolute inset-0 z-0 rounded-[24px] border border-white/10 shadow-[0_20px_44px_-18px_rgba(136,19,55,0.60)]"
+                 style="background: linear-gradient(135deg, #520B21 0%, #7C0E2E 52%, #9F1239 100%);"></div>
 
-                <!-- LAYER 2 (z-20): Hirara Pop-Out Atas Kanan + Fade Mask Kiri -->
-                <div class="pointer-events-none absolute inset-0 z-20"
-                     style="-webkit-clip-path: inset(-90px 0px 0px 0px round 0 0 24px 24px); clip-path: inset(-90px 0px 0px 0px round 0 0 24px 24px);">
-                    <img src="{{ $hiraraRenderAsset }}"
-                         alt="Hirara"
-                         class="absolute right-[-22px] top-[-54px] h-[calc(100%+54px)] w-auto max-w-none object-contain select-none"
-                         style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 14%, black 30%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 14%, black 30%, black 100%);">
+            <!-- LAYER 1 (z-10): Wadah Hirara Pop-Out (di atas border atas kartu, terpotong rapi di sudut bawah & kanan) -->
+            <div class="absolute inset-x-0 bottom-0 -top-16 rounded-b-[24px] overflow-hidden pointer-events-none z-10">
+                <img src="{{ $hiraraRenderAsset }}"
+                     alt="Hirara"
+                     loading="eager"
+                     fetchpriority="high"
+                     decoding="sync"
+                     class="absolute -right-8 bottom-0 h-[calc(100%-8px)] w-auto max-w-none object-contain select-none"
+                     style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%, black 100%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 18%, black 38%, black 100%); filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4));">
+            </div>
+
+            <!-- LAYER 2 (z-[15]): Gradient Fade Kiri Lembut untuk Kontras Teks -->
+            <div class="pointer-events-none absolute inset-0 z-[15] rounded-[24px] overflow-hidden"
+                 style="background: linear-gradient(90deg, rgba(16, 8, 16, 0.90) 0%, rgba(45, 9, 24, 0.72) 48%, rgba(82, 11, 33, 0.20) 76%, transparent 100%);"></div>
+
+            <!-- LAYER 3 (z-20): Teks & CTA Putih Solid -->
+            <div class="relative z-20 p-5 max-w-[74%] space-y-3.5">
+                <div>
+                    <span class="text-[9.5px] font-black uppercase tracking-[0.16em] text-rose-200/90 block mb-1">
+                        MPL ID S18 &middot; LIQUIPEDIA
+                    </span>
+                    <h2 class="text-lg font-black text-white tracking-tight uppercase leading-snug">
+                        REKOMENDASI DRAFT PICK
+                    </h2>
+                    <p class="text-xs text-rose-100/95 font-medium leading-relaxed mt-1">
+                        Cek sinergi tim &amp; counter lawan dari data MPL ID.
+                    </p>
                 </div>
 
-                <!-- LAYER 3 (z-30): Feathered Dark Scrim Kiri -->
-                <div class="pointer-events-none absolute inset-0 z-30 rounded-[24px] overflow-hidden"
-                     style="background: radial-gradient(ellipse 84% 118% at 14% 56%, rgba(11, 14, 23, 0.90) 0%, rgba(14, 6, 14, 0.68) 46%, rgba(14, 6, 14, 0.24) 75%, transparent 100%);"></div>
-
-                <!-- LAYER 4 (z-40): Teks & CTA Putih Solid -->
-                <div class="relative z-40 p-5 max-w-[78%] space-y-3.5">
-                    <div>
-                        <span class="text-[9.5px] font-black uppercase tracking-[0.16em] text-rose-200/90 block mb-1">
-                            MPL ID S18 &middot; LIQUIPEDIA
-                        </span>
-                        <h2 class="text-lg font-black text-white tracking-tight uppercase leading-snug">
-                            REKOMENDASI DRAFT PICK
-                        </h2>
-                        <p class="text-xs text-rose-100/95 font-medium leading-relaxed mt-1">
-                            Cek sinergi tim &amp; counter lawan dari data MPL ID.
-                        </p>
-                    </div>
-
-                    <div>
-                        <a href="{{ route('draft.recommendation') }}"
-                           class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center justify-center gap-2 active:scale-95 transition-all">
-                            <span>Mulai Draft</span>
-                            <span>&rarr;</span>
-                        </a>
-                    </div>
+                <div>
+                    <a href="{{ route('draft.recommendation') }}"
+                       class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center justify-center gap-2 active:scale-95 transition-all">
+                        <span>Mulai Draft</span>
+                        <span>&rarr;</span>
+                    </a>
                 </div>
             </div>
         </section>
