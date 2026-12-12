@@ -2,6 +2,62 @@
 
 @section('title', 'Statistik Hero & Tier List Pro Meta - MetaScout: Land of Dawn')
 
+@push('styles')
+<style>
+    #heroStatsTabIndicator {
+        position: absolute;
+        top: 0;
+        bottom: -1px;
+        left: 0;
+        z-index: 0;
+        background-color: #111728;
+        border-radius: 16px 16px 0 0;
+        pointer-events: none;
+        transition:
+            transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+            width 340ms cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform, width;
+    }
+    #heroStatsTabIndicator::before {
+        content: "";
+        position: absolute;
+        bottom: 1px;
+        left: -16px;
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+        background: radial-gradient(circle at 0 0, transparent 16px, #111728 16.5px);
+    }
+    #heroStatsTabIndicator::after {
+        content: "";
+        position: absolute;
+        bottom: 1px;
+        right: -16px;
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+        background: radial-gradient(circle at 100% 0, transparent 16px, #111728 16.5px);
+    }
+    #heroStatsStageIndicator,
+    #mapStatsSelectorIndicator {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 0;
+        z-index: 0;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #E11D48 0%, #9F1239 100%);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 4px 14px rgba(225, 29, 72, 0.32);
+        pointer-events: none;
+        transition:
+            transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+            width 320ms cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform, width;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="space-y-6">
 
@@ -14,29 +70,73 @@
         </div>
     </div>
 
-    <!-- 1.5. STAGE TABS (SESUAI LIQUIPEDIA OVERALL / REGULAR / PLAYOFFS) -->
-    <div data-count-scope class="flex items-center gap-2 flex-wrap border-b border-[#F3E8E8] pb-2">
-        <a href="{{ route('hero.statistics', ['stage' => 'overall']) }}" data-motion-cta
-           class="px-4 py-2 text-xs font-black rounded-xl transition-colors flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'overall' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
-            <span>Overall</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] tabular-nums {{ ($activeStage ?? 'overall') === 'overall' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
-                <span data-count-int="{{ $totalOverallGames ?? 215 }}">{{ $totalOverallGames ?? 215 }}</span> Games
+    <!-- 1.5. FLUID CONNECTED FOLDER TABS + SOLID MAIN PANEL (#111728) -->
+    <div id="heroStatsFolderShell">
+        <div id="heroStatsModeGroup"
+             role="tablist"
+             aria-label="Mode Statistik Hero"
+             class="relative z-20 flex items-end gap-1 pl-8 sm:pl-9 select-none">
+            <span id="heroStatsTabIndicator" aria-hidden="true">
+                <span class="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-gradient-to-r from-[#E11D48] via-[#FB7185] to-[#E11D48]"></span>
             </span>
-        </a>
-        <a href="{{ route('hero.statistics', ['stage' => 'regular']) }}" data-motion-cta
-           class="px-4 py-2 text-xs font-black rounded-xl transition-colors flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'regular' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
-            <span>Regular Season</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] tabular-nums {{ ($activeStage ?? 'overall') === 'regular' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
-                <span data-count-int="{{ $totalRegularGames ?? 174 }}">{{ $totalRegularGames ?? 174 }}</span> Games
-            </span>
-        </a>
-        <a href="{{ route('hero.statistics', ['stage' => 'playoffs']) }}" data-motion-cta
-           class="px-4 py-2 text-xs font-black rounded-xl transition-colors flex items-center gap-2 {{ ($activeStage ?? 'overall') === 'playoffs' ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-white hover:bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8]' }}">
-            <span>Playoffs</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] tabular-nums {{ ($activeStage ?? 'overall') === 'playoffs' ? 'bg-white/20 text-white' : 'bg-[#FAF8F8] text-gray-500' }}">
-                <span data-count-int="{{ $totalPlayoffGames ?? 41 }}">{{ $totalPlayoffGames ?? 41 }}</span> Games
-            </span>
-        </a>
+
+            <button type="button"
+                    id="heroStatsTabOverall"
+                    role="tab"
+                    aria-selected="{{ ($activeTab ?? 'overall') === 'overall' ? 'true' : 'false' }}"
+                    onclick="switchHeroStatsTab('overall')"
+                    class="relative z-10 px-3.5 sm:px-5 py-2.5 text-xs uppercase tracking-wider bg-transparent transition-colors duration-200 cursor-pointer whitespace-nowrap {{ ($activeTab ?? 'overall') === 'overall' ? 'text-white font-semibold' : 'text-slate-400 hover:text-slate-200 font-medium' }}">
+                KESELURUHAN
+            </button>
+            <button type="button"
+                    id="heroStatsTabMaps"
+                    role="tab"
+                    aria-selected="{{ ($activeTab ?? 'overall') === 'maps' ? 'true' : 'false' }}"
+                    onclick="switchHeroStatsTab('maps')"
+                    class="relative z-10 px-3.5 sm:px-5 py-2.5 text-xs uppercase tracking-wider bg-transparent transition-colors duration-200 cursor-pointer whitespace-nowrap {{ ($activeTab ?? 'overall') === 'maps' ? 'text-white font-semibold' : 'text-slate-400 hover:text-slate-200 font-medium' }}">
+                <span>STATISTIK HERO PER MAP</span>
+            </button>
+        </div>
+
+        <div id="heroStatsFolderPanel" class="relative z-10 bg-[#111728] rounded-[16px] sm:rounded-[20px] p-5 sm:p-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: KESELURUHAN (STAGE TABS, FILTER, TABEL LIQUIPEDIA)           -->
+    <!-- =================================================================== -->
+    <div id="overallStatsSection" class="space-y-6 {{ ($activeTab ?? 'overall') === 'maps' ? 'hidden' : '' }}">
+
+    <!-- STAGE TABS (FLUID SLIDING SEGMENTED CONTROL: OVERALL / REGULAR / PLAYOFFS) -->
+    <div class="border-b border-white/[0.08] pb-3 overflow-x-auto no-scrollbar">
+        <div id="heroStatsStageGroup"
+             data-count-scope
+             data-active-stage="{{ $activeStage ?? 'overall' }}"
+             class="relative inline-flex items-center p-1 rounded-full bg-[#0B0E17]/80 border border-white/10 select-none">
+            <span id="heroStatsStageIndicator" aria-hidden="true"></span>
+            <a href="{{ route('hero.statistics', ['stage' => 'overall']) }}"
+               data-stage-pill="overall"
+               class="relative z-10 px-3 sm:px-4 py-1.5 rounded-full text-xs font-black transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap {{ ($activeStage ?? 'overall') === 'overall' ? 'text-white' : 'text-slate-400 hover:text-slate-200' }}">
+                <span>Overall</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums transition-colors duration-200 {{ ($activeStage ?? 'overall') === 'overall' ? 'bg-white/20 text-white' : 'bg-white/[0.08] text-slate-400' }}">
+                    <span data-count-int="{{ $totalOverallGames ?? 215 }}">{{ $totalOverallGames ?? 215 }}</span> Games
+                </span>
+            </a>
+            <a href="{{ route('hero.statistics', ['stage' => 'regular']) }}"
+               data-stage-pill="regular"
+               class="relative z-10 px-3 sm:px-4 py-1.5 rounded-full text-xs font-black transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap {{ ($activeStage ?? 'overall') === 'regular' ? 'text-white' : 'text-slate-400 hover:text-slate-200' }}">
+                <span>Regular Season</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums transition-colors duration-200 {{ ($activeStage ?? 'overall') === 'regular' ? 'bg-white/20 text-white' : 'bg-white/[0.08] text-slate-400' }}">
+                    <span data-count-int="{{ $totalRegularGames ?? 174 }}">{{ $totalRegularGames ?? 174 }}</span> Games
+                </span>
+            </a>
+            <a href="{{ route('hero.statistics', ['stage' => 'playoffs']) }}"
+               data-stage-pill="playoffs"
+               class="relative z-10 px-3 sm:px-4 py-1.5 rounded-full text-xs font-black transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap {{ ($activeStage ?? 'overall') === 'playoffs' ? 'text-white' : 'text-slate-400 hover:text-slate-200' }}">
+                <span>Playoffs</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums transition-colors duration-200 {{ ($activeStage ?? 'overall') === 'playoffs' ? 'bg-white/20 text-white' : 'bg-white/[0.08] text-slate-400' }}">
+                    <span data-count-int="{{ $totalPlayoffGames ?? 41 }}">{{ $totalPlayoffGames ?? 41 }}</span> Games
+                </span>
+            </a>
+        </div>
     </div>
 
     <!-- 2. FILTER TOOLBAR -->
@@ -313,6 +413,91 @@
         </div>
     </div>
 
+    </div><!-- end #overallStatsSection -->
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: STATISTIK HERO PER MAP (SORTABLE, DEFAULT PICK DESC)         -->
+    <!-- =================================================================== -->
+    <div id="mapStatsSection" class="space-y-4 {{ ($activeTab ?? 'overall') === 'maps' ? '' : 'hidden' }}">
+        <div class="overflow-x-auto no-scrollbar">
+            <div id="mapStatsSelectorWrap"
+                 class="relative inline-flex items-center p-1 rounded-full bg-[#0B0E17]/80 border border-white/10 select-none">
+                <span id="mapStatsSelectorIndicator" aria-hidden="true"></span>
+                <div id="mapStatsSelectorButtons" class="flex items-center gap-0.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+        <div id="mapStatsSummary" class="card-custom p-3.5 sm:p-4 flex items-center justify-between flex-wrap gap-2">
+            <!-- Populated via JS -->
+        </div>
+
+        <!-- Mobile Sort Control & Cards (< 768px) -->
+        <div class="md:hidden space-y-2.5">
+            <div class="card-custom p-2.5 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-black uppercase tracking-wider text-gray-500">Urutkan:</span>
+                <div class="flex items-center gap-1.5">
+                    <select id="mapMobileSortSelect" onchange="changeMobileMapSort(this.value)" aria-label="Urutkan Statistik Map"
+                            class="bg-[#FAF8F8] border border-[#F3E8E8] text-gray-700 text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#700B1A] cursor-pointer">
+                        <option value="picks:desc" selected>Pick Tertinggi</option>
+                        <option value="bans:desc">Ban Tertinggi</option>
+                        <option value="presence:desc">Presence Tertinggi</option>
+                        <option value="win_rate:desc">Win Rate Tertinggi</option>
+                        <option value="shrunk_win_rate:desc">Shrunk WR Tertinggi</option>
+                        <option value="name:asc">Nama Hero (A–Z)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="space-y-2" id="mapStatsMobileList">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+
+        <!-- Desktop Sortable Table (>= 768px) -->
+        <div class="hidden md:block card-custom overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs" id="mapStatsTable">
+                    <thead>
+                        <tr class="bg-[#151A26] border-b border-white/[0.08] text-[10px] font-black uppercase tracking-wider text-gray-400 select-none">
+                            <th class="py-3 px-4 w-12 text-center border-r border-white/[0.06]">#</th>
+                            <th class="sticky-hero-col sticky left-0 z-20 py-3 px-4 border-r border-white/[0.06] cursor-pointer select-none hover:text-[#700B1A] transition"
+                                onclick="sortMapTable('name', false)">
+                                HERO <span id="map-sort-icon-name" class="text-gray-400 font-normal">&#8645;</span>
+                            </th>
+                            <th class="py-3 px-3 text-center cursor-pointer select-none hover:text-[#700B1A] transition"
+                                onclick="sortMapTable('picks', true)">
+                                PICK <span id="map-sort-icon-picks" class="text-[#700B1A] font-black">&darr;</span>
+                            </th>
+                            <th class="py-3 px-3 text-center cursor-pointer select-none hover:text-[#700B1A] transition"
+                                onclick="sortMapTable('bans', true)">
+                                BAN <span id="map-sort-icon-bans" class="text-gray-400 font-normal">&#8645;</span>
+                            </th>
+                            <th class="py-3 px-3 text-center cursor-pointer select-none hover:text-[#700B1A] transition"
+                                onclick="sortMapTable('presence', true)">
+                                PRESENCE <span id="map-sort-icon-presence" class="text-gray-400 font-normal">&#8645;</span>
+                            </th>
+                            <th class="py-3 px-3 text-center cursor-pointer select-none hover:text-[#700B1A] transition"
+                                onclick="sortMapTable('win_rate', true)">
+                                WIN RATE <span id="map-sort-icon-win_rate" class="text-gray-400 font-normal">&#8645;</span>
+                            </th>
+                            <th class="py-3 px-4 text-center cursor-pointer select-none hover:text-[#700B1A] transition"
+                                onclick="sortMapTable('shrunk_win_rate', true)">
+                                SHRUNK WR (M=5) <span id="map-sort-icon-shrunk_win_rate" class="text-gray-400 font-normal">&#8645;</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/[0.06]" id="mapStatsTbody">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+        </div><!-- end #heroStatsFolderPanel -->
+    </div><!-- end #heroStatsFolderShell -->
+
 </div>
 
 @push('scripts')
@@ -507,8 +692,472 @@
     }
 
     // Inisialisasi saat load
+    const heroStatsMapData = @json($mapAnalytics ?? []);
+    let activeHeroStatsTab = @json($activeTab ?? 'overall');
+    let activeStatsMapName = heroStatsMapData.length > 0 ? heroStatsMapData[0].name : '';
+    let mapSortKey = 'picks';
+    let mapSortDir = 'desc';
+
+    function getStatsMapImageUrl(mapName) {
+        const clean = String(mapName || '').toLowerCase().trim();
+        if (!clean || clean.includes('standard')) return '';
+        if (clean.includes('golden') || clean.includes('turret')) return '/images/maps/golden_turret.webp';
+        if (clean.includes('healing') || clean.includes('turtle')) return '/images/maps/healing_turtle.webp';
+        if (clean.includes('revealing') || clean.includes('wisp')) return '/images/maps/revealing_wisps.webp';
+        if (clean.includes('wall')) return '/images/maps/broken_wall.webp';
+        if (clean.includes('grass')) return '/images/maps/dangerous_grass.webp';
+        if (clean.includes('river')) return '/images/maps/expanding_river.webp';
+        if (clean.includes('cloud')) return '/images/maps/flying_cloud.webp';
+        return '';
+    }
+
+    function createMapThumbElement(mapName, cls) {
+        const imgUrl = getStatsMapImageUrl(mapName);
+        if (imgUrl) {
+            const img = document.createElement('img');
+            img.src = imgUrl;
+            img.alt = mapName || '';
+            img.className = cls + ' rounded-full border border-white/15 flex-shrink-0';
+            return img;
+        }
+        const span = document.createElement('span');
+        span.className = cls + ' rounded-full bg-[#18181B] text-white inline-flex items-center justify-center flex-shrink-0 border border-gray-700';
+        span.title = 'Standard Map';
+        span.textContent = 'M';
+        return span;
+    }
+
+    function createHeroAvatarElement(name, portrait, sizeClass) {
+        const img = document.createElement('img');
+        img.src = portrait || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(name || 'H') + '&background=700B1A&color=fff');
+        img.alt = name || '';
+        img.className = sizeClass + ' rounded-full object-cover border border-[#F3E8E8] flex-shrink-0';
+        img.onerror = () => {
+            img.onerror = null;
+            img.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name || 'H') + '&background=700B1A&color=fff';
+        };
+        return img;
+    }
+
+    function positionHeroStatsTabIndicator(animate = true) {
+        const indicator = document.getElementById('heroStatsTabIndicator');
+        const activeBtn = document.getElementById(activeHeroStatsTab === 'maps' ? 'heroStatsTabMaps' : 'heroStatsTabOverall');
+        if (!indicator || !activeBtn) return;
+
+        if (!animate) {
+            indicator.style.transition = 'none';
+        }
+        indicator.style.width = activeBtn.offsetWidth + 'px';
+        indicator.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, 0, 0)';
+        if (!animate) {
+            void indicator.offsetWidth;
+            indicator.style.transition = '';
+        }
+    }
+
+    function switchHeroStatsTab(tab, animateIndicator = true) {
+        activeHeroStatsTab = tab === 'maps' ? 'maps' : 'overall';
+
+        const overallBtn = document.getElementById('heroStatsTabOverall');
+        const mapsBtn = document.getElementById('heroStatsTabMaps');
+        const overallSection = document.getElementById('overallStatsSection');
+        const mapSection = document.getElementById('mapStatsSection');
+
+        if (overallBtn) {
+            overallBtn.className = 'relative z-10 px-3.5 sm:px-5 py-2.5 text-xs uppercase tracking-wider bg-transparent transition-colors duration-200 cursor-pointer whitespace-nowrap ' +
+                (activeHeroStatsTab === 'overall' ? 'text-white font-semibold' : 'text-slate-400 hover:text-slate-200 font-medium');
+            overallBtn.setAttribute('aria-selected', activeHeroStatsTab === 'overall' ? 'true' : 'false');
+        }
+        if (mapsBtn) {
+            mapsBtn.className = 'relative z-10 px-3.5 sm:px-5 py-2.5 text-xs uppercase tracking-wider bg-transparent transition-colors duration-200 cursor-pointer whitespace-nowrap ' +
+                (activeHeroStatsTab === 'maps' ? 'text-white font-semibold' : 'text-slate-400 hover:text-slate-200 font-medium');
+            mapsBtn.setAttribute('aria-selected', activeHeroStatsTab === 'maps' ? 'true' : 'false');
+        }
+
+        positionHeroStatsTabIndicator(animateIndicator);
+
+        if (overallSection) overallSection.classList.toggle('hidden', activeHeroStatsTab === 'maps');
+        if (mapSection) mapSection.classList.toggle('hidden', activeHeroStatsTab !== 'maps');
+
+        if (activeHeroStatsTab === 'maps') {
+            mapSortKey = 'picks';
+            mapSortDir = 'desc';
+            renderMapStatsPanel(false);
+        } else {
+            requestAnimationFrame(() => positionHeroStatsStageIndicator(false));
+        }
+    }
+
+    function positionHeroStatsStageIndicator(animate = true, customRect = null) {
+        const indicator = document.getElementById('heroStatsStageIndicator');
+        const group = document.getElementById('heroStatsStageGroup');
+        if (!indicator || !group) return;
+        const activeStage = group.dataset.activeStage || 'overall';
+        const activeLink = group.querySelector('[data-stage-pill="' + activeStage + '"]');
+        if (!activeLink) return;
+
+        const targetLeft = customRect ? customRect.left : activeLink.offsetLeft;
+        const targetWidth = customRect ? customRect.width : activeLink.offsetWidth;
+        if (!targetWidth) return;
+
+        if (!animate) {
+            indicator.style.transition = 'none';
+        }
+        indicator.style.width = targetWidth + 'px';
+        indicator.style.transform = 'translate3d(' + targetLeft + 'px, 0, 0)';
+        if (!animate) {
+            void indicator.offsetWidth;
+            indicator.style.transition = '';
+        }
+    }
+
+    function positionMapStatsSelectorIndicator(animate = true) {
+        const indicator = document.getElementById('mapStatsSelectorIndicator');
+        const wrap = document.getElementById('mapStatsSelectorWrap');
+        const selectorEl = document.getElementById('mapStatsSelectorButtons');
+        if (!indicator || !wrap || !selectorEl) return;
+
+        const activeBtn = Array.from(selectorEl.querySelectorAll('button[data-map-name]'))
+            .find((btn) => btn.dataset.mapName === activeStatsMapName);
+        if (!activeBtn || !activeBtn.offsetWidth) return;
+
+        const leftOffset = (activeBtn.offsetParent === wrap)
+            ? activeBtn.offsetLeft
+            : (selectorEl.offsetLeft + activeBtn.offsetLeft);
+
+        if (!animate) {
+            indicator.style.transition = 'none';
+        }
+        indicator.style.width = activeBtn.offsetWidth + 'px';
+        indicator.style.transform = 'translate3d(' + leftOffset + 'px, 0, 0)';
+        if (!animate) {
+            void indicator.offsetWidth;
+            indicator.style.transition = '';
+        }
+    }
+
+    function selectStatsMap(mapName) {
+        activeStatsMapName = mapName;
+        mapSortKey = 'picks';
+        mapSortDir = 'desc';
+        const mobSelect = document.getElementById('mapMobileSortSelect');
+        if (mobSelect) mobSelect.value = 'picks:desc';
+        renderMapStatsPanel(true);
+    }
+
+    function changeMobileMapSort(val) {
+        const parts = String(val || 'picks:desc').split(':');
+        mapSortKey = parts[0] || 'picks';
+        mapSortDir = parts[1] === 'asc' ? 'asc' : 'desc';
+        renderMapStatsRows();
+    }
+
+    function sortMapTable(key, isNumeric = false) {
+        if (mapSortKey === key) {
+            mapSortDir = (mapSortDir === 'desc') ? 'asc' : 'desc';
+        } else {
+            mapSortKey = key;
+            mapSortDir = isNumeric ? 'desc' : 'asc';
+        }
+        const mobSelect = document.getElementById('mapMobileSortSelect');
+        if (mobSelect) {
+            const candidate = mapSortKey + ':' + mapSortDir;
+            const optExists = Array.from(mobSelect.options).some((o) => o.value === candidate);
+            if (optExists) mobSelect.value = candidate;
+        }
+        renderMapStatsRows();
+    }
+
+    function updateMapSortIcons(activeKey, dir) {
+        const keys = ['name', 'picks', 'bans', 'presence', 'win_rate', 'shrunk_win_rate'];
+        keys.forEach((k) => {
+            const el = document.getElementById('map-sort-icon-' + k);
+            if (!el) return;
+            if (k === activeKey) {
+                el.className = 'text-[#700B1A] font-black';
+                el.innerHTML = (dir === 'desc') ? '&darr;' : '&uarr;';
+            } else {
+                el.className = 'text-gray-400 font-normal';
+                el.innerHTML = '&#8645;';
+            }
+        });
+    }
+
+    function getSortedMapHeroes(heroes) {
+        const list = Array.isArray(heroes) ? [...heroes] : [];
+        const isAsc = mapSortDir === 'asc';
+        list.sort((a, b) => {
+            if (mapSortKey === 'name') {
+                const nameA = String(a.name || '');
+                const nameB = String(b.name || '');
+                return isAsc ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+            }
+            const valA = Number(a[mapSortKey] || 0);
+            const valB = Number(b[mapSortKey] || 0);
+            if (valA !== valB) {
+                return isAsc ? (valA - valB) : (valB - valA);
+            }
+            const pickDiff = Number(b.picks || 0) - Number(a.picks || 0);
+            if (pickDiff !== 0) return pickDiff;
+            return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+        return list;
+    }
+
+    function renderMapStatsRows() {
+        const tbodyEl = document.getElementById('mapStatsTbody');
+        const mobileListEl = document.getElementById('mapStatsMobileList');
+        if (!tbodyEl) return;
+
+        const currentMap = heroStatsMapData.find((m) => m.name === activeStatsMapName) || heroStatsMapData[0];
+        if (!currentMap) return;
+
+        const sortedHeroes = getSortedMapHeroes(currentMap.heroes || []);
+        updateMapSortIcons(mapSortKey, mapSortDir);
+
+        tbodyEl.replaceChildren();
+        sortedHeroes.forEach((h, i) => {
+            const picks = Number(h.picks || 0);
+            const bans = Number(h.bans || 0);
+            const pres = Number(h.presence || (picks + bans));
+            const winRate = Number(h.win_rate || 0);
+            const shrunkWr = Number(h.shrunk_win_rate || 0);
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-[#FAF8F8]/90 transition stat-table-row ' + (i % 2 === 1 ? 'bg-[#FCFAFA]/40' : '');
+
+            const tdIdx = document.createElement('td');
+            tdIdx.className = 'py-2.5 px-4 text-center font-bold text-gray-400 tabular-nums border-r border-white/[0.06]';
+            tdIdx.textContent = String(i + 1);
+            tr.appendChild(tdIdx);
+
+            const tdHero = document.createElement('td');
+            tdHero.className = 'sticky-hero-col sticky left-0 z-10 py-2.5 px-4 align-middle border-r border-white/[0.06] whitespace-nowrap';
+            const heroWrap = document.createElement('div');
+            heroWrap.className = 'flex items-center gap-2.5';
+            heroWrap.appendChild(createHeroAvatarElement(h.name, h.portrait, 'w-7 h-7'));
+            const heroSpan = document.createElement('span');
+            heroSpan.className = 'font-extrabold text-white text-xs';
+            heroSpan.textContent = h.name || '';
+            heroWrap.appendChild(heroSpan);
+            tdHero.appendChild(heroWrap);
+            tr.appendChild(tdHero);
+
+            const makeRateCell = (countVal, rateVal, textClass) => {
+                const td = document.createElement('td');
+                td.className = 'py-2.5 px-3 text-center font-mono tabular-nums ' + textClass;
+                const mainSpan = document.createElement('span');
+                mainSpan.textContent = countVal + 'x ';
+                const pctSpan = document.createElement('span');
+                pctSpan.className = 'text-[10px] font-bold text-gray-400';
+                pctSpan.textContent = '(' + Number(rateVal || 0).toFixed(1) + '%)';
+                td.appendChild(mainSpan);
+                td.appendChild(pctSpan);
+                return td;
+            };
+
+            tr.appendChild(makeRateCell(picks, h.pick_rate, 'font-black text-[#18181B]'));
+            tr.appendChild(makeRateCell(bans, h.ban_rate, 'font-bold text-rose-700'));
+            tr.appendChild(makeRateCell(pres, h.presence_rate, 'font-black text-[#700B1A]'));
+
+            const tdWr = document.createElement('td');
+            const wrCls = picks === 0 ? 'text-gray-400' : (winRate >= 55 ? 'text-emerald-700' : (winRate >= 50 ? 'text-gray-700' : 'text-red-600'));
+            tdWr.className = 'py-2.5 px-3 text-center font-mono font-black tabular-nums ' + wrCls;
+            tdWr.textContent = picks > 0 ? (winRate.toFixed(1) + '%') : '—';
+            tr.appendChild(tdWr);
+
+            const tdShrunk = document.createElement('td');
+            tdShrunk.className = 'py-2.5 px-4 text-center font-mono font-black text-[#18181B] tabular-nums';
+            tdShrunk.textContent = shrunkWr.toFixed(1) + '%';
+            tr.appendChild(tdShrunk);
+
+            tbodyEl.appendChild(tr);
+        });
+
+        if (mobileListEl) {
+            mobileListEl.replaceChildren();
+            sortedHeroes.forEach((h, i) => {
+                const picks = Number(h.picks || 0);
+                const bans = Number(h.bans || 0);
+                const presRate = Number(h.presence_rate || 0).toFixed(1);
+                const winRate = Number(h.win_rate || 0);
+                const shrunkWr = Number(h.shrunk_win_rate || 0);
+
+                const card = document.createElement('div');
+                card.className = 'bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl p-2.5 flex items-center justify-between gap-2.5';
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-2.5 min-w-0';
+
+                const rank = document.createElement('span');
+                rank.className = 'text-[10px] font-black text-gray-400 w-5 text-center tabular-nums';
+                rank.textContent = String(i + 1);
+                left.appendChild(rank);
+                left.appendChild(createHeroAvatarElement(h.name, h.portrait, 'w-8 h-8'));
+
+                const meta = document.createElement('div');
+                meta.className = 'min-w-0';
+                const nm = document.createElement('div');
+                nm.className = 'font-black text-xs text-[#18181B] truncate';
+                nm.textContent = h.name || '';
+                const sub = document.createElement('div');
+                sub.className = 'text-[10px] font-bold text-gray-500 tabular-nums';
+                sub.textContent = 'Pick ' + picks + 'x • Ban ' + bans + 'x • Pres ' + presRate + '%';
+                meta.appendChild(nm);
+                meta.appendChild(sub);
+                left.appendChild(meta);
+
+                const right = document.createElement('div');
+                right.className = 'text-right flex-shrink-0';
+                const sr = document.createElement('div');
+                sr.className = 'text-xs font-black text-[#700B1A] font-mono tabular-nums';
+                sr.textContent = shrunkWr.toFixed(1) + '%';
+                const wrSub = document.createElement('div');
+                wrSub.className = 'text-[9px] font-bold text-gray-400 tabular-nums';
+                wrSub.textContent = 'Shrunk WR (' + (picks > 0 ? winRate.toFixed(1) + '%' : '—') + ')';
+                right.appendChild(sr);
+                right.appendChild(wrSub);
+
+                card.appendChild(left);
+                card.appendChild(right);
+                mobileListEl.appendChild(card);
+            });
+        }
+    }
+
+    function renderMapStatsPanel(animateIndicator = false) {
+        const selectorEl = document.getElementById('mapStatsSelectorButtons');
+        const summaryEl = document.getElementById('mapStatsSummary');
+        const tbodyEl = document.getElementById('mapStatsTbody');
+        const mobileListEl = document.getElementById('mapStatsMobileList');
+        if (!selectorEl || !summaryEl || !tbodyEl) return;
+
+        if (!Array.isArray(heroStatsMapData) || heroStatsMapData.length === 0) {
+            selectorEl.replaceChildren();
+            summaryEl.replaceChildren();
+            const msg = document.createElement('div');
+            msg.className = 'text-xs font-bold text-gray-400';
+            msg.textContent = 'Belum ada data map aktif di database.';
+            summaryEl.appendChild(msg);
+            tbodyEl.replaceChildren();
+            if (mobileListEl) mobileListEl.replaceChildren();
+            return;
+        }
+
+        const currentMap = heroStatsMapData.find((m) => m.name === activeStatsMapName) || heroStatsMapData[0];
+        activeStatsMapName = currentMap.name;
+
+        const existingBtns = Array.from(selectorEl.querySelectorAll('button[data-map-name]'));
+        const needsRebuild = existingBtns.length !== heroStatsMapData.length ||
+            existingBtns.some((b, idx) => b.dataset.mapName !== heroStatsMapData[idx].name);
+
+        if (needsRebuild) {
+            selectorEl.replaceChildren();
+            heroStatsMapData.forEach((m) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.mapName = m.name;
+                btn.addEventListener('click', () => selectStatsMap(m.name));
+                btn.appendChild(createMapThumbElement(m.name, 'w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover'));
+
+                const lbl = document.createElement('span');
+                lbl.textContent = m.name;
+                btn.appendChild(lbl);
+
+                selectorEl.appendChild(btn);
+            });
+        }
+
+        Array.from(selectorEl.querySelectorAll('button[data-map-name]')).forEach((btn) => {
+            const isSel = btn.dataset.mapName === currentMap.name;
+            btn.className = 'relative z-10 pl-1.5 pr-3.5 py-1.5 rounded-full text-xs font-extrabold transition-colors duration-200 cursor-pointer flex items-center gap-1.5 whitespace-nowrap ' +
+                (isSel ? 'text-white' : 'text-slate-400 hover:text-slate-200');
+            btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        });
+
+        positionMapStatsSelectorIndicator(animateIndicator);
+
+        const heroes = Array.isArray(currentMap.heroes) ? currentMap.heroes : [];
+        summaryEl.replaceChildren();
+
+        const sumLeft = document.createElement('div');
+        sumLeft.className = 'flex items-center gap-3';
+        sumLeft.appendChild(createMapThumbElement(currentMap.name, 'w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover shadow-md'));
+        const sumTitle = document.createElement('div');
+        sumTitle.className = 'text-base sm:text-lg font-black text-[#18181B]';
+        sumTitle.textContent = currentMap.name;
+        sumLeft.appendChild(sumTitle);
+
+        const sumRight = document.createElement('div');
+        sumRight.className = 'flex items-center gap-2 sm:gap-3 text-xs font-bold';
+        const gamePill = document.createElement('span');
+        gamePill.className = 'px-3 py-1 rounded-full bg-white border border-[#F3E8E8] text-[#700B1A] font-black tabular-nums';
+        gamePill.textContent = Number(currentMap.total_games || 0) + ' Game';
+        const heroPill = document.createElement('span');
+        heroPill.className = 'px-3 py-1 rounded-full bg-white border border-[#F3E8E8] text-gray-700 font-extrabold tabular-nums';
+        heroPill.textContent = heroes.length + ' Hero Tercatat';
+        sumRight.appendChild(gamePill);
+        sumRight.appendChild(heroPill);
+
+        summaryEl.appendChild(sumLeft);
+        summaryEl.appendChild(sumRight);
+
+        renderMapStatsRows();
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         filterStatsTable();
+        positionHeroStatsTabIndicator(false);
+
+        const stageGroup = document.getElementById('heroStatsStageGroup');
+        if (stageGroup) {
+            stageGroup.querySelectorAll('a[data-stage-pill]').forEach((link) => {
+                link.addEventListener('click', function() {
+                    const currStage = stageGroup.dataset.activeStage || 'overall';
+                    const currPill = stageGroup.querySelector('[data-stage-pill="' + currStage + '"]');
+                    if (currPill) {
+                        try {
+                            sessionStorage.setItem('metascout_stats_prev_stage_rect', JSON.stringify({
+                                left: currPill.offsetLeft,
+                                width: currPill.offsetWidth
+                            }));
+                        } catch (e) {}
+                    }
+                });
+            });
+        }
+
+        let prevStageRect = null;
+        try {
+            const rawPrev = sessionStorage.getItem('metascout_stats_prev_stage_rect');
+            if (rawPrev) {
+                prevStageRect = JSON.parse(rawPrev);
+                sessionStorage.removeItem('metascout_stats_prev_stage_rect');
+            }
+        } catch (e) {}
+
+        if (prevStageRect && typeof prevStageRect.left === 'number' && typeof prevStageRect.width === 'number') {
+            positionHeroStatsStageIndicator(false, prevStageRect);
+            requestAnimationFrame(() => positionHeroStatsStageIndicator(true));
+        } else {
+            positionHeroStatsStageIndicator(false);
+        }
+
+        if (activeHeroStatsTab === 'maps') {
+            switchHeroStatsTab('maps', false);
+        }
+        window.addEventListener('resize', () => {
+            positionHeroStatsTabIndicator(false);
+            positionHeroStatsStageIndicator(false);
+            positionMapStatsSelectorIndicator(false);
+        });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                positionHeroStatsTabIndicator(false);
+                positionHeroStatsStageIndicator(false);
+                positionMapStatsSelectorIndicator(false);
+            });
+        }
     });
 </script>
 @endpush

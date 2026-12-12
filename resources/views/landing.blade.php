@@ -329,7 +329,14 @@
 <div id="landingFlowRoot" class="py-0 sm:py-2" style="overflow-x: clip;">
 
     <!-- 1. HERO SECTION BANNER -->
-    <section id="landingHeroSection" class="card-custom landing-seamless-card landing-hero-surface min-h-[390px] sm:min-h-[calc(100vh-4rem)] p-5 sm:p-10 md:px-14 md:py-16 relative overflow-hidden bg-[#0B0D13] border border-[#F3E8E8] flex flex-col justify-center">
+    <section id="landingHeroSection" class="card-custom landing-seamless-card landing-hero-surface min-h-[390px] sm:min-h-[calc(100vh-4rem)] pt-20 pb-8 px-5 sm:p-10 md:px-14 md:py-16 relative overflow-hidden bg-[#0B0D13] border border-[#F3E8E8] flex flex-col justify-center">
+        <!-- Mobile Top-Left Brand Header (< lg, sejajar dengan floating burger kanan atas) -->
+        <a href="{{ route('landing') }}"
+           class="lg:hidden absolute top-4 left-4 z-20 inline-flex items-center gap-2 h-11 group"
+           aria-label="MetaScout Beranda">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-b from-[#E11D48] to-[#9F1239] text-white border border-white/20 flex items-center justify-center font-black text-[11px] shadow-[0_4px_12px_rgba(225,29,72,0.35)] flex-shrink-0">M</span>
+            <span class="font-bold text-sm tracking-wider text-white group-hover:text-rose-200 transition-colors uppercase leading-none">METASCOUT</span>
+        </a>
         <div class="absolute inset-0 z-0 pointer-events-none">
             <img src="/images/backgrounds/landing-hero-bg.jpg"
                  alt=""
@@ -391,46 +398,46 @@
         <div class="max-w-5xl space-y-12">
             <div class="space-y-4">
                 <h2 data-gsap-words="scroll" class="text-2xl sm:text-4xl md:text-[2.65rem] font-black text-white tracking-tight leading-[1.15]">
-                    Simulator Draft DNA, Ringkasan Turnamen, dan Statistik Hero.
+                    Susun draft lebih tepat dari data asli MPL ID.
                 </h2>
                 <p data-gsap-text-line class="text-sm sm:text-base text-gray-400 font-medium leading-relaxed max-w-2xl">
-                    Seluruh instrumen analisis draft dan turnamen MPL ID tersaji langsung tanpa kotak berlebih.
+                    Mulai dari simulasi Draft DNA tim pro sampai statistik hero di tiap map&mdash;semuanya diolah langsung dari data pertandingan MPL ID S18.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
                 <div data-gsap-text-line class="border-t border-white/10 pt-5 space-y-2.5">
                     <div class="text-[11px] font-black tracking-widest text-[#FB7185] uppercase">01</div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Simulator Draft 5v5</h3>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Rekomendasi Draft Pick</h3>
                     <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        Rekomendasi hero real-time berbasis Draft DNA 9 tim pro, sinergi sekutu, counter lawan, dan map aktif.
+                        Rekomendasi hero secara real-time berdasarkan Draft DNA tim pro, sinergi tim, counter lawan, dan kondisi map aktif.
                     </p>
                     <a href="{{ route('draft.recommendation') }}" class="inline-flex items-center gap-1.5 pt-1 text-xs font-extrabold uppercase tracking-wider text-[#FDA4AF] hover:text-white transition-colors">
-                        <span>Buka Simulator</span>
+                        <span>MULAI DRAFT</span>
                         <span>&rarr;</span>
                     </a>
                 </div>
 
                 <div data-gsap-text-line class="border-t border-white/10 pt-5 space-y-2.5">
                     <div class="text-[11px] font-black tracking-widest text-[#FB7185] uppercase">02</div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Overview MPL ID</h3>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Statistik Hero &amp; Map</h3>
                     <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        Ringkasan dominasi Blue vs Red side, tempo durasi game, serta daftar hero paling diprioritaskan sepanjang musim.
+                        Cek Win Rate, Pick Rate, Ban Rate, serta performa spesifik tiap hero di 4 map aktif sepanjang musim.
                     </p>
-                    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 pt-1 text-xs font-extrabold uppercase tracking-wider text-[#FDA4AF] hover:text-white transition-colors">
-                        <span>Lihat Ringkasan</span>
+                    <a href="{{ route('hero.statistics') }}" class="inline-flex items-center gap-1.5 pt-1 text-xs font-extrabold uppercase tracking-wider text-[#FDA4AF] hover:text-white transition-colors">
+                        <span>LIHAT STATISTIK</span>
                         <span>&rarr;</span>
                     </a>
                 </div>
 
                 <div data-gsap-text-line class="border-t border-white/10 pt-5 space-y-2.5">
                     <div class="text-[11px] font-black tracking-widest text-[#FB7185] uppercase">03</div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Tier List &amp; Statistik</h3>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Dataset Match MPL ID</h3>
                     <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        Catatan Win Rate, Pick Rate, dan Ban Rate historis per hero lengkap dengan filter role serta histori match asli.
+                        Telusuri riwayat pertandingan asli Regular Season dan Playoffs MPL ID S18 yang bersumber dari Liquipedia.
                     </p>
-                    <a href="{{ route('hero.statistics') }}" class="inline-flex items-center gap-1.5 pt-1 text-xs font-extrabold uppercase tracking-wider text-[#FDA4AF] hover:text-white transition-colors">
-                        <span>Buka Statistik</span>
+                    <a href="{{ route('matches') }}" class="inline-flex items-center gap-1.5 pt-1 text-xs font-extrabold uppercase tracking-wider text-[#FDA4AF] hover:text-white transition-colors">
+                        <span>BUKA DATA MATCH</span>
                         <span>&rarr;</span>
                     </a>
                 </div>

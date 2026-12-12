@@ -266,7 +266,7 @@ class HomeController extends Controller
             ?: ($b['bans'] <=> $a['bans'])
             ?: ($b['contest_rate'] <=> $a['contest_rate'])
         );
-        $topBannedHeroes = array_map($formatHeroBar, array_slice($bannedSorted, 0, 5));
+        $topBannedHeroes = array_map($formatHeroBar, array_slice($bannedSorted, 0, 10));
 
         $pickedSorted = $topStats;
         usort($pickedSorted, fn (array $a, array $b) =>
@@ -274,13 +274,13 @@ class HomeController extends Controller
             ?: ($b['picks'] <=> $a['picks'])
             ?: ($b['wr'] <=> $a['wr'])
         );
-        $topPickedHeroes = array_map($formatHeroBar, array_slice($pickedSorted, 0, 5));
+        $topPickedHeroes = array_map($formatHeroBar, array_slice($pickedSorted, 0, 10));
 
         $wrCandidates = array_values(array_filter($topStats, fn (array $h) => ($h['picks'] ?? 0) >= 10));
-        if (count($wrCandidates) < 5) {
+        if (count($wrCandidates) < 10) {
             $wrCandidates = array_values(array_filter($topStats, fn (array $h) => ($h['picks'] ?? 0) >= 3));
         }
-        if (count($wrCandidates) < 5) {
+        if (count($wrCandidates) < 10) {
             $wrCandidates = array_values(array_filter($topStats, fn (array $h) => ($h['picks'] ?? 0) > 0));
         }
         if (empty($wrCandidates)) {
@@ -291,7 +291,7 @@ class HomeController extends Controller
             ?: ($b['picks'] <=> $a['picks'])
             ?: ($b['wins'] <=> $a['wins'])
         );
-        $topWinRateHeroes = array_map($formatHeroBar, array_slice($wrCandidates, 0, 5));
+        $topWinRateHeroes = array_map($formatHeroBar, array_slice($wrCandidates, 0, 10));
 
         $initialUniqueTopCount = count(array_unique(array_merge(
             array_column($topBannedHeroes, 'name'),

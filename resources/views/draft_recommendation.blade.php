@@ -320,7 +320,7 @@
     body.preview-dark .card-custom,
     body.preview-dark .dna-slide-card,
     body.preview-dark #inferenceTraceModal > div,
-    body.preview-dark #mapPickerModal > div {
+    body.preview-dark #mapModalCard {
         background-color: #131620 !important;
         border-color: #242A3B !important;
     }
@@ -510,6 +510,145 @@
         border-color: #334155;
         box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.72);
     }
+
+    /* Modal PILIH MAP: Stage 1 (Horizon Line) -> Stage 2 (GPU Expand Open, Mobile Safari Safe) */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #mapPickerModal {
+        opacity: 0;
+        transition: opacity 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    #mapPickerModal.is-visible {
+        opacity: 1;
+    }
+    #mapModalScanLine {
+        height: 2px;
+        opacity: 0;
+        transform: scaleX(0);
+        -webkit-transform: scaleX(0);
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.92) 20%, #FB7185 50%, rgba(255, 255, 255, 0.92) 80%, transparent 100%);
+        box-shadow: 0 0 18px rgba(244, 63, 94, 0.75), 0 0 8px rgba(255, 255, 255, 0.55);
+        will-change: transform, opacity;
+    }
+    #mapModalScanLine.is-expanding {
+        opacity: 1;
+        transform: scaleX(1);
+        -webkit-transform: scaleX(1);
+        transition:
+            transform 180ms cubic-bezier(0.32, 0.72, 0, 1),
+            -webkit-transform 180ms cubic-bezier(0.32, 0.72, 0, 1),
+            opacity 130ms ease;
+    }
+    #mapModalScanLine.is-fading {
+        opacity: 0;
+        transform: scaleX(1);
+        -webkit-transform: scaleX(1);
+        transition: opacity 160ms ease;
+    }
+    #mapModalScanLine.is-collapsing {
+        opacity: 0;
+        transform: scaleX(0);
+        -webkit-transform: scaleX(0);
+        transition:
+            transform 220ms cubic-bezier(0.32, 0.72, 0, 1),
+            -webkit-transform 220ms cubic-bezier(0.32, 0.72, 0, 1),
+            opacity 200ms ease;
+    }
+    #mapModalCard {
+        opacity: 0;
+        transform-origin: center center;
+        -webkit-transform-origin: center center;
+        transform: scaleY(0.02) scaleX(0.96);
+        -webkit-transform: scaleY(0.02) scaleX(0.96);
+        will-change: transform, opacity;
+    }
+    #mapModalCard.is-open {
+        opacity: 1;
+        transform: scaleY(1) scaleX(1);
+        -webkit-transform: scaleY(1) scaleX(1);
+        transition:
+            transform 270ms cubic-bezier(0.32, 0.72, 0, 1),
+            -webkit-transform 270ms cubic-bezier(0.32, 0.72, 0, 1),
+            opacity 90ms ease;
+    }
+    #mapModalCard.is-closing {
+        opacity: 0;
+        transform: scaleY(0.02) scaleX(0.96);
+        -webkit-transform: scaleY(0.02) scaleX(0.96);
+        transition:
+            transform 200ms cubic-bezier(0.32, 0.72, 0, 1),
+            -webkit-transform 200ms cubic-bezier(0.32, 0.72, 0, 1),
+            opacity 170ms ease 30ms;
+    }
+    #mapModalContent {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+        will-change: opacity, transform;
+    }
+    #mapModalContent.is-ready {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition:
+            opacity 210ms cubic-bezier(0.32, 0.72, 0, 1),
+            transform 210ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    #mapModalContent.is-hiding {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+        transition:
+            opacity 100ms ease,
+            transform 100ms ease;
+    }
+
+    /* Inline Floating Dropdowns (DNA & Map) + Staggered Items */
+    .arena-inline-dropdown {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translate3d(0, -8px, 0) scale(0.98);
+        transform-origin: top center;
+        transition:
+            opacity 260ms cubic-bezier(0.32, 0.72, 0, 1),
+            transform 260ms cubic-bezier(0.32, 0.72, 0, 1),
+            visibility 260ms ease;
+        will-change: opacity, transform;
+    }
+    .arena-inline-dropdown.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    .arena-inline-dropdown .arena-dd-item {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
+        transition:
+            opacity 220ms cubic-bezier(0.32, 0.72, 0, 1),
+            transform 220ms cubic-bezier(0.32, 0.72, 0, 1),
+            background-color 150ms ease,
+            border-color 150ms ease;
+    }
+    .arena-inline-dropdown.is-open .arena-dd-item {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition-delay: var(--dd-delay, 0ms);
+    }
+
+    /* Fluid Sliding Center Tabs Indicator & Tab Content Transition */
+    #centerTabIndicator {
+        transition:
+            transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+            width 320ms cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform, width;
+    }
+    @keyframes centerPaneEnter {
+        from { opacity: 0; transform: translate3d(0, 6px, 0); }
+        to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .center-pane-enter {
+        animation: centerPaneEnter 200ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
 </style>
 @endpush
 
@@ -605,82 +744,127 @@
     <!-- ========================================================================= -->
     <section id="stepDraftArenaView" class="hidden space-y-2.5">
 
-        <!-- 1. TOP ARENA HEADER BAR (DNA AKTIF + MINI STATS + GANTI DNA + RESET + RUMUS) -->
-        <div id="arenaTopBar" class="card-custom preview-card-elevated px-4 py-2 flex items-center justify-between flex-wrap gap-2.5">
-            <div class="flex items-center gap-2.5 flex-wrap">
-                <h2 class="text-sm sm:text-base font-black text-[#18181B] tracking-tight">
+        <!-- 1. COMPACT TOP ARENA PANEL (HEADER + 2 ICON ACTIONS + DNA & MAP DROPDOWNS + COLLAPSIBLE HERO TIM) -->
+        <div id="arenaTopBar" class="card-custom preview-card-elevated relative z-40 p-3.5 sm:px-5 sm:py-3.5">
+            <!-- Baris 1: Judul Polos + 2 Tombol Ikon Ringkas (pr-12 di mobile agar aman dari burger) -->
+            <div class="flex items-center justify-between gap-2 pr-12 lg:pr-0">
+                <h2 class="text-sm sm:text-base font-black text-white tracking-tight">
                     Rekomendasi Draft
                 </h2>
-                <span class="text-[10px] font-bold text-gray-400 bg-[#FAF8F8] border border-[#F3E8E8] px-2 py-0.5 rounded-full">
-                    MPL ID S18 • {{ $datasetTotalGames ?? 215 }} Game
-                </span>
-            </div>
 
-            <!-- TENGAH: RINGKASAN DNA TIM (W% / L%, MOST PICK 3 KEPALA, MOST BANNED 3 KEPALA) -->
-            <div id="arenaDnaSummaryStrip" class="flex items-center gap-2 flex-wrap">
-                <!-- Win / Lose Rate -->
-                <div class="flex items-center gap-2 bg-[#FAF8F8] border border-[#F3E8E8] rounded-full px-2.5 py-1 text-[10.5px] font-black tabular-nums">
-                    <span class="text-emerald-700">W <span id="arenaDnaWinPct">0.0%</span></span>
-                    <span class="text-gray-400">|</span>
-                    <span class="text-red-600">L <span id="arenaDnaLosePct">0.0%</span></span>
-                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button"
+                            onclick="resetDraft()"
+                            title="Draft Baru"
+                            aria-label="Draft Baru"
+                            class="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </button>
 
-                <!-- Most Picked (3 Kepala Hero) -->
-                <div class="flex items-center gap-1.5 bg-[#FAF8F8] border border-[#F3E8E8] rounded-full pl-2.5 pr-1.5 py-0.5">
-                    <span class="text-[9.5px] font-black uppercase tracking-wider text-gray-500">Most Pick</span>
-                    <div id="arenaDnaMostPickHeads" class="flex items-center -space-x-1.5">
-                        <!-- Populated via JS -->
-                    </div>
-                </div>
-
-                <!-- Most Banned (3 Kepala Hero) -->
-                <div class="flex items-center gap-1.5 bg-[#FAF8F8] border border-[#F3E8E8] rounded-full pl-2.5 pr-1.5 py-0.5">
-                    <span class="text-[9.5px] font-black uppercase tracking-wider text-red-600">Most Banned</span>
-                    <div id="arenaDnaMostBanHeads" class="flex items-center -space-x-1.5">
-                        <!-- Populated via JS -->
-                    </div>
+                    <button type="button"
+                            onclick="openInferenceTraceModal()"
+                            title="Rumus SAW + Bayesian Shrinkage"
+                            aria-label="Rumus"
+                            class="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <!-- Active DNA Badge -->
-                <div class="flex items-center gap-1.5 bg-[#FAF8F8] border border-[#F3E8E8] rounded-full pl-1.5 pr-2.5 py-0.5">
-                    <img id="arenaDnaLogo" src="/images/teams/default.png" alt="Logo" class="team-logo-well w-5 h-5 object-contain rounded-full bg-white border border-[#F3E8E8] p-0.5" onerror="this.src='/images/teams/default.png'">
-                    <span class="text-[11px] font-black text-[#18181B]">
-                        DNA: <span id="arenaDnaName" class="text-[#700B1A]">-</span>
-                    </span>
-                </div>
-
-                <!-- Selector Map Button (Membuka Popup Pilih Map / Auto) -->
+            <!-- Baris 2: Pemilih DNA & Map Sejajar (grid-cols-2 gap-2) -->
+            <div class="grid grid-cols-2 gap-2 mt-2.5">
                 <button type="button"
-                        id="arenaMapButton"
-                        onclick="openMapPickerModal('arena')"
+                        id="arenaDnaDropdownBtn"
+                        aria-expanded="false"
+                        onclick="toggleArenaDnaDropdown(event)"
+                        class="w-full min-w-0 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-white/10 hover:border-white/20 transition cursor-pointer text-left">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <img id="arenaDnaLogo" src="/images/teams/default.png" alt="Logo" class="team-logo-well w-5 h-5 object-contain rounded-full flex-shrink-0" onerror="this.src='/images/teams/default.png'">
+                        <span id="arenaDnaName" class="text-xs font-extrabold text-white truncate">-</span>
+                    </span>
+                    <svg id="arenaDnaChevron" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+
+                <button type="button"
+                        id="arenaMapDropdownBtn"
+                        aria-expanded="false"
                         aria-label="Pilih Map Pertandingan"
-                        class="bg-[#FAF8F8] hover:bg-white text-[#18181B] border border-[#F3E8E8] hover:border-[#700B1A] rounded-full pl-1.5 pr-3 py-0.5 text-[11px] font-black transition cursor-pointer flex items-center gap-1.5">
-                    <span id="arenaMapThumbWrap" class="w-5 h-5 rounded-full overflow-hidden bg-[#FCECEE] text-[#700B1A] flex items-center justify-center flex-shrink-0">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                        onclick="toggleArenaMapDropdown(event)"
+                        class="w-full min-w-0 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-white/10 hover:border-white/20 transition cursor-pointer text-left">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span id="arenaMapThumbWrap" class="w-5 h-5 rounded-full overflow-hidden bg-white/10 text-rose-300 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                        </span>
+                        <span id="arenaMapBtnLabel" class="text-xs font-extrabold text-white truncate">Map: Auto</span>
                     </span>
-                    <span id="arenaMapBtnLabel">Map: Auto</span>
-                    <svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    <svg id="arenaMapChevron" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Baris 3: Statistik Tim Collapsible (Default Tertutup) -->
+            <div class="border-t border-white/[0.06] pt-2.5 mt-2.5">
+                <button type="button"
+                        id="arenaTeamStatsToggleBtn"
+                        aria-expanded="false"
+                        onclick="toggleArenaTeamStats()"
+                        class="w-full flex items-center justify-between gap-2 text-[11px] font-bold cursor-pointer group">
+                    <span class="flex items-center gap-2 text-slate-300 group-hover:text-white transition-colors tabular-nums">
+                        <span>WR <strong id="arenaTeamStatsSummaryWr" class="text-emerald-400">0.0%</strong></span>
+                        <span class="text-white/25">&middot;</span>
+                        <span>Hero Tim</span>
+                    </span>
+                    <svg id="arenaTeamStatsChevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-[300ms] ease-[cubic-bezier(0.32,0.72,0,1)]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
                 </button>
 
-                <button type="button"
-                        onclick="backToDnaSelector()"
-                        class="bg-white hover:bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider transition cursor-pointer">
-                    Ganti DNA
-                </button>
+                <div id="arenaTeamStatsCollapse"
+                     class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-[300ms] ease-[cubic-bezier(0.32,0.72,0,1)]">
+                    <div class="overflow-hidden">
+                        <div class="pt-2.5 flex items-center justify-between flex-wrap gap-3 text-[11px]">
+                            <div class="flex items-center gap-2 font-black tabular-nums">
+                                <span class="text-emerald-400">W <span id="arenaDnaWinPct">0.0%</span></span>
+                                <span class="text-white/25">/</span>
+                                <span class="text-rose-400">L <span id="arenaDnaLosePct">0.0%</span></span>
+                            </div>
 
-                <button type="button"
-                        onclick="resetDraft()"
-                        class="bg-white hover:bg-[#FAF8F8] text-gray-700 border border-[#F3E8E8] rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 transition cursor-pointer">
-                    <span>Draft Baru</span>
-                </button>
+                            <div class="flex items-center gap-4 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Most Pick</span>
+                                    <div id="arenaDnaMostPickHeads" class="flex items-center -space-x-1.5"></div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-400">Most Ban</span>
+                                    <div id="arenaDnaMostBanHeads" class="flex items-center -space-x-1.5"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-                <button type="button"
-                        onclick="openInferenceTraceModal()"
-                        class="bg-[#FAF0F1] hover:bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider transition cursor-pointer">
-                    Rumus
-                </button>
+            <!-- Inline Floating Dropdown: DNA Tim -->
+            <div id="arenaDnaDropdown"
+                 class="arena-inline-dropdown absolute left-0 right-0 sm:right-auto sm:w-80 top-[calc(100%+8px)] z-50 rounded-2xl bg-[#121829]/95 backdrop-blur-xl border border-white/15 shadow-2xl p-2">
+                <div id="arenaDnaDropdownList" class="space-y-1 max-h-72 overflow-y-auto no-scrollbar">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Inline Floating Dropdown: Pilih Map -->
+            <div id="arenaMapDropdown"
+                 class="arena-inline-dropdown absolute left-0 right-0 sm:left-auto sm:w-80 top-[calc(100%+8px)] z-50 rounded-2xl bg-[#121829]/95 backdrop-blur-xl border border-white/15 shadow-2xl p-2">
+                <div id="arenaMapDropdownList" class="space-y-1 max-h-72 overflow-y-auto no-scrollbar">
+                    <!-- Populated via JS -->
+                </div>
             </div>
         </div>
 
@@ -744,26 +928,41 @@
             </div>
 
             <!-- KOLOM TENGAH (6 cols): REKOMENDASI PICK BERIKUTNYA + PICKER MANUAL / BAN / MATCH MIRIP -->
-            <div id="centerPanelCard" class="lg:col-span-6 card-custom preview-card-elevated p-4 sm:p-5 space-y-3.5">
-                <!-- Header + Mode Tab -->
-                <div class="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-[#FAF0F1]">
+            <div id="centerPanelCard" class="lg:col-span-6 card-custom preview-card-elevated p-3 sm:p-5 space-y-2.5 sm:space-y-3">
+                <!-- Header + 4 Tab 1 Baris dengan Fluid Sliding Indicator -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
                     <div class="flex items-center gap-2">
-                        <h3 class="text-base sm:text-lg font-black text-[#18181B] tracking-tight" id="centerPanelTitle">
+                        <h3 class="text-sm sm:text-lg font-black text-white tracking-tight" id="centerPanelTitle">
                             Rekomendasi pick
                         </h3>
-                        <span id="recSyncBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCECEE] border border-[#F8B4BD] text-[#700B1A] text-[9.5px] font-black uppercase tracking-wider">
+                        <span id="recSyncBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-300 text-[9.5px] font-black uppercase tracking-wider">
                             <svg class="w-2.5 h-2.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg>
                             <span>SAW...</span>
                         </span>
                     </div>
 
-                    <div class="flex items-center gap-1 bg-[#FAF8F8] border border-[#F3E8E8] p-1 rounded-full text-[10.5px] font-extrabold flex-wrap">
-                        <button type="button" id="centerTab-rec" onclick="switchCenterTab('rec')" class="px-2.5 py-1 rounded-full bg-[#700B1A] text-white transition cursor-pointer">Rekomendasi</button>
-                        <button type="button" id="centerTab-picker" onclick="switchCenterTab('picker')" class="px-2.5 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer">Semua Hero</button>
-                        <button type="button" id="centerTab-similar" onclick="switchCenterTab('similar')" class="px-2.5 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer">Match Mirip</button>
-                        <button type="button" id="centerTab-stats" onclick="switchCenterTab('stats')" class="px-2.5 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer inline-flex items-center gap-1.5">
+                    <div id="centerTabsBar"
+                         class="relative flex items-center flex-nowrap overflow-x-auto no-scrollbar max-w-full p-1 rounded-full bg-[#111728] border border-white/10 self-start sm:self-auto">
+                        <span id="centerTabIndicator"
+                              aria-hidden="true"
+                              class="absolute top-1 bottom-1 left-0 rounded-full bg-gradient-to-r from-[#E11D48] to-[#9F1239] shadow-[0_4px_14px_rgba(225,29,72,0.35)] z-0 pointer-events-none"></span>
+
+                        <button type="button" id="centerTab-rec" onclick="switchCenterTab('rec')"
+                                class="relative z-10 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap flex-shrink-0 text-white transition-colors duration-200 cursor-pointer">
+                            Rekomendasi
+                        </button>
+                        <button type="button" id="centerTab-picker" onclick="switchCenterTab('picker')"
+                                class="relative z-10 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap flex-shrink-0 text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer">
+                            Semua Hero
+                        </button>
+                        <button type="button" id="centerTab-similar" onclick="switchCenterTab('similar')"
+                                class="relative z-10 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap flex-shrink-0 text-slate-400 hover:text-white transition-colors duration-200 cursor-pointer">
+                            Match Mirip
+                        </button>
+                        <button type="button" id="centerTab-stats" onclick="switchCenterTab('stats')"
+                                class="relative z-10 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap flex-shrink-0 text-slate-400 hover:text-white transition-colors duration-200 inline-flex items-center gap-1.5 cursor-pointer">
                             <span>Statistik Draft</span>
-                            <span id="statsDirtyDot" class="hidden w-2 h-2 rounded-full bg-[#FB7185] flex-shrink-0" title="Ada pembaruan statistik draft"></span>
+                            <span id="statsDirtyDot" class="hidden w-1.5 h-1.5 rounded-full bg-rose-300 flex-shrink-0" title="Ada pembaruan statistik draft"></span>
                         </button>
                     </div>
                 </div>
@@ -771,31 +970,31 @@
                 <div id="recLoadingBar" class="h-0.5 w-full bg-[#700B1A] transition-all duration-300 opacity-0 rounded-full"></div>
 
                 <!-- TAB 1: REKOMENDASI PICK BERIKUTNYA (SAW) -->
-                <div id="centerContent-rec" class="space-y-3">
-                    <!-- Lane Needed & Filter Pills -->
-                    <div class="flex items-center justify-between flex-wrap gap-2">
+                <div id="centerContent-rec" class="space-y-2.5">
+                    <!-- Lane Needed & Compact 1-Row Filter Pills -->
+                    <div class="space-y-1.5">
                         <div class="flex items-center gap-1 flex-wrap text-[10px]">
-                            <span class="font-extrabold text-gray-400 uppercase tracking-wider mr-0.5">Lane:</span>
+                            <span class="font-extrabold text-slate-400 uppercase tracking-wider mr-0.5">Lane:</span>
                             <div id="neededLanesBadgeList" class="flex items-center gap-1 flex-wrap">
                                 <!-- Populated via JS -->
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1 text-[10px]">
-                            <button type="button" onclick="setRecLaneFilter('all', this)" class="rec-lane-btn px-2 py-0.5 rounded-full font-bold bg-[#700B1A] text-white cursor-pointer">All</button>
-                            <button type="button" onclick="setRecLaneFilter('roam', this)" class="rec-lane-btn px-2 py-0.5 rounded-full font-semibold bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8] hover:bg-[#FCECEE] cursor-pointer">Roam</button>
-                            <button type="button" onclick="setRecLaneFilter('jungle', this)" class="rec-lane-btn px-2 py-0.5 rounded-full font-semibold bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8] hover:bg-[#FCECEE] cursor-pointer">Jgl</button>
-                            <button type="button" onclick="setRecLaneFilter('mid', this)" class="rec-lane-btn px-2 py-0.5 rounded-full font-semibold bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8] hover:bg-[#FCECEE] cursor-pointer">Mid</button>
-                            <button type="button" onclick="setRecLaneFilter('exp', this)" class="rec-lane-btn px-2 py-0.5 rounded-full font-semibold bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8] hover:bg-[#FCECEE] cursor-pointer">Exp</button>
-                            <button type="button" onclick="setRecLaneFilter('gold', this)" class="rec-lane-btn px-2 py-0.5 rounded-full font-semibold bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8] hover:bg-[#FCECEE] cursor-pointer">Gold</button>
+                        <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto no-scrollbar pb-0.5">
+                            <button type="button" onclick="setRecLaneFilter('all', this)" class="rec-lane-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#9F1239] text-white whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer">Semua</button>
+                            <button type="button" onclick="setRecLaneFilter('exp', this)" class="rec-lane-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/[0.05] text-slate-300 hover:text-white whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer">EXP</button>
+                            <button type="button" onclick="setRecLaneFilter('jungle', this)" class="rec-lane-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/[0.05] text-slate-300 hover:text-white whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer">Jungle</button>
+                            <button type="button" onclick="setRecLaneFilter('mid', this)" class="rec-lane-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/[0.05] text-slate-300 hover:text-white whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer">Mid</button>
+                            <button type="button" onclick="setRecLaneFilter('gold', this)" class="rec-lane-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/[0.05] text-slate-300 hover:text-white whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer">Gold</button>
+                            <button type="button" onclick="setRecLaneFilter('roam', this)" class="rec-lane-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/[0.05] text-slate-300 hover:text-white whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer">Roam</button>
                         </div>
                     </div>
 
                     <!-- Rekomendasi Map Paling Cocok (Auto / Belum Dipilih) -->
-                    <div id="bestFitMapBanner" class="hidden rounded-2xl bg-[#FAF8F8] border border-[#F8B4BD] p-3 space-y-2">
+                    <div id="bestFitMapBanner" class="hidden rounded-2xl bg-[#FAF8F8] border border-[#F8B4BD] p-2.5 sm:p-3 space-y-2">
                     </div>
 
-                    <div id="recommendedPicksList" class="space-y-1.5 max-h-[440px] lg:max-h-[calc(100vh-340px)] min-h-[260px] overflow-y-auto pr-0.5">
+                    <div id="recommendedPicksList" class="space-y-2 sm:space-y-1.5 max-h-[440px] lg:max-h-[calc(100vh-340px)] min-h-[240px] overflow-y-auto pr-0.5">
                     </div>
                 </div>
 
@@ -914,42 +1113,29 @@
     </div>
 </div>
 
-<!-- MODAL PILIH MAP (POPUP WITH MAP IMAGES & AUTO OPTION) -->
+<!-- MODAL PILIH MAP (CENTER LINE -> EXPAND CARD + CIRCULAR MAP ICONS & TEAM WR) -->
 <div id="mapPickerModal"
      onclick="if (event.target === this) closeMapPickerModal()"
-     class="fixed inset-0 bg-black/35 backdrop-blur-[3px] flex items-center justify-center p-3 sm:p-4 z-50 hidden transition-opacity duration-200">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-[#F3E8E8]">
-        <div class="px-5 py-3.5 bg-[#FAF8F8] border-b border-[#F3E8E8] flex items-center justify-between gap-3">
-            <div>
-                <h3 class="font-black text-sm text-[#18181B] uppercase tracking-wider">Pilih Kondisi Map</h3>
-                <p class="text-[11px] text-gray-500 font-medium">Pilih map pertandingan atau gunakan Auto untuk rekomendasi setelah pick hero</p>
-            </div>
-            <button type="button" onclick="closeMapPickerModal()" class="w-8 h-8 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-gray-500 flex items-center justify-center cursor-pointer flex-shrink-0">✕</button>
-        </div>
+     class="fixed inset-0 bg-black/55 backdrop-blur-[4px] flex items-center justify-center p-3 sm:p-4 z-50 hidden">
+    <div class="relative w-full max-w-2xl flex items-center justify-center">
+        <!-- Tahap 1: Garis Lurus Bercahaya di Tengah -->
+        <div id="mapModalScanLine"
+             class="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 rounded-full z-20"></div>
 
-        <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
-            <!-- Opsi Auto / Belum Dipilih -->
-            <button type="button"
-                    id="mapModalOptionAuto"
-                    onclick="selectMapFromModal('')"
-                    class="w-full text-left rounded-2xl p-3 border transition cursor-pointer flex items-center justify-between gap-3 bg-[#FAF8F8] hover:border-[#700B1A] border-[#F3E8E8]">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#700B1A] to-[#991B1B] text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-black text-xs sm:text-sm text-[#18181B]">Auto / Belum Dipilih</div>
-                        <div class="text-[10.5px] text-gray-500">Draft bebas dulu; saran Best-Fit Map muncul otomatis setelah hero sekutu dipilih</div>
+        <!-- Tahap 2: Card Modal Melebar dari Tengah -->
+        <div id="mapModalCard"
+             class="relative w-full bg-[#131620] rounded-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-white/15">
+            <div id="mapModalContent" class="flex flex-col min-h-0">
+                <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-3">
+                    <h3 class="font-black text-sm text-white uppercase tracking-wider">PILIH MAP</h3>
+                    <button type="button" onclick="closeMapPickerModal()" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer flex-shrink-0 transition-colors">✕</button>
+                </div>
+
+                <div class="p-5 sm:p-6 overflow-y-auto">
+                    <div id="mapPickerGrid" class="flex flex-wrap items-start justify-center gap-5 sm:gap-6">
+                        <!-- Populated via JS: Auto + Active Circular Maps with Team WR -->
                     </div>
                 </div>
-                <span id="mapModalAutoBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] flex-shrink-0">Auto</span>
-            </button>
-
-            <!-- Grid 8 Map MPL ID S18 dengan Gambar -->
-            <div id="mapPickerGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <!-- Populated via JS -->
             </div>
         </div>
     </div>
@@ -1363,6 +1549,8 @@
             updateArenaMapButton();
             updateArenaHeaderDnaSummary(currTeam);
             renderArena();
+            positionCenterTabIndicator(false);
+            requestAnimationFrame(() => positionCenterTabIndicator(false));
             syncServerDraft();
 
             if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1373,6 +1561,10 @@
                 window.gsap.fromTo('#arenaTopBar',
                     { opacity: 0, y: -14 },
                     { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' }
+                );
+                window.gsap.fromTo('#mobileDraftFaceStrip',
+                    { opacity: 0, y: 12 },
+                    { opacity: 1, y: 0, duration: 0.42, delay: 0.06, ease: 'power3.out', clearProps: 'transform' }
                 );
                 window.gsap.fromTo('#allyTeamCard',
                     { opacity: 0, x: -24 },
@@ -1414,6 +1606,12 @@
         const winRate = Number(team.win_rate || 0);
         const loseRate = Math.max(0, 100 - winRate);
 
+        const summaryWrEl = document.getElementById('arenaTeamStatsSummaryWr');
+        if (summaryWrEl) {
+            summaryWrEl.textContent = winRate.toFixed(1) + '%';
+            summaryWrEl.className = winRate >= 50 ? 'text-emerald-400' : 'text-rose-400';
+        }
+
         const winEl = document.getElementById('arenaDnaWinPct');
         const loseEl = document.getElementById('arenaDnaLosePct');
         if (winEl) winEl.textContent = winRate.toFixed(1) + '%';
@@ -1421,9 +1619,9 @@
 
         const renderHeadStack = (items, isBan) => {
             if (!items || items.length === 0) {
-                return '<span class="text-[9.5px] text-gray-400 px-1">-</span>';
+                return '<span class="text-[9.5px] text-slate-500 px-1">-</span>';
             }
-            const borderClass = isBan ? 'border-red-400/70' : 'border-[#F3E8E8]';
+            const borderClass = isBan ? 'border-rose-400/70' : 'border-white/20';
             const fallbackBg = isBan ? 'DC2626' : '700B1A';
             return items.slice(0, 3).map(item => {
                 const name = item.hero || '';
@@ -1438,7 +1636,7 @@
                          alt="${nameSafe}"
                          title="${nameSafe} • ${statLabelSafe}"
                          data-hero-name="${nameSafe}"
-                         class="w-6 h-6 rounded-full object-cover border-2 ${borderClass} bg-white shadow-xs transition-transform duration-150 hover:scale-125 hover:z-20 cursor-pointer"
+                         class="w-6 h-6 rounded-full object-cover border ${borderClass} bg-[#111728] shadow-xs transition-transform duration-150 hover:scale-125 hover:z-20 cursor-pointer"
                          onerror="onHeroImgError(this, '${fallbackBg}')">
                 `;
             }).join('');
@@ -1449,6 +1647,226 @@
         if (pickHeadsEl) pickHeadsEl.innerHTML = renderHeadStack(team.top_heroes || [], false);
         if (banHeadsEl) banHeadsEl.innerHTML = renderHeadStack(team.top_bans || [], true);
     }
+
+    let isArenaTeamStatsOpen = false;
+    function toggleArenaTeamStats() {
+        isArenaTeamStatsOpen = !isArenaTeamStatsOpen;
+        const collapse = document.getElementById('arenaTeamStatsCollapse');
+        const chevron = document.getElementById('arenaTeamStatsChevron');
+        const btn = document.getElementById('arenaTeamStatsToggleBtn');
+        if (collapse) {
+            collapse.classList.toggle('grid-rows-[1fr]', isArenaTeamStatsOpen);
+            collapse.classList.toggle('opacity-100', isArenaTeamStatsOpen);
+            collapse.classList.toggle('grid-rows-[0fr]', !isArenaTeamStatsOpen);
+            collapse.classList.toggle('opacity-0', !isArenaTeamStatsOpen);
+        }
+        if (chevron) {
+            chevron.style.transform = isArenaTeamStatsOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+        if (btn) {
+            btn.setAttribute('aria-expanded', isArenaTeamStatsOpen ? 'true' : 'false');
+        }
+    }
+
+    function renderArenaDnaDropdownList() {
+        const list = document.getElementById('arenaDnaDropdownList');
+        if (!list) return;
+        list.innerHTML = allTeamsDnaList.map((team, idx) => {
+            const tName = team.team_name || '';
+            const isActive = tName.toLowerCase() === String(selectedTeamName || '').toLowerCase();
+            const wr = Number(team.win_rate || 0).toFixed(1);
+            const logo = safeImgSrc(team.team_logo, '/images/teams/default.png');
+            return `
+                <button type="button"
+                        style="--dd-delay: ${idx * 26}ms;"
+                        onclick="selectDnaTeamFromDropdown(${idx})"
+                        class="arena-dd-item w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${isActive ? 'bg-[#9F1239]/25 border-rose-500/45 text-white' : 'bg-transparent border-transparent hover:bg-white/[0.06] text-slate-200'}">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                        <img src="${logo}" alt="${escHtml(tName)}" class="team-logo-well w-7 h-7 object-contain rounded-full flex-shrink-0" onerror="this.src='/images/teams/default.png'">
+                        <span class="text-xs font-extrabold truncate">${escHtml(tName)}</span>
+                    </span>
+                    <span class="text-[11px] font-black tabular-nums flex-shrink-0 ${Number(team.win_rate || 0) >= 50 ? 'text-emerald-400' : 'text-rose-400'}">${wr}% WR</span>
+                </button>
+            `;
+        }).join('');
+    }
+
+    function renderArenaMapDropdownList() {
+        const list = document.getElementById('arenaMapDropdownList');
+        if (!list) return;
+
+        const activeTeamObj = allTeamsDnaList.find(
+            (t) => String(t.team_name || '').toLowerCase() === String(selectedTeamName || '').toLowerCase()
+        ) || allTeamsDnaList[carouselIndex] || null;
+        const teamMapRates = (activeTeamObj && activeTeamObj.map_win_rates) ? activeTeamObj.map_win_rates : {};
+        const isAuto = !selectedMapType;
+
+        const autoRow = `
+            <button type="button"
+                    style="--dd-delay: 0ms;"
+                    onclick="selectMapFromDropdown('')"
+                    class="arena-dd-item w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${isAuto ? 'bg-[#9F1239]/25 border-rose-500/45 text-white' : 'bg-transparent border-transparent hover:bg-white/[0.06] text-slate-200'}">
+                <span class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#700B1A] to-[#9F1239] text-white flex items-center justify-center flex-shrink-0 border border-white/15">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+                    </span>
+                    <span class="min-w-0">
+                        <span class="block text-xs font-extrabold leading-tight">Auto</span>
+                        <span class="block text-[10px] font-bold text-slate-400 leading-tight">Best Fit</span>
+                    </span>
+                </span>
+                ${isAuto ? '<span class="w-5 h-5 rounded-full bg-[#9F1239] text-white text-[10px] font-black flex items-center justify-center">✓</span>' : ''}
+            </button>
+        `;
+
+        const mapRows = availableMapsList.map((m, idx) => {
+            const name = m.name || 'Standard Map';
+            const mKey = String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+            const imgUrl = getMapImageUrl(name);
+            const isActive = selectedMapType && selectedMapType.toLowerCase() === name.toLowerCase();
+
+            const stat = teamMapRates[mKey] || null;
+            const hasGames = Boolean(stat && Number(stat.games) > 0 && stat.win_rate !== null && typeof stat.win_rate === 'number');
+            const wrVal = hasGames ? Number(stat.win_rate) : null;
+            const wrText = hasGames ? ('WR ' + wrVal.toFixed(1) + '%') : '—';
+            const wrCls = hasGames ? (wrVal >= 50 ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-500';
+
+            const thumb = imgUrl
+                ? `<img src="${escHtml(imgUrl)}" alt="${escHtml(name)}" class="w-8 h-8 rounded-full object-cover border border-white/15 flex-shrink-0">`
+                : `<span class="w-8 h-8 rounded-full bg-[#1E2436] border border-white/15 flex items-center justify-center text-rose-400 flex-shrink-0">M</span>`;
+
+            return `
+                <button type="button"
+                        style="--dd-delay: ${(idx + 1) * 28}ms;"
+                        onclick="selectMapFromDropdown('${escJs(name)}')"
+                        class="arena-dd-item w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${isActive ? 'bg-[#9F1239]/25 border-rose-500/45 text-white' : 'bg-transparent border-transparent hover:bg-white/[0.06] text-slate-200'}">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                        ${thumb}
+                        <span class="text-xs font-extrabold truncate">${escHtml(name)}</span>
+                    </span>
+                    <span class="text-[11px] font-black tabular-nums flex-shrink-0 ${wrCls}">${wrText}</span>
+                </button>
+            `;
+        }).join('');
+
+        list.innerHTML = autoRow + mapRows;
+    }
+
+    function closeArenaDropdowns() {
+        const dnaDd = document.getElementById('arenaDnaDropdown');
+        const mapDd = document.getElementById('arenaMapDropdown');
+        const dnaBtn = document.getElementById('arenaDnaDropdownBtn');
+        const mapBtn = document.getElementById('arenaMapDropdownBtn');
+        const dnaChev = document.getElementById('arenaDnaChevron');
+        const mapChev = document.getElementById('arenaMapChevron');
+
+        if (dnaDd) dnaDd.classList.remove('is-open');
+        if (mapDd) mapDd.classList.remove('is-open');
+        if (dnaBtn) dnaBtn.setAttribute('aria-expanded', 'false');
+        if (mapBtn) mapBtn.setAttribute('aria-expanded', 'false');
+        if (dnaChev) dnaChev.style.transform = 'rotate(0deg)';
+        if (mapChev) mapChev.style.transform = 'rotate(0deg)';
+    }
+
+    function toggleArenaDnaDropdown(e) {
+        if (e) e.stopPropagation();
+        const dnaDd = document.getElementById('arenaDnaDropdown');
+        const mapDd = document.getElementById('arenaMapDropdown');
+        const dnaBtn = document.getElementById('arenaDnaDropdownBtn');
+        const mapBtn = document.getElementById('arenaMapDropdownBtn');
+        const dnaChev = document.getElementById('arenaDnaChevron');
+        const mapChev = document.getElementById('arenaMapChevron');
+        if (!dnaDd) return;
+
+        const willOpen = !dnaDd.classList.contains('is-open');
+        if (mapDd) mapDd.classList.remove('is-open');
+        if (mapBtn) mapBtn.setAttribute('aria-expanded', 'false');
+        if (mapChev) mapChev.style.transform = 'rotate(0deg)';
+
+        if (willOpen) {
+            renderArenaDnaDropdownList();
+            requestAnimationFrame(() => {
+                dnaDd.classList.add('is-open');
+            });
+            if (dnaBtn) dnaBtn.setAttribute('aria-expanded', 'true');
+            if (dnaChev) dnaChev.style.transform = 'rotate(180deg)';
+        } else {
+            dnaDd.classList.remove('is-open');
+            if (dnaBtn) dnaBtn.setAttribute('aria-expanded', 'false');
+            if (dnaChev) dnaChev.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    function toggleArenaMapDropdown(e) {
+        if (e) e.stopPropagation();
+        const mapDd = document.getElementById('arenaMapDropdown');
+        const dnaDd = document.getElementById('arenaDnaDropdown');
+        const mapBtn = document.getElementById('arenaMapDropdownBtn');
+        const dnaBtn = document.getElementById('arenaDnaDropdownBtn');
+        const mapChev = document.getElementById('arenaMapChevron');
+        const dnaChev = document.getElementById('arenaDnaChevron');
+        if (!mapDd) return;
+
+        const willOpen = !mapDd.classList.contains('is-open');
+        if (dnaDd) dnaDd.classList.remove('is-open');
+        if (dnaBtn) dnaBtn.setAttribute('aria-expanded', 'false');
+        if (dnaChev) dnaChev.style.transform = 'rotate(0deg)';
+
+        if (willOpen) {
+            renderArenaMapDropdownList();
+            requestAnimationFrame(() => {
+                mapDd.classList.add('is-open');
+            });
+            if (mapBtn) mapBtn.setAttribute('aria-expanded', 'true');
+            if (mapChev) mapChev.style.transform = 'rotate(180deg)';
+        } else {
+            mapDd.classList.remove('is-open');
+            if (mapBtn) mapBtn.setAttribute('aria-expanded', 'false');
+            if (mapChev) mapChev.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    function selectDnaTeamFromDropdown(idx) {
+        const team = allTeamsDnaList[idx];
+        if (!team) return;
+        carouselIndex = idx;
+        selectedTeamName = team.team_name;
+        renderCarousel();
+
+        const logoEl = document.getElementById('arenaDnaLogo');
+        const nameEl = document.getElementById('arenaDnaName');
+        if (logoEl) logoEl.src = team.team_logo || '/images/teams/default.png';
+        if (nameEl) nameEl.textContent = team.team_name;
+
+        updateArenaHeaderDnaSummary(team);
+        closeArenaDropdowns();
+        syncServerDraft();
+        showToast(`Draft DNA diganti ke ${team.team_name}`);
+    }
+
+    function selectMapFromDropdown(mapName) {
+        selectedMapType = mapName ? String(mapName).trim() : '';
+        updateArenaMapButton();
+        closeArenaDropdowns();
+        syncServerDraft();
+        if (selectedMapType) {
+            showToast(`Filter Map aktif: ${selectedMapType} (4 Kriteria SAW)`);
+        } else {
+            showToast('Mode Map Auto (Saran Best Fit aktif setelah pick)');
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#arenaTopBar')) {
+            closeArenaDropdowns();
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeArenaDropdowns();
+            closeMapPickerModal();
+        }
+    });
 
     function backToDnaSelector() {
         const step1 = document.getElementById('stepSelectDnaView');
@@ -1514,6 +1932,22 @@
         dot.classList.toggle('hidden', !visible);
     }
 
+    function positionCenterTabIndicator(animate = true) {
+        const indicator = document.getElementById('centerTabIndicator');
+        const activeBtn = document.getElementById('centerTab-' + centerTab);
+        if (!indicator || !activeBtn) return;
+
+        if (!animate) {
+            indicator.style.transition = 'none';
+        }
+        indicator.style.width = activeBtn.offsetWidth + 'px';
+        indicator.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, 0, 0)';
+        if (!animate) {
+            void indicator.offsetWidth;
+            indicator.style.transition = '';
+        }
+    }
+
     function switchCenterTab(tab) {
         centerTab = tab;
         if (tab === 'stats') {
@@ -1523,17 +1957,23 @@
             const contentEl = document.getElementById('centerContent-' + t);
             const btnEl = document.getElementById('centerTab-' + t);
             if (contentEl) {
-                contentEl.classList.toggle('hidden', t !== tab);
+                if (t === tab) {
+                    contentEl.classList.remove('hidden', 'center-pane-enter');
+                    void contentEl.offsetWidth;
+                    contentEl.classList.add('center-pane-enter');
+                } else {
+                    contentEl.classList.add('hidden');
+                    contentEl.classList.remove('center-pane-enter');
+                }
             }
             if (btnEl) {
                 const extraCls = (t === 'stats') ? ' inline-flex items-center gap-1.5' : '';
-                if (t === tab) {
-                    btnEl.className = 'px-2.5 py-1 rounded-full bg-[#700B1A] text-white transition cursor-pointer' + extraCls;
-                } else {
-                    btnEl.className = 'px-2.5 py-1 rounded-full text-gray-600 hover:text-[#700B1A] transition cursor-pointer' + extraCls;
-                }
+                const textCls = (t === tab) ? 'text-white' : 'text-slate-400 hover:text-white';
+                btnEl.className = 'relative z-10 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap flex-shrink-0 transition-colors duration-200 cursor-pointer' + extraCls + ' ' + textCls;
             }
         });
+
+        positionCenterTabIndicator(true);
 
         const titleEl = document.getElementById('centerPanelTitle');
         if (titleEl) {
@@ -1546,6 +1986,8 @@
             titleEl.textContent = titles[tab] || titles.rec;
         }
     }
+
+    window.addEventListener('resize', () => positionCenterTabIndicator(false));
 
     function renderSideSlots(team) {
         const container = document.getElementById(team + 'SlotsContainer');
@@ -1869,7 +2311,7 @@
                     <div class="w-full h-1.5 rounded-full overflow-hidden bg-gray-100 border border-[#F3E8E8]">
                         <div class="${attr.barColor} h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, Math.round(attr.pct * 2.2))}%"></div>
                     </div>
-                    <div class="text-[8.5px] text-gray-500 truncate">Dari: ${contribText}</div>
+                    <div class="text-[8.5px] text-gray-500 truncate">${contribText}</div>
                 </div>
             `;
         }).join('');
@@ -2060,9 +2502,9 @@
     function setRecLaneFilter(lane, btn) {
         recLaneFilter = lane;
         document.querySelectorAll('.rec-lane-btn').forEach(b => {
-            b.className = 'rec-lane-btn px-2 py-0.5 rounded-full font-semibold bg-[#FAF8F8] text-gray-600 border border-[#F3E8E8] hover:bg-[#FCECEE] cursor-pointer';
+            b.className = 'rec-lane-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/[0.05] text-slate-300 hover:text-white whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer';
         });
-        btn.className = 'rec-lane-btn px-2 py-0.5 rounded-full font-bold bg-[#700B1A] text-white cursor-pointer';
+        btn.className = 'rec-lane-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#9F1239] text-white whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer';
         renderRecommendationsList();
     }
 
@@ -2178,10 +2620,10 @@
 
             return `
                 <div class="bg-[#FAF8F8]/70 hover:bg-white border ${isExpanded ? 'border-[#700B1A] ring-1 ring-[#700B1A]/15 bg-white' : 'border-[#F3E8E8] hover:border-[#F8B4BD]'} rounded-2xl transition overflow-hidden">
-                    <div class="p-2.5 sm:px-3.5 flex items-center justify-between gap-3 cursor-pointer" onclick="toggleRecExpand('${escJs(key)}')">
-                        <div class="flex items-center gap-3 min-w-0">
+                    <div class="p-3 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2.5 cursor-pointer" onclick="toggleRecExpand('${escJs(key)}')">
+                        <div class="flex items-center gap-2.5 min-w-0">
                             <div class="relative flex-shrink-0">
-                                <img src="${portraitSafe}" alt="${nameSafe}" data-hero-name="${nameSafe}" class="w-10 h-10 rounded-full object-cover border border-[#F3E8E8] bg-white" onerror="onHeroImgError(this, '700B1A')">
+                                <img src="${portraitSafe}" alt="${nameSafe}" data-hero-name="${nameSafe}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-[#F3E8E8] bg-white" onerror="onHeroImgError(this, '700B1A')">
                                 <span class="absolute -top-1 -left-1 w-4 h-4 rounded-full ${idx === 0 ? 'bg-[#700B1A] text-white' : 'bg-white text-[#700B1A] border border-[#F8B4BD]'} text-[8.5px] font-black flex items-center justify-center shadow-2xs">${idx + 1}</span>
                             </div>
                             <div class="min-w-0">
@@ -2190,7 +2632,7 @@
                                     ${(Number(sDna.n_team || 0) > 0 || Number(sDna.respect_bans_vs_team || 0) > 0) ? `<span class="bg-[#FCECEE] text-[#700B1A] border border-[#F8B4BD] text-[8.5px] font-black px-1.5 py-0.2 rounded">DNA ${Number(sDna.n_team || 0)}x${Number(sDna.respect_bans_vs_team || 0) > 0 ? ' + ' + Number(sDna.respect_bans_vs_team) + 'RB' : ''}</span>` : ''}
                                     ${mapBadgeHtml}
                                 </div>
-                                <div class="text-[10.5px] font-bold text-[#700B1A] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                <div class="text-[10px] sm:text-[10.5px] font-bold text-[#700B1A] mt-0.5 flex items-center gap-1.5 flex-wrap">
                                     <span>${laneLabelSafe}</span>
                                     <span class="text-gray-300">•</span>
                                     <span class="text-gray-600">SAW ${totalScore.toFixed(1)}%</span>
@@ -2203,7 +2645,7 @@
                         <div class="flex items-center gap-2 flex-shrink-0">
                             <button type="button"
                                     onclick="event.stopPropagation(); draftHeroAction('${escJs(name)}', 'ally', 'pick', '${escJs(slotLaneCode)}')"
-                                    class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#700B1A] text-[#700B1A] hover:text-white border border-[#F8B4BD] hover:border-[#700B1A] text-xs font-black transition cursor-pointer shadow-2xs">
+                                    class="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-white hover:bg-[#700B1A] text-[#700B1A] hover:text-white border border-[#F8B4BD] hover:border-[#700B1A] text-[11px] sm:text-xs font-black transition cursor-pointer shadow-2xs">
                                 Pilih
                             </button>
                         </div>
@@ -2330,57 +2772,163 @@
         return '';
     }
 
+    let mapModalAnimToken = 0;
+    let mapModalTimers = [];
+
+    function clearMapModalTimers() {
+        mapModalTimers.forEach((id) => clearTimeout(id));
+        mapModalTimers = [];
+    }
+
     function renderMapPickerGrid() {
         const grid = document.getElementById('mapPickerGrid');
-        const autoBtn = document.getElementById('mapModalOptionAuto');
-        const autoBadge = document.getElementById('mapModalAutoBadge');
-        if (autoBtn && autoBadge) {
-            const isAuto = !selectedMapType;
-            autoBtn.className = `w-full text-left rounded-2xl p-3 border transition cursor-pointer flex items-center justify-between gap-3 ${isAuto ? 'border-[#700B1A] ring-2 ring-[#700B1A]/25 bg-[#FCECEE]/50' : 'bg-[#FAF8F8] hover:border-[#700B1A] border-[#F3E8E8]'}`;
-            autoBadge.textContent = isAuto ? 'Aktif' : 'Pilih Auto';
-        }
         if (!grid) return;
 
-        grid.innerHTML = availableMapsList.map(m => {
+        const activeTeamObj = allTeamsDnaList.find(
+            (t) => String(t.team_name || '').toLowerCase() === String(selectedTeamName || '').toLowerCase()
+        ) || allTeamsDnaList[carouselIndex] || null;
+        const teamMapRates = (activeTeamObj && activeTeamObj.map_win_rates) ? activeTeamObj.map_win_rates : {};
+        const isAutoActive = !selectedMapType;
+
+        const autoCircleHtml = `
+            <button type="button"
+                    id="mapModalOptionAuto"
+                    onclick="selectMapFromModal('')"
+                    class="group w-24 sm:w-[104px] flex flex-col items-center text-center cursor-pointer focus:outline-none">
+                <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-[3px] transition-all duration-200 ${isAutoActive ? 'ring-2 ring-rose-400 shadow-[0_0_24px_rgba(244,63,94,0.48)]' : 'ring-1 ring-white/15 group-hover:ring-rose-400/75 group-hover:shadow-[0_0_20px_rgba(244,63,94,0.28)] group-hover:scale-105'}">
+                    <div class="w-full h-full rounded-full bg-gradient-to-br from-[#700B1A] via-[#9F1239] to-[#1E2436] flex items-center justify-center text-white">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+                        </svg>
+                    </div>
+                    ${isAutoActive ? `<span class="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#9F1239] border border-white/40 text-white text-[10px] font-black flex items-center justify-center shadow">✓</span>` : ''}
+                </div>
+                <span class="mt-2.5 text-xs font-extrabold text-white leading-tight">Auto</span>
+                <span class="mt-0.5 text-[10.5px] font-bold text-slate-400 tabular-nums leading-none">Best Fit</span>
+            </button>
+        `;
+
+        const mapsHtml = availableMapsList.map((m) => {
             const name = m.name || 'Standard Map';
-            const games = Number(m.games || 0);
+            const mKey = String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
             const imgUrl = getMapImageUrl(name);
             const isActive = selectedMapType && selectedMapType.toLowerCase() === name.toLowerCase();
-            const thumbHtml = imgUrl
-                ? `<img src="${escHtml(imgUrl)}" alt="${escHtml(name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
-                : `<div class="w-full h-full bg-gradient-to-br from-[#1E2436] via-[#272D3D] to-[#131620] flex flex-col items-center justify-center text-white/85 gap-1">
-                        <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-                        <span class="text-[8.5px] font-black uppercase tracking-widest text-white/70">Classic</span>
+
+            const stat = teamMapRates[mKey] || null;
+            const hasGames = Boolean(stat && Number(stat.games) > 0 && stat.win_rate !== null && typeof stat.win_rate === 'number');
+            const wrVal = hasGames ? Number(stat.win_rate) : null;
+            const wrText = hasGames ? ('WR ' + wrVal.toFixed(1) + '%') : '—';
+            const wrColorCls = hasGames
+                ? (wrVal >= 50 ? 'text-emerald-400' : 'text-rose-400')
+                : 'text-slate-500';
+
+            const circleMedia = imgUrl
+                ? `<img src="${escHtml(imgUrl)}" alt="${escHtml(name)}" class="w-full h-full rounded-full object-cover transition-transform duration-300 group-hover:scale-105">`
+                : `<div class="w-full h-full rounded-full bg-gradient-to-br from-[#1E2436] via-[#272D3D] to-[#131620] flex items-center justify-center text-white/85">
+                        <svg class="w-7 h-7 text-rose-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                    </div>`;
 
             return `
                 <button type="button"
                         onclick="selectMapFromModal('${escJs(name)}')"
-                        class="group relative rounded-2xl overflow-hidden border text-left transition cursor-pointer bg-[#131620] ${isActive ? 'border-[#FB7185] ring-2 ring-[#FB7185]/40' : 'border-[#F3E8E8] hover:border-[#700B1A]'}">
-                    <div class="relative aspect-[16/10] w-full overflow-hidden">
-                        ${thumbHtml}
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
-                        <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-black/65 text-white border border-white/15 backdrop-blur-xs tabular-nums">${games}G</span>
-                        ${isActive ? `<span class="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-[#700B1A] text-white text-[10px] font-black flex items-center justify-center shadow">✓</span>` : ''}
-                        <div class="absolute inset-x-0 bottom-0 p-2">
-                            <div class="text-[11px] font-black text-white leading-tight truncate">${escHtml(name)}</div>
+                        class="group w-24 sm:w-[104px] flex flex-col items-center text-center cursor-pointer focus:outline-none">
+                    <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-[3px] transition-all duration-200 ${isActive ? 'ring-2 ring-rose-400 shadow-[0_0_24px_rgba(244,63,94,0.48)]' : 'ring-1 ring-white/15 group-hover:ring-rose-400/75 group-hover:shadow-[0_0_20px_rgba(244,63,94,0.28)] group-hover:scale-105'}">
+                        <div class="w-full h-full rounded-full overflow-hidden bg-[#191D2A]">
+                            ${circleMedia}
                         </div>
+                        ${isActive ? `<span class="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#9F1239] border border-white/40 text-white text-[10px] font-black flex items-center justify-center shadow">✓</span>` : ''}
                     </div>
+                    <span class="mt-2.5 text-xs font-extrabold text-white leading-tight">${escHtml(name)}</span>
+                    <span class="mt-0.5 text-[11px] font-black tabular-nums leading-none ${wrColorCls}">${wrText}</span>
                 </button>
             `;
         }).join('');
+
+        grid.innerHTML = autoCircleHtml + mapsHtml;
     }
 
     function openMapPickerModal(mode = 'arena') {
         mapPickerMode = mode;
         renderMapPickerGrid();
+
         const modal = document.getElementById('mapPickerModal');
-        if (modal) modal.classList.remove('hidden');
+        const scanLine = document.getElementById('mapModalScanLine');
+        const card = document.getElementById('mapModalCard');
+        const content = document.getElementById('mapModalContent');
+        if (!modal || !scanLine || !card || !content) return;
+
+        clearMapModalTimers();
+        const token = ++mapModalAnimToken;
+
+        scanLine.classList.remove('is-expanding', 'is-fading', 'is-collapsing');
+        card.classList.remove('is-open', 'is-closing');
+        content.classList.remove('is-ready', 'is-hiding');
+        modal.classList.remove('is-visible', 'hidden');
+
+        // Commit collapsed initial frame cleanly across mobile Safari & Android before starting transition
+        void modal.offsetWidth;
+        void card.offsetWidth;
+
+        // Tahap 1 (0ms - 180ms): Garis lurus tipis horizontal bercahaya di tengah layar
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                if (token !== mapModalAnimToken) return;
+                modal.classList.add('is-visible');
+                scanLine.classList.add('is-expanding');
+            });
+        });
+
+        // Tahap 2 (190ms - 460ms): Garis melebar ke atas & bawah menjadi card modal penuh
+        mapModalTimers.push(window.setTimeout(() => {
+            if (token !== mapModalAnimToken) return;
+            card.classList.add('is-open');
+            scanLine.classList.remove('is-expanding');
+            scanLine.classList.add('is-fading');
+        }, 190));
+
+        // Konten muncul halus menyusul pembukaan card
+        mapModalTimers.push(window.setTimeout(() => {
+            if (token !== mapModalAnimToken) return;
+            content.classList.add('is-ready');
+        }, 280));
     }
 
     function closeMapPickerModal() {
         const modal = document.getElementById('mapPickerModal');
-        if (modal) modal.classList.add('hidden');
+        const scanLine = document.getElementById('mapModalScanLine');
+        const card = document.getElementById('mapModalCard');
+        const content = document.getElementById('mapModalContent');
+        if (!modal || modal.classList.contains('hidden')) return;
+
+        clearMapModalTimers();
+        const token = ++mapModalAnimToken;
+
+        if (content) {
+            content.classList.remove('is-ready');
+            content.classList.add('is-hiding');
+        }
+        if (card) {
+            card.classList.remove('is-open');
+            card.classList.add('is-closing');
+        }
+        if (scanLine) {
+            scanLine.classList.remove('is-fading', 'is-expanding');
+            scanLine.style.opacity = '1';
+            scanLine.style.transform = 'scaleX(1)';
+            void scanLine.offsetWidth;
+            scanLine.classList.add('is-collapsing');
+            scanLine.style.opacity = '';
+            scanLine.style.transform = '';
+        }
+        modal.classList.remove('is-visible');
+
+        mapModalTimers.push(window.setTimeout(() => {
+            if (token !== mapModalAnimToken) return;
+            modal.classList.add('hidden');
+            if (scanLine) scanLine.classList.remove('is-collapsing');
+            if (card) card.classList.remove('is-closing');
+            if (content) content.classList.remove('is-hiding');
+        }, 230));
     }
 
     function selectMapFromModal(mapName) {
@@ -2451,7 +2999,7 @@
         banner.innerHTML = `
             <div class="flex items-center justify-between gap-2.5 flex-wrap">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    ${topImg ? `<img src="${escHtml(topImg)}" alt="${topNameSafe}" class="w-11 h-8 rounded-lg object-cover border border-[#F3E8E8] flex-shrink-0">` : ''}
+                    ${topImg ? `<img src="${escHtml(topImg)}" alt="${topNameSafe}" class="w-10 h-10 rounded-full object-cover border border-white/15 flex-shrink-0">` : ''}
                     <div class="min-w-0 space-y-0.5">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#700B1A] text-white">Best-Fit Map #1</span>

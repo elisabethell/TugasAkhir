@@ -1,6 +1,45 @@
 @extends('layouts.app')
 
-@section('title', 'Dataset Pertandingan - MetaScout: Land of Dawn')
+@section('title', 'Data Pertandingan - MetaScout: Land of Dawn')
+
+@push('styles')
+<style>
+    #datasetTabIndicator {
+        position: absolute;
+        top: 0;
+        bottom: -1px;
+        left: 0;
+        z-index: 0;
+        background-color: #111728;
+        border-radius: 16px 16px 0 0;
+        pointer-events: none;
+        transition:
+            transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+            width 340ms cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform, width;
+    }
+    #datasetTabIndicator::before {
+        content: "";
+        position: absolute;
+        bottom: 1px;
+        left: -16px;
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+        background: radial-gradient(circle at 0 0, transparent 16px, #111728 16.5px);
+    }
+    #datasetTabIndicator::after {
+        content: "";
+        position: absolute;
+        bottom: 1px;
+        right: -16px;
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+        background: radial-gradient(circle at 100% 0, transparent 16px, #111728 16.5px);
+    }
+</style>
+@endpush
 
 @section('content')
 <div class="space-y-6">
@@ -57,7 +96,7 @@
                 <span class="text-[#700B1A] font-extrabold">MPL INDONESIA SEASON 18</span>
             </div>
             <h1 data-gsap-words="hero" class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight uppercase">
-                DATASET PERTANDINGAN MATCH
+                DATA PERTANDINGAN
             </h1>
         </div>
 
@@ -77,45 +116,42 @@
         @endif
     </div>
 
-    <!-- 3. TAB FILTER & DAFTAR MATCH -->
-    <div class="card-custom p-4 sm:p-6 space-y-4">
-        
-        <!-- TOP FILTER: 3 TAB (REGULAR SEASON, PLAYOFFS, ANALITIK HERO PER MAP) -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F3E8E8]">
-            <div data-count-scope class="flex items-center gap-2 flex-wrap">
-                <button type="button" 
-                        id="tabRegular" 
-                        onclick="switchStageTab('regular')" 
-                        data-motion-cta
-                        class="stage-tab-btn px-3.5 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer bg-[#700B1A] text-white shadow-sm">
-                    <span>REGULAR SEASON</span>
-                    <span id="badgeRegular" data-count-int="{{ $regularCount ?? 72 }}" class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums">
-                        {{ $regularCount ?? 72 }}
-                    </span>
-                </button>
-                <button type="button" 
-                        id="tabPlayoffs" 
-                        onclick="switchStageTab('playoffs')" 
-                        data-motion-cta
-                        class="stage-tab-btn px-3.5 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer bg-[#FAF8F8] text-gray-700 hover:text-[#700B1A] border border-[#F3E8E8]">
-                    <span>PLAYOFFS</span>
-                    <span id="badgePlayoffs" data-count-int="{{ $playoffsCount ?? 8 }}" class="bg-gray-200 text-gray-700 text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums">
-                        {{ $playoffsCount ?? 8 }}
-                    </span>
-                </button>
-                <button type="button"
-                        id="tabMapAnalytics"
-                        onclick="switchStageTab('maps')"
-                        data-motion-cta
-                        class="stage-tab-btn px-3.5 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer bg-[#FAF8F8] text-gray-700 hover:text-[#700B1A] border border-[#F3E8E8]">
-                    <span>ANALITIK HERO PER MAP</span>
-                    <span id="badgeMapAnalytics" class="bg-gray-200 text-gray-700 text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums">
-                        {{ count($mapAnalytics ?? []) }}
-                    </span>
-                </button>
-            </div>
+    <!-- 3. FLUID CONNECTED FOLDER TABS + SOLID MAIN PANEL (#111728) -->
+    <div id="datasetFolderShell">
+        <div id="datasetModeGroup"
+             role="tablist"
+             aria-label="Stage Pertandingan"
+             data-count-scope
+             class="relative z-20 flex items-end gap-1 pl-8 sm:pl-9 select-none">
+            <span id="datasetTabIndicator" aria-hidden="true">
+                <span class="absolute top-0 inset-x-4 h-[2.5px] rounded-b-full bg-gradient-to-r from-[#E11D48] via-[#FB7185] to-[#E11D48]"></span>
+            </span>
+
+            <button type="button"
+                    id="tabRegular"
+                    role="tab"
+                    aria-selected="true"
+                    onclick="switchStageTab('regular')"
+                    class="relative z-10 px-3.5 sm:px-5 py-2.5 text-xs uppercase tracking-wider bg-transparent transition-colors duration-200 cursor-pointer whitespace-nowrap flex items-center gap-2 text-white font-semibold">
+                <span>REGULAR SEASON</span>
+                <span id="badgeRegular" data-count-int="{{ $regularCount ?? 72 }}" class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums transition-colors duration-200">
+                    {{ $regularCount ?? 72 }}
+                </span>
+            </button>
+            <button type="button"
+                    id="tabPlayoffs"
+                    role="tab"
+                    aria-selected="false"
+                    onclick="switchStageTab('playoffs')"
+                    class="relative z-10 px-3.5 sm:px-5 py-2.5 text-xs uppercase tracking-wider bg-transparent transition-colors duration-200 cursor-pointer whitespace-nowrap flex items-center gap-2 text-slate-400 hover:text-slate-200 font-medium">
+                <span>PLAYOFFS</span>
+                <span id="badgePlayoffs" data-count-int="{{ $playoffsCount ?? 8 }}" class="bg-white/[0.08] text-slate-400 text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums transition-colors duration-200">
+                    {{ $playoffsCount ?? 8 }}
+                </span>
+            </button>
         </div>
 
+        <div id="datasetFolderPanel" class="relative z-10 bg-[#111728] rounded-[16px] sm:rounded-[20px] p-5 sm:p-6">
         <div id="matchesListSection" class="space-y-4">
 
         <!-- MOBILE MATCH CARDS (< 768px) -->
@@ -320,48 +356,8 @@
             </div>
         </div>
         </div><!-- end #matchesListSection -->
-
-        <!-- PANEL ANALITIK HERO PER MAP (DINAMIS DARI MATCH_GAMES) -->
-        <div id="mapAnalyticsPanel" class="hidden space-y-4">
-            <div class="flex items-center gap-2 flex-wrap" id="mapSelectorButtons">
-                <!-- Populated via JS -->
-            </div>
-
-            <div id="mapAnalyticsSummary" class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-3.5 sm:p-4 flex items-center justify-between flex-wrap gap-2">
-                <!-- Populated via JS -->
-            </div>
-
-            <!-- Distribusi Role Gold Lane & EXP Lane Dinamis -->
-            <div id="mapRoleDistributions" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <!-- Populated via JS -->
-            </div>
-
-            <!-- Mobile Cards View (< 768px) -->
-            <div class="md:hidden space-y-2" id="mapAnalyticsMobileList">
-                <!-- Populated via JS -->
-            </div>
-
-            <!-- Desktop Table View (>= 768px) -->
-            <div class="hidden md:block overflow-x-auto rounded-xl border border-[#F3E8E8] shadow-2xs">
-                <table class="w-full text-left border-collapse text-xs" id="mapAnalyticsTable">
-                    <thead class="bg-[#FAF8F8] border-b border-[#F3E8E8] text-[10px] font-black uppercase tracking-wider text-gray-500">
-                        <tr>
-                            <th class="py-3 px-4 w-12 text-center">#</th>
-                            <th class="py-3 px-4">HERO</th>
-                            <th class="py-3 px-3 text-center">PICK</th>
-                            <th class="py-3 px-3 text-center">BAN</th>
-                            <th class="py-3 px-3 text-center">PRESENCE</th>
-                            <th class="py-3 px-3 text-center">WIN RATE</th>
-                            <th class="py-3 px-4 text-center">SHRUNK WR (m=5)</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#F3E8E8]" id="mapAnalyticsTbody">
-                        <!-- Populated via JS -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+        </div><!-- end #datasetFolderPanel -->
+    </div><!-- end #datasetFolderShell -->
 
 </div>
 
@@ -456,60 +452,62 @@
 
 @push('scripts')
 <script>
-    // Master data matches, dictionary foto hero resmi, dan analitik per map
+    // Master data matches & dictionary foto hero resmi
     const matchesData = @json($matches);
     const heroPortraitsMap = @json($heroPortraitsMap ?? []);
-    const mapAnalyticsData = @json($mapAnalytics ?? []);
 
     // State Pagination & Filter
     let currentStage = '{{ $activeStage ?? "regular" }}';
     let currentDatasetPage = 1;
     let datasetPerPage = 10;
     let isBansVisible = false;
-    let activeMapName = mapAnalyticsData.length > 0 ? mapAnalyticsData[0].name : '';
 
-    /**
-     * Switch Stage Tab (Regular Season vs Playoffs vs Analitik Map)
-     */
-    function switchStageTab(stage) {
-        currentStage = stage;
+    function positionDatasetTabIndicator(animate = true) {
+        const indicator = document.getElementById('datasetTabIndicator');
+        const activeBtn = document.getElementById(currentStage === 'playoffs' ? 'tabPlayoffs' : 'tabRegular');
+        if (!indicator || !activeBtn) return;
 
-        const btnRegular = document.getElementById('tabRegular');
-        const btnPlayoffs = document.getElementById('tabPlayoffs');
-        const btnMaps = document.getElementById('tabMapAnalytics');
-        const badgeRegular = document.getElementById('badgeRegular');
-        const badgePlayoffs = document.getElementById('badgePlayoffs');
-        const badgeMaps = document.getElementById('badgeMapAnalytics');
-        const matchesSection = document.getElementById('matchesListSection');
-        const mapPanel = document.getElementById('mapAnalyticsPanel');
-
-        const inactiveBtn = 'stage-tab-btn px-3.5 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition flex items-center gap-2 cursor-pointer bg-[#FAF8F8] text-gray-700 hover:text-[#700B1A] border border-[#F3E8E8]';
-        const activeBtn = 'stage-tab-btn px-3.5 sm:px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider transition flex items-center gap-2 cursor-pointer bg-[#700B1A] text-white shadow-sm';
-        const inactiveBadge = 'bg-gray-200 text-gray-700 text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums';
-        const activeBadge = 'bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums';
-
-        if (btnRegular) btnRegular.className = stage === 'regular' ? activeBtn : inactiveBtn;
-        if (btnPlayoffs) btnPlayoffs.className = stage === 'playoffs' ? activeBtn : inactiveBtn;
-        if (btnMaps) btnMaps.className = stage === 'maps' ? activeBtn : inactiveBtn;
-
-        if (badgeRegular) badgeRegular.className = stage === 'regular' ? activeBadge : inactiveBadge;
-        if (badgePlayoffs) badgePlayoffs.className = stage === 'playoffs' ? activeBadge : inactiveBadge;
-        if (badgeMaps) badgeMaps.className = stage === 'maps' ? activeBadge : inactiveBadge;
-
-        if (stage === 'maps') {
-            if (matchesSection) matchesSection.classList.add('hidden');
-            if (mapPanel) mapPanel.classList.remove('hidden');
-            renderMapAnalyticsPanel();
-        } else {
-            if (mapPanel) mapPanel.classList.add('hidden');
-            if (matchesSection) matchesSection.classList.remove('hidden');
-            filterTable();
+        if (!animate) {
+            indicator.style.transition = 'none';
+        }
+        indicator.style.width = activeBtn.offsetWidth + 'px';
+        indicator.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, 0, 0)';
+        if (!animate) {
+            void indicator.offsetWidth;
+            indicator.style.transition = '';
         }
     }
 
-    function selectAnalyticsMap(mapName) {
-        activeMapName = mapName;
-        renderMapAnalyticsPanel();
+    /**
+     * Switch Stage Tab (Regular Season vs Playoffs)
+     */
+    function switchStageTab(stage, animateIndicator = true) {
+        currentStage = (stage === 'playoffs' || stage === 'all') ? stage : 'regular';
+
+        const btnRegular = document.getElementById('tabRegular');
+        const btnPlayoffs = document.getElementById('tabPlayoffs');
+        const badgeRegular = document.getElementById('badgeRegular');
+        const badgePlayoffs = document.getElementById('badgePlayoffs');
+
+        const activeBtnCls = 'relative z-10 px-3.5 sm:px-5 py-2.5 text-xs uppercase tracking-wider bg-transparent transition-colors duration-200 cursor-pointer whitespace-nowrap flex items-center gap-2 text-white font-semibold';
+        const inactiveBtnCls = 'relative z-10 px-3.5 sm:px-5 py-2.5 text-xs uppercase tracking-wider bg-transparent transition-colors duration-200 cursor-pointer whitespace-nowrap flex items-center gap-2 text-slate-400 hover:text-slate-200 font-medium';
+        const activeBadge = 'bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums transition-colors duration-200';
+        const inactiveBadge = 'bg-white/[0.08] text-slate-400 text-[10px] px-2 py-0.5 rounded-full font-bold tabular-nums transition-colors duration-200';
+
+        if (btnRegular) {
+            btnRegular.className = currentStage === 'regular' ? activeBtnCls : inactiveBtnCls;
+            btnRegular.setAttribute('aria-selected', currentStage === 'regular' ? 'true' : 'false');
+        }
+        if (btnPlayoffs) {
+            btnPlayoffs.className = currentStage === 'playoffs' ? activeBtnCls : inactiveBtnCls;
+            btnPlayoffs.setAttribute('aria-selected', currentStage === 'playoffs' ? 'true' : 'false');
+        }
+
+        if (badgeRegular) badgeRegular.className = currentStage === 'regular' ? activeBadge : inactiveBadge;
+        if (badgePlayoffs) badgePlayoffs.className = currentStage === 'playoffs' ? activeBadge : inactiveBadge;
+
+        positionDatasetTabIndicator(animateIndicator);
+        filterTable();
     }
 
     function getDatasetMapImageUrl(mapName) {
@@ -533,156 +531,6 @@
         return `<span class="${cls} bg-[#18181B] text-white inline-flex items-center justify-center flex-shrink-0 border border-gray-700" title="Standard Map">
             <svg class="w-3 h-3 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
         </span>`;
-    }
-
-    function renderMapAnalyticsPanel() {
-        const selectorEl = document.getElementById('mapSelectorButtons');
-        const summaryEl = document.getElementById('mapAnalyticsSummary');
-        const rolesEl = document.getElementById('mapRoleDistributions');
-        const tbodyEl = document.getElementById('mapAnalyticsTbody');
-        const mobileListEl = document.getElementById('mapAnalyticsMobileList');
-        if (!selectorEl || !summaryEl || !tbodyEl) return;
-
-        if (!Array.isArray(mapAnalyticsData) || mapAnalyticsData.length === 0) {
-            selectorEl.innerHTML = '';
-            summaryEl.innerHTML = '<div class="text-xs font-bold text-gray-400">Belum ada data map aktif di database.</div>';
-            if (rolesEl) rolesEl.innerHTML = '';
-            tbodyEl.innerHTML = '';
-            if (mobileListEl) mobileListEl.innerHTML = '';
-            return;
-        }
-
-        const currentMap = mapAnalyticsData.find(m => m.name === activeMapName) || mapAnalyticsData[0];
-        activeMapName = currentMap.name;
-
-        selectorEl.innerHTML = mapAnalyticsData.map(m => {
-            const isSel = m.name === currentMap.name;
-            const mapThumb = renderDatasetMapThumb(m.name, 'w-5 h-5 rounded-md object-cover');
-            return `
-                <button type="button"
-                        onclick="selectAnalyticsMap('${escHtml(m.name).replace(/'/g, "\\'")}')"
-                        class="pl-1.5 pr-3 py-1 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5 ${isSel ? 'bg-[#700B1A] text-white shadow-sm' : 'bg-[#FAF8F8] text-gray-700 border border-[#F3E8E8] hover:text-[#700B1A]'}">
-                    ${mapThumb}
-                    <span>${escHtml(m.name)}</span>
-                    <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isSel ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-700'} tabular-nums">${Number(m.total_games)}</span>
-                </button>
-            `;
-        }).join('');
-
-        const heroes = Array.isArray(currentMap.heroes) ? currentMap.heroes : [];
-        const featuredThumb = renderDatasetMapThumb(currentMap.name, 'w-16 h-11 rounded-xl object-cover shadow-2xs');
-        summaryEl.innerHTML = `
-            <div class="flex items-center gap-3">
-                ${featuredThumb}
-                <div>
-                    <div class="text-[10px] font-black uppercase tracking-wider text-gray-400">STATISTIK META MAP AKTIF (MPL ID S18)</div>
-                    <div class="text-base font-black text-[#18181B]">${escHtml(currentMap.name)}</div>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 sm:gap-3 text-xs font-bold">
-                <span class="px-3 py-1 rounded-full bg-white border border-[#F3E8E8] text-[#700B1A] font-black tabular-nums">${Number(currentMap.total_games)} Game</span>
-                <span class="px-3 py-1 rounded-full bg-white border border-[#F3E8E8] text-gray-700 font-extrabold tabular-nums">${heroes.length} Hero Tercatat</span>
-            </div>
-        `;
-
-        if (rolesEl) {
-            const buildRoleCard = (title, accentCls, items) => {
-                const rows = Array.isArray(items) ? items : [];
-                if (rows.length === 0) {
-                    return `<div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-3.5 text-xs text-gray-400">Belum ada data role ${escHtml(title)}.</div>`;
-                }
-                const barColors = {
-                    'Marksman': 'bg-amber-500',
-                    'Fighter': 'bg-[#700B1A]',
-                    'Tank': 'bg-sky-600',
-                    'Mage': 'bg-purple-600',
-                    'Assassin': 'bg-rose-500',
-                    'Support': 'bg-emerald-600',
-                };
-                const itemsHtml = rows.slice(0, 4).map(r => {
-                    const barClr = barColors[r.role] || 'bg-gray-500';
-                    return `
-                        <div class="space-y-1">
-                            <div class="flex items-center justify-between text-[11px] font-bold">
-                                <span class="text-[#18181B] font-black">${escHtml(r.role)}</span>
-                                <span class="font-mono text-gray-600 tabular-nums">${Number(r.pct).toFixed(1)}% <span class="text-gray-400">(${Number(r.picks)}x • WR ${Number(r.win_rate).toFixed(1)}%)</span></span>
-                            </div>
-                            <div class="w-full h-1.5 rounded-full bg-gray-200 overflow-hidden">
-                                <div class="${barClr} h-full rounded-full" style="width: ${Math.min(100, Number(r.pct))}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-                return `
-                    <div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-2xl p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10.5px] font-black uppercase tracking-wider ${accentCls}">${escHtml(title)}</span>
-                            <span class="text-[9.5px] font-bold text-gray-400 uppercase">Pergeseran Meta Map</span>
-                        </div>
-                        <div class="space-y-2">
-                            ${itemsHtml}
-                        </div>
-                    </div>
-                `;
-            };
-            rolesEl.innerHTML =
-                buildRoleCard('Distribusi Role Gold Lane', 'text-amber-700', currentMap.gold_lane_roles) +
-                buildRoleCard('Distribusi Role EXP Lane', 'text-[#700B1A]', currentMap.exp_lane_roles);
-        }
-
-        const topHeroes = heroes.slice(0, 25);
-        tbodyEl.innerHTML = topHeroes.map((h, i) => {
-            const portraitSafe = safeModalImgSrc(resolveHeroImg(h.name, h.portrait), '');
-            const hNameSafe = escHtml(h.name);
-            const picks = Number(h.picks || 0);
-            const bans = Number(h.bans || 0);
-            const pres = Number(h.presence || (picks + bans));
-            const presRate = Number(h.presence_rate || 0).toFixed(1);
-            const wrText = picks > 0 ? `${Number(h.win_rate).toFixed(1)}%` : '—';
-            const wrCls = picks === 0 ? 'text-gray-400' : (Number(h.win_rate) >= 55 ? 'text-emerald-700' : (Number(h.win_rate) >= 50 ? 'text-gray-700' : 'text-red-600'));
-            return `
-                <tr class="hover:bg-[#FAF8F8]/80 transition">
-                    <td class="py-2.5 px-4 text-center font-bold text-gray-400 tabular-nums">${i + 1}</td>
-                    <td class="py-2.5 px-4">
-                        <div class="flex items-center gap-2.5">
-                            <img src="${portraitSafe}" alt="${hNameSafe}" data-hero-name="${hNameSafe}" class="w-7 h-7 rounded-full object-cover border border-[#F3E8E8]" onerror="onModalHeroImgError(this)">
-                            <span class="font-extrabold text-[#18181B]">${hNameSafe}</span>
-                        </div>
-                    </td>
-                    <td class="py-2.5 px-3 text-center font-mono font-black text-[#18181B] tabular-nums">${picks}x <span class="text-[10px] font-bold text-gray-400">(${Number(h.pick_rate || 0).toFixed(1)}%)</span></td>
-                    <td class="py-2.5 px-3 text-center font-mono font-bold text-rose-700 tabular-nums">${bans}x <span class="text-[10px] font-bold text-gray-400">(${Number(h.ban_rate || 0).toFixed(1)}%)</span></td>
-                    <td class="py-2.5 px-3 text-center font-mono font-black text-[#700B1A] tabular-nums">${pres}x <span class="text-[10px] font-bold text-gray-500">(${presRate}%)</span></td>
-                    <td class="py-2.5 px-3 text-center font-mono font-black ${wrCls} tabular-nums">${wrText}</td>
-                    <td class="py-2.5 px-4 text-center font-mono font-black text-[#18181B] tabular-nums">${Number(h.shrunk_win_rate).toFixed(1)}%</td>
-                </tr>
-            `;
-        }).join('');
-
-        if (mobileListEl) {
-            mobileListEl.innerHTML = topHeroes.map((h, i) => {
-                const portraitSafe = safeModalImgSrc(resolveHeroImg(h.name, h.portrait), '');
-                const hNameSafe = escHtml(h.name);
-                const picks = Number(h.picks || 0);
-                const bans = Number(h.bans || 0);
-                const presRate = Number(h.presence_rate || 0).toFixed(1);
-                return `
-                    <div class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl p-2.5 flex items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="text-[10px] font-black text-gray-400 w-4 text-center tabular-nums">${i + 1}</span>
-                            <img src="${portraitSafe}" alt="${hNameSafe}" data-hero-name="${hNameSafe}" class="w-8 h-8 rounded-full object-cover border border-[#F3E8E8] flex-shrink-0" onerror="onModalHeroImgError(this)">
-                            <div class="min-w-0">
-                                <div class="font-black text-xs text-[#18181B] truncate">${hNameSafe}</div>
-                                <div class="text-[10px] font-bold text-gray-500">Pick ${picks}x • Ban ${bans}x • Pres ${presRate}%</div>
-                            </div>
-                        </div>
-                        <div class="text-right flex-shrink-0">
-                            <div class="text-xs font-black text-[#700B1A] font-mono tabular-nums">${Number(h.shrunk_win_rate).toFixed(1)}%</div>
-                            <div class="text-[9px] font-bold text-gray-400">Shrunk WR (${picks > 0 ? Number(h.win_rate).toFixed(1) + '%' : '—'})</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
     }
 
     function filterTable() {
@@ -1314,7 +1162,11 @@
 
     // Inisialisasi Tab & Pagination saat pertama dibuka
     document.addEventListener('DOMContentLoaded', function() {
-        switchStageTab(currentStage);
+        switchStageTab(currentStage, false);
+        window.addEventListener('resize', () => positionDatasetTabIndicator(false));
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => positionDatasetTabIndicator(false));
+        }
     });
 </script>
 @endpush

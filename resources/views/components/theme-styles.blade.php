@@ -124,8 +124,9 @@
     html.theme-dark .text-\[\#0A285F\] {
         color: #93C5FD !important;
     }
-    /* Hero Statistics Minimalist Dark Table */
-    html.theme-dark #statsTable thead tr {
+    /* Hero Statistics & Per-Map Minimalist Dark Table */
+    html.theme-dark #statsTable thead tr,
+    html.theme-dark #mapStatsTable thead tr {
         background-color: #151A26 !important;
         border-color: #242A3B !important;
     }
@@ -152,32 +153,41 @@
     html.theme-dark #statsTable td[class*="bg-purple-50"] {
         background-color: transparent !important;
     }
-    html.theme-dark #statsTable tbody tr.stat-table-row {
+    html.theme-dark #statsTable tbody tr.stat-table-row,
+    html.theme-dark #mapStatsTable tbody tr.stat-table-row {
         background-color: #131620 !important;
         border-color: rgba(255, 255, 255, 0.05) !important;
     }
-    html.theme-dark #statsTable tbody tr.stat-table-row.bg-\[\#FCFAFA\]\/40 {
+    html.theme-dark #statsTable tbody tr.stat-table-row.bg-\[\#FCFAFA\]\/40,
+    html.theme-dark #mapStatsTable tbody tr.stat-table-row.bg-\[\#FCFAFA\]\/40 {
         background-color: #161A25 !important;
     }
-    html.theme-dark #statsTable tbody tr.stat-table-row:hover {
+    html.theme-dark #statsTable tbody tr.stat-table-row:hover,
+    html.theme-dark #mapStatsTable tbody tr.stat-table-row:hover {
         background-color: #1D2333 !important;
     }
     html.theme-dark #statsTable th,
-    html.theme-dark #statsTable td {
+    html.theme-dark #statsTable td,
+    html.theme-dark #mapStatsTable th,
+    html.theme-dark #mapStatsTable td {
         border-color: rgba(255, 255, 255, 0.06) !important;
     }
-    html.theme-dark #statsTable thead .sticky-hero-col {
+    html.theme-dark #statsTable thead .sticky-hero-col,
+    html.theme-dark #mapStatsTable thead .sticky-hero-col {
         background-color: #151A26 !important;
         box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.55) !important;
     }
-    html.theme-dark #statsTable tbody tr.stat-table-row .sticky-hero-col {
+    html.theme-dark #statsTable tbody tr.stat-table-row .sticky-hero-col,
+    html.theme-dark #mapStatsTable tbody tr.stat-table-row .sticky-hero-col {
         background-color: #131620 !important;
         box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.55) !important;
     }
-    html.theme-dark #statsTable tbody tr.stat-table-row.bg-\[\#FCFAFA\]\/40 .sticky-hero-col {
+    html.theme-dark #statsTable tbody tr.stat-table-row.bg-\[\#FCFAFA\]\/40 .sticky-hero-col,
+    html.theme-dark #mapStatsTable tbody tr.stat-table-row.bg-\[\#FCFAFA\]\/40 .sticky-hero-col {
         background-color: #161A25 !important;
     }
-    html.theme-dark #statsTable tbody tr.stat-table-row:hover .sticky-hero-col {
+    html.theme-dark #statsTable tbody tr.stat-table-row:hover .sticky-hero-col,
+    html.theme-dark #mapStatsTable tbody tr.stat-table-row:hover .sticky-hero-col {
         background-color: #1D2333 !important;
     }
     html.theme-dark a[href*="liquipedia"] img {

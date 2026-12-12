@@ -156,6 +156,7 @@ class TeamDraftDnaService
         $bansByTeamCount = [];
         $bansByEnemyCount = [];
         $totalBansCount = [];
+        $mapStatsCount = [];
 
         // Matriks Sinergi Tim: pasangan hero yang dipick bersama
         $teamSynergyPairs = [];
@@ -196,6 +197,22 @@ class TeamDraftDnaService
                     $wins++;
                 } else {
                     $losses++;
+                }
+
+                // Akumulasi Win Rate tim per varian map dari match_games
+                $rawMapType = trim((string) ($game->map_type ?? ''));
+                if ($rawMapType !== '' && !str_starts_with($rawMapType, '{')) {
+                    $normMap = ucwords(strtolower($rawMapType));
+                    $mKey = preg_replace('/[^a-z0-9]/', '', strtolower($normMap)) ?? '';
+                    if ($mKey !== '') {
+                        if (!isset($mapStatsCount[$mKey])) {
+                            $mapStatsCount[$mKey] = ['map_name' => $normMap, 'games' => 0, 'wins' => 0];
+                        }
+                        $mapStatsCount[$mKey]['games']++;
+                        if ($isWin) {
+                            $mapStatsCount[$mKey]['wins']++;
+                        }
+                    }
                 }
 
                 // 1. Akumulasi Hero Picks tim
@@ -516,6 +533,19 @@ class TeamDraftDnaService
             'tactical_functions' => $tacticalProfile,
         ];
 
+        $mapWinRates = [];
+        foreach ($mapStatsCount as $mKey => $mData) {
+            $mGames = (int) $mData['games'];
+            $mWins = (int) $mData['wins'];
+            $mapWinRates[$mKey] = [
+                'map_name' => $mData['map_name'],
+                'games'    => $mGames,
+                'wins'     => $mWins,
+                'losses'   => max(0, $mGames - $mWins),
+                'win_rate' => $mGames > 0 ? round(($mWins / $mGames) * 100, 1) : null,
+            ];
+        }
+
         $result = [
             'team_name'             => $teamName,
             'team_logo'             => getTeamLogo($teamName),
@@ -524,6 +554,7 @@ class TeamDraftDnaService
             'losses'                => $losses,
             'win_rate'              => $overallWinRate,
             'win_rate_formatted'    => $overallWinRate . '%',
+            'map_win_rates'         => $mapWinRates,
             'top_heroes'            => $topHeroesList,
             'top_bans'              => $topBansList,
             'playstyle_tag'         => $primaryPlaystyle,
@@ -599,6 +630,7 @@ class TeamDraftDnaService
                     'losses'                => $dna['losses'],
                     'win_rate'              => $dna['win_rate'],
                     'win_rate_formatted'    => $dna['win_rate_formatted'],
+                    'map_win_rates'         => $dna['map_win_rates'] ?? [],
                     'playstyle_tag'         => $dna['playstyle_tag'],
                     'playstyle_frequency'   => $dna['playstyle_frequency'],
                     'playstyle_description' => $dna['playstyle_description'],

@@ -30,7 +30,10 @@
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.07),
             0 20px 44px -26px rgba(0, 0, 0, 0.90);
-        transition: border-color 220ms ease;
+        transition:
+            border-color 220ms ease,
+            transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
+            box-shadow 240ms ease;
     }
     .cockpit-card:hover {
         border-color: rgba(255, 255, 255, 0.17);
@@ -44,6 +47,16 @@
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.09),
             0 14px 30px -20px rgba(0, 0, 0, 0.8);
+        transition:
+            transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
+            border-color 220ms ease,
+            box-shadow 240ms ease;
+    }
+    .bento-slate-glass:hover {
+        transform: translate3d(0, -2px, 0);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 16px 34px -18px rgba(0, 0, 0, 0.88);
     }
 
     /* Explicit White Pill CTA (prevents dark-theme .bg-white override) */
@@ -179,7 +192,7 @@
     <!-- =================================================================== -->
     <div id="desktopBentoDashboard" class="hidden lg:block">
 
-        <!-- Header Atas (Terpisah Rapi dengan mb-10 agar Hirara pop-out aman dari UTC+7) -->
+        <!-- Header Atas (Terpisah Rapi dengan mb-10 agar Hirara pop-out aman dari atas) -->
         <header class="flex items-center justify-between gap-4 mb-10 px-1">
             <div>
                 <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-rose-400/90 mb-1">
@@ -189,11 +202,6 @@
                     class="text-3xl xl:text-[36px] font-black text-white tracking-tight uppercase leading-none">
                     DASHBOARD
                 </h1>
-            </div>
-
-            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-bold text-slate-300 tabular-nums flex-shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>MPL ID S18 &middot; UTC+7 &middot; {{ $lastUpdatedDate }} &middot; {{ $lastUpdatedTime }}</span>
             </div>
         </header>
 
@@ -223,7 +231,7 @@
                     <div class="relative z-40 p-6 xl:p-7 max-w-[490px] space-y-4">
                         <div class="space-y-1.5">
                             <span class="inline-block text-[10px] font-black uppercase tracking-[0.18em] text-rose-200/90">
-                                Draft Arena &middot; MPL ID S18
+                                MPL ID S18 &middot; LIQUIPEDIA
                             </span>
                             <h2 class="text-2xl xl:text-[26px] font-black text-white tracking-tight uppercase leading-tight">
                                 REKOMENDASI DRAFT PICK
@@ -262,8 +270,7 @@
                      class="lg:col-span-4 h-full rounded-[26px] bg-[#111728]/90 border border-white/10 p-6 flex flex-col justify-between min-w-0">
                 <!-- Header: Judul Kiri + 3 Indikator Pil Progres Interaktif Kanan -->
                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)] flex-shrink-0"></span>
+                    <div class="min-w-0">
                         <h2 class="text-[11px] font-black text-white uppercase tracking-[0.15em] truncate">
                             STATISTIK TURNAMEN
                         </h2>
@@ -437,16 +444,17 @@
         <!-- BARIS 2: KIRI 8 KOLOM (1 KARTU TOP 5 META DENGAN TOGGLE) | KANAN 4 KOLOM (KARTU MAP) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
-            <!-- KIRI (lg:col-span-8): 1 KARTU TOP 5 META TURNAMEN DENGAN TOGGLE -->
+            <!-- KIRI (lg:col-span-8): 1 KARTU STATISTIK HERO (10 BATANG) DENGAN TOGGLE -->
             <section data-bento-card
                      class="lg:col-span-8 h-full rounded-[26px] bg-[#111728]/90 border border-white/10 p-6 flex flex-col justify-between min-w-0">
                 <div>
-                    <!-- Header Kartu: Judul Kiri + 1 Baris Toggle Kanan -->
+                    <!-- Header Kartu: Judul Kiri Dinamis + 1 Baris Toggle Kanan -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
-                            <h2 class="text-xs font-black text-white uppercase tracking-[0.15em]">
-                                TOP 5 META TURNAMEN
+                        <div>
+                            <h2 id="desktopMetaCardTitle"
+                                class="text-xs font-black text-white uppercase tracking-[0.15em]"
+                                style="transition: opacity 180ms cubic-bezier(0.32, 0.72, 0, 1), transform 180ms cubic-bezier(0.32, 0.72, 0, 1);">
+                                MOST BANNED
                             </h2>
                         </div>
 
@@ -456,24 +464,24 @@
                                 Most Banned
                             </button>
                             <button type="button" data-desk-tab="picked"
-                                    class="desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-colors cursor-pointer">
+                                    class="desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-slate-200 transition-colors cursor-pointer">
                                 Most Picked
                             </button>
                             <button type="button" data-desk-tab="winrate"
-                                    class="desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-colors cursor-pointer">
+                                    class="desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-slate-200 transition-colors cursor-pointer">
                                 Win Rate
                             </button>
                         </div>
                     </div>
 
-                    <!-- Area Grafik 5 Batang Kapsul Vertikal Ramping -->
+                    <!-- Area Grafik 10 Batang Kapsul Vertikal Ramping -->
                     <div id="desktopBarStage" class="pt-7 pb-2"></div>
                 </div>
 
                 <!-- Footer Dinamis -->
                 <div class="border-t border-white/[0.08] pt-4 mt-4 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     <span class="tabular-nums">
-                        Menampilkan <strong id="desktopMetaVisibleCount" class="text-white">5</strong> dari <strong class="text-white" data-count-int="{{ $totalHeroCount }}">{{ $totalHeroCount }}</strong> hero
+                        Menampilkan <strong id="desktopMetaVisibleCount" class="text-white">10</strong> dari <strong class="text-white" data-count-int="{{ $totalHeroCount }}">{{ $totalHeroCount }}</strong> hero
                     </span>
                     <a href="{{ route('hero.statistics') }}"
                        class="text-rose-400 hover:text-rose-300 font-extrabold inline-flex items-center gap-1.5 transition-colors">
@@ -483,11 +491,10 @@
                 </div>
             </section>
 
-            <!-- KANAN (lg:col-span-4): KARTU MAP (TINGGI 100% SEJAJAR TOP 5 META) -->
+            <!-- KANAN (lg:col-span-4): KARTU MAP (TINGGI 100% SEJAJAR STATISTIK HERO) -->
             <aside data-bento-card
                    class="lg:col-span-4 h-full rounded-[26px] bg-[#111728]/90 border border-white/10 p-6 flex flex-col justify-between min-w-0">
-                <div class="pb-3.5 border-b border-white/[0.08] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
+                <div class="pb-3.5 border-b border-white/[0.08]">
                     <h2 class="text-xs font-black text-white uppercase tracking-[0.16em]">
                         MAP
                     </h2>
@@ -530,9 +537,6 @@
                 <h1 class="text-2xl font-black text-white tracking-tight uppercase leading-none">
                     DASHBOARD
                 </h1>
-                <span class="text-[10px] font-semibold text-slate-400 tabular-nums">
-                    {{ $lastUpdatedDate }}
-                </span>
             </div>
         </header>
 
@@ -559,7 +563,7 @@
                 <div class="relative z-40 p-5 max-w-[78%] space-y-3.5">
                     <div>
                         <span class="text-[9.5px] font-black uppercase tracking-[0.16em] text-rose-200/90 block mb-1">
-                            Draft Arena
+                            MPL ID S18 &middot; LIQUIPEDIA
                         </span>
                         <h2 class="text-lg font-black text-white tracking-tight uppercase leading-snug">
                             REKOMENDASI DRAFT PICK
@@ -701,10 +705,14 @@
             </div>
         </div>
 
-        <!-- 5. Kartu TOP 5 META TURNAMEN (Toggle 1 Baris + 5 Batang Kapsul + Footer) -->
+        <!-- 5. Kartu STATISTIK HERO Dinamis (Toggle 1 Baris + 5 Batang Kapsul Mobile + Footer) -->
         <div data-bento-card class="cockpit-card rounded-2xl p-4 pb-5">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                <h2 class="text-xs font-black text-white uppercase tracking-[0.12em]">TOP 5 META TURNAMEN</h2>
+                <h2 id="mobileMetaCardTitle"
+                    class="text-xs font-black text-white uppercase tracking-[0.12em]"
+                    style="transition: opacity 180ms cubic-bezier(0.32, 0.72, 0, 1), transform 180ms cubic-bezier(0.32, 0.72, 0, 1);">
+                    MOST BANNED
+                </h2>
             </div>
 
             <div class="grid grid-cols-3 gap-1.5 mt-3 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
@@ -713,11 +721,11 @@
                     Most Banned
                 </button>
                 <button type="button" data-mobile-tab="picked"
-                        class="mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold text-slate-400 transition-colors cursor-pointer">
+                        class="mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold text-slate-400 hover:text-slate-200 transition-colors cursor-pointer">
                     Most Picked
                 </button>
                 <button type="button" data-mobile-tab="winrate"
-                        class="mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold text-slate-400 transition-colors cursor-pointer">
+                        class="mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold text-slate-400 hover:text-slate-200 transition-colors cursor-pointer">
                     Win Rate
                 </button>
             </div>
@@ -737,8 +745,7 @@
 
         <!-- 6. Kartu MAP (4 Map Bersih) -->
         <div data-bento-card class="cockpit-card rounded-2xl p-4">
-            <div class="pb-3 border-b border-white/[0.08] flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
+            <div class="pb-3 border-b border-white/[0.08]">
                 <h2 class="text-xs font-black text-white uppercase tracking-[0.14em]">MAP</h2>
             </div>
 
@@ -1072,9 +1079,24 @@
             winrate: @json($topWinRateHeroes),
         };
         const chartConfig = {
-            banned:  { key: 'ban_num',  grad: 'linear-gradient(180deg, #FB7185 0%, #F43F5E 55%, #9F1239 100%)', cls: 'text-rose-400',    tabCls: 'bg-[#9F1239] text-white' },
-            picked:  { key: 'pick_num', grad: 'linear-gradient(180deg, #7DD3FC 0%, #38BDF8 55%, #0284C7 100%)', cls: 'text-sky-400',     tabCls: 'bg-sky-600 text-white' },
-            winrate: { key: 'win_num',  grad: 'linear-gradient(180deg, #6EE7B7 0%, #10B981 55%, #047857 100%)', cls: 'text-emerald-400', tabCls: 'bg-emerald-600 text-white' },
+            banned:  { key: 'ban_num',  title: 'MOST BANNED', grad: 'linear-gradient(180deg, #FB7185 0%, #F43F5E 55%, #9F1239 100%)', cls: 'text-rose-400',    tabCls: 'bg-[#9F1239] text-white' },
+            picked:  { key: 'pick_num', title: 'MOST PICKED', grad: 'linear-gradient(180deg, #7DD3FC 0%, #38BDF8 55%, #0284C7 100%)', cls: 'text-sky-400',     tabCls: 'bg-sky-600 text-white' },
+            winrate: { key: 'win_num',  title: 'WIN RATE',    grad: 'linear-gradient(180deg, #6EE7B7 0%, #10B981 55%, #047857 100%)', cls: 'text-emerald-400', tabCls: 'bg-emerald-600 text-white' },
+        };
+        const animateMetaTitle = (el, nextText) => {
+            if (!el) return;
+            if (el.textContent.trim() === nextText) return;
+            if (prefersReducedMotion) {
+                el.textContent = nextText;
+                return;
+            }
+            el.style.opacity = '0';
+            el.style.transform = 'translate3d(0, 4px, 0)';
+            window.setTimeout(() => {
+                el.textContent = nextText;
+                el.style.opacity = '1';
+                el.style.transform = 'translate3d(0, 0, 0)';
+            }, 90);
         };
 
         const tooltip = document.getElementById('metaChartTooltip');
@@ -1141,12 +1163,12 @@
             });
         };
 
-        const renderCapsuleChart = (container, items, metricKey, fillGradient, pctColorClass, barWidthClass, trackHeightClass, showRole) => {
+        const renderCapsuleChart = (container, items, metricKey, fillGradient, pctColorClass, barWidthClass, trackHeightClass, showRole, gridClass, hideAfterFive) => {
             if (!container) return;
             container.replaceChildren();
 
             const grid = document.createElement('div');
-            grid.className = 'grid grid-cols-5 gap-2 sm:gap-4 items-end';
+            grid.className = gridClass || 'grid grid-cols-10 gap-2 items-end';
 
             const maxVal = Math.max(20, ...items.map((h) => Number(h[metricKey] || 0)));
 
@@ -1155,7 +1177,7 @@
                 const pctH = Math.max(10, Math.min(100, (rawVal / maxVal) * 100));
 
                 const col = document.createElement('div');
-                col.className = 'capsule-bar-col flex flex-col items-center text-center min-w-0 cursor-pointer';
+                col.className = 'capsule-bar-col ' + (hideAfterFive && idx >= 5 ? 'hidden lg:flex ' : 'flex ') + 'flex-col items-center text-center min-w-0 cursor-pointer';
                 attachBarTooltip(col, hero);
 
                 const pctLabel = document.createElement('span');
@@ -1175,14 +1197,14 @@
                 const avatar = document.createElement('img');
                 avatar.src = hero.portrait || '';
                 avatar.alt = hero.name || '';
-                avatar.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-white/15 mt-2.5 flex-shrink-0';
+                avatar.className = 'w-8 h-8 rounded-full object-cover border border-white/15 mt-2.5 flex-shrink-0';
                 avatar.onerror = () => {
                     avatar.onerror = null;
                     avatar.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(hero.name || 'H') + '&background=700B1A&color=fff';
                 };
 
                 const nm = document.createElement('span');
-                nm.className = 'text-[10.5px] sm:text-[11px] font-extrabold text-white truncate w-full mt-1.5 leading-tight';
+                nm.className = 'text-[10px] sm:text-[10.5px] font-extrabold text-white truncate w-full mt-1.5 leading-tight';
                 nm.textContent = hero.name || '';
 
                 col.appendChild(pctLabel);
@@ -1192,7 +1214,7 @@
 
                 if (showRole) {
                     const rl = document.createElement('span');
-                    rl.className = 'text-[9px] font-bold uppercase tracking-wider text-slate-500 truncate w-full mt-0.5';
+                    rl.className = 'text-[8.5px] font-bold uppercase tracking-wider text-slate-500 truncate w-full mt-0.5';
                     rl.textContent = hero.role || '';
                     col.appendChild(rl);
                 }
@@ -1203,7 +1225,7 @@
                     requestAnimationFrame(() => {
                         window.setTimeout(() => {
                             fill.style.height = pctH.toFixed(1) + '%';
-                        }, 80 + (idx * 50));
+                        }, 80 + (idx * 40));
                     });
                 }
             });
@@ -1211,16 +1233,18 @@
             container.appendChild(grid);
         };
 
-        // Desktop Top 5 Single Card Toggle
+        // Desktop Top 10 Single Card Toggle
         const desktopStage = document.getElementById('desktopBarStage');
         const desktopVisibleEl = document.getElementById('desktopMetaVisibleCount');
+        const desktopTitleEl = document.getElementById('desktopMetaCardTitle');
         const desktopTabs = Array.from(document.querySelectorAll('.desk-meta-tab'));
 
         const renderDesktopTab = (tabKey) => {
-            const items = chartDatasets[tabKey] || [];
+            const items = (chartDatasets[tabKey] || []).slice(0, 10);
             const cfg = chartConfig[tabKey] || chartConfig.banned;
-            renderCapsuleChart(desktopStage, items, cfg.key, cfg.grad, cfg.cls, 'w-3.5 sm:w-4', 'h-44', true);
+            renderCapsuleChart(desktopStage, items, cfg.key, cfg.grad, cfg.cls, 'w-3 sm:w-3.5', 'h-44', true, 'grid grid-cols-10 gap-2 items-end', false);
             if (desktopVisibleEl) desktopVisibleEl.textContent = String(items.length);
+            animateMetaTitle(desktopTitleEl, cfg.title);
         };
 
         desktopTabs.forEach((btn) => {
@@ -1230,7 +1254,7 @@
                 desktopTabs.forEach((b) => {
                     const active = b.dataset.deskTab === mode;
                     b.className = 'desk-meta-tab px-3 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ' +
-                        (active ? activeCls : 'text-slate-400 hover:text-white');
+                        (active ? activeCls : 'text-slate-400 hover:text-slate-200');
                 });
                 hideHeroTooltip();
                 renderDesktopTab(mode);
@@ -1238,16 +1262,18 @@
         });
         renderDesktopTab('banned');
 
-        // Mobile Top 5 Toggle
+        // Mobile Top 5 Toggle (sembunyikan index 5-9 via hidden lg:flex)
         const mobileStage = document.getElementById('mobileBarStage');
         const mobileVisibleEl = document.getElementById('mobileMetaVisibleCount');
+        const mobileTitleEl = document.getElementById('mobileMetaCardTitle');
         const mobileTabs = Array.from(document.querySelectorAll('.mob-meta-tab'));
 
         const renderMobileTab = (tabKey) => {
-            const items = chartDatasets[tabKey] || [];
+            const items = (chartDatasets[tabKey] || []).slice(0, 10);
             const cfg = chartConfig[tabKey] || chartConfig.banned;
-            renderCapsuleChart(mobileStage, items, cfg.key, cfg.grad, cfg.cls, 'w-3', 'h-32', false);
-            if (mobileVisibleEl) mobileVisibleEl.textContent = String(items.length);
+            renderCapsuleChart(mobileStage, items, cfg.key, cfg.grad, cfg.cls, 'w-3', 'h-32', false, 'grid grid-cols-5 gap-2 items-end', true);
+            if (mobileVisibleEl) mobileVisibleEl.textContent = String(Math.min(5, items.length));
+            animateMetaTitle(mobileTitleEl, cfg.title);
         };
 
         mobileTabs.forEach((btn) => {
@@ -1257,7 +1283,7 @@
                 mobileTabs.forEach((b) => {
                     const active = b.dataset.mobileTab === mode;
                     b.className = 'mob-meta-tab py-1.5 px-2 rounded-lg text-[10.5px] font-bold transition-colors cursor-pointer ' +
-                        (active ? activeCls : 'text-slate-400');
+                        (active ? activeCls : 'text-slate-400 hover:text-slate-200');
                 });
                 hideHeroTooltip();
                 renderMobileTab(mode);
@@ -1267,7 +1293,7 @@
 
         if (prefersReducedMotion) return;
 
-        // 3. Staggered Entrance Animation for Visible Cards
+        // 3. Staggered Entrance + Scroll Reveal (IntersectionObserver + GSAP + Fallback)
         const isDesktopView = window.innerWidth >= 1024;
         const bentoCards = Array.from(document.querySelectorAll('[data-bento-card]')).filter((el) => {
             if (el.closest('#desktopBentoDashboard')) return isDesktopView;
@@ -1275,10 +1301,11 @@
             return true;
         });
 
-        if (typeof gsap !== 'undefined') {
-            if (bentoCards.length) {
+        const animateCardBatch = (cards) => {
+            if (!cards.length) return;
+            if (typeof gsap !== 'undefined') {
                 gsap.fromTo(
-                    bentoCards,
+                    cards,
                     { opacity: 0, y: 20, scale: 0.985 },
                     {
                         opacity: 1,
@@ -1290,8 +1317,54 @@
                         clearProps: 'transform,opacity,willChange',
                     }
                 );
+            } else {
+                cards.forEach((card, idx) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translate3d(0, 18px, 0)';
+                    window.setTimeout(() => {
+                        card.style.transition = 'opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1)';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translate3d(0, 0, 0)';
+                    }, 30 + (idx * 65));
+                });
             }
+        };
 
+        const vhNow = window.innerHeight || document.documentElement.clientHeight;
+        const aboveFoldCards = [];
+        const belowFoldCards = [];
+        bentoCards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            if (rect.top < vhNow * 0.96) {
+                aboveFoldCards.push(card);
+            } else {
+                belowFoldCards.push(card);
+            }
+        });
+
+        animateCardBatch(aboveFoldCards);
+
+        if (belowFoldCards.length && 'IntersectionObserver' in window) {
+            belowFoldCards.forEach((card) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translate3d(0, 20px, 0) scale(0.985)';
+            });
+            const cardObserver = new IntersectionObserver((entries) => {
+                const entering = [];
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entering.push(entry.target);
+                        cardObserver.unobserve(entry.target);
+                    }
+                });
+                if (entering.length) animateCardBatch(entering);
+            }, { threshold: 0.08 });
+            belowFoldCards.forEach((card) => cardObserver.observe(card));
+        } else if (belowFoldCards.length) {
+            animateCardBatch(belowFoldCards);
+        }
+
+        if (typeof gsap !== 'undefined') {
             document.querySelectorAll('[data-gsap-words]').forEach((heading) => {
                 if (heading.offsetParent === null) return;
                 const words = [];
@@ -1329,7 +1402,7 @@
             });
         }
 
-        // 4. Count-Up Animation (Integer, MM:SS Time, & Percentage)
+        // 4. Count-Up Animation (Immediate + Scroll-Triggered IntersectionObserver)
         const animateValue = (durationMs, delayMs, onStep) => {
             window.setTimeout(() => {
                 const start = performance.now();
@@ -1343,36 +1416,62 @@
             }, delayMs);
         };
 
-        document.querySelectorAll('[data-count-int]').forEach((el, idx) => {
-            if (el.offsetParent === null) return;
-            const target = parseInt(el.dataset.countInt, 10) || 0;
-            el.textContent = '0';
-            animateValue(1100, 60 + (idx * 35), (p) => {
-                el.textContent = String(Math.round(target * p));
-            });
+        const countedEls = new WeakSet();
+        const triggerCountEl = (el, idx = 0) => {
+            if (!el || countedEls.has(el) || el.offsetParent === null) return;
+            countedEls.add(el);
+            if (el.hasAttribute('data-count-int')) {
+                const target = parseInt(el.dataset.countInt, 10) || 0;
+                el.textContent = '0';
+                animateValue(1100, 60 + (idx * 35), (p) => {
+                    el.textContent = String(Math.round(target * p));
+                });
+            } else if (el.hasAttribute('data-count-pct')) {
+                const target = parseFloat(el.dataset.countPct) || 0;
+                el.textContent = '0.0%';
+                animateValue(1150, 90 + (idx * 45), (p) => {
+                    el.textContent = (target * p).toFixed(1) + '%';
+                });
+            } else if (el.hasAttribute('data-count-time')) {
+                const parts = String(el.dataset.countTime || '00:00').split(':');
+                const totalSec = ((parseInt(parts[0], 10) || 0) * 60) + (parseInt(parts[1], 10) || 0);
+                el.textContent = '00:00';
+                animateValue(1150, 80 + (idx * 40), (p) => {
+                    const cur = Math.round(totalSec * p);
+                    const mm = String(Math.floor(cur / 60)).padStart(2, '0');
+                    const ss = String(cur % 60).padStart(2, '0');
+                    el.textContent = mm + ':' + ss;
+                });
+            }
+        };
+
+        const allCounters = Array.from(document.querySelectorAll('[data-count-int], [data-count-pct], [data-count-time]'))
+            .filter((el) => el.offsetParent !== null);
+
+        const belowFoldCounters = [];
+        allCounters.forEach((el, idx) => {
+            const r = el.getBoundingClientRect();
+            if (r.top < vhNow * 0.96) {
+                triggerCountEl(el, idx);
+            } else {
+                belowFoldCounters.push(el);
+            }
         });
 
-        document.querySelectorAll('[data-count-pct]').forEach((el, idx) => {
-            if (el.offsetParent === null) return;
-            const target = parseFloat(el.dataset.countPct) || 0;
-            el.textContent = '0.0%';
-            animateValue(1150, 90 + (idx * 45), (p) => {
-                el.textContent = (target * p).toFixed(1) + '%';
-            });
-        });
-
-        document.querySelectorAll('[data-count-time]').forEach((el, idx) => {
-            if (el.offsetParent === null) return;
-            const parts = String(el.dataset.countTime || '00:00').split(':');
-            const totalSec = ((parseInt(parts[0], 10) || 0) * 60) + (parseInt(parts[1], 10) || 0);
-            el.textContent = '00:00';
-            animateValue(1150, 80 + (idx * 40), (p) => {
-                const cur = Math.round(totalSec * p);
-                const mm = String(Math.floor(cur / 60)).padStart(2, '0');
-                const ss = String(cur % 60).padStart(2, '0');
-                el.textContent = mm + ':' + ss;
-            });
-        });
+        if (belowFoldCounters.length && 'IntersectionObserver' in window) {
+            const countObserver = new IntersectionObserver((entries) => {
+                let batchIdx = 0;
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        triggerCountEl(entry.target, batchIdx++);
+                        countObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            belowFoldCounters.forEach((el) => countObserver.observe(el));
+        } else {
+            belowFoldCounters.forEach((el, idx) => triggerCountEl(el, idx));
+        }
 
         // 5. Lenis Smooth Scroll
         if (typeof Lenis !== 'undefined') {

@@ -12,10 +12,10 @@ test('matches page is accessible by public without login', function () {
     $response->assertStatus(200);
     $response->assertSee('REGULAR SEASON');
     $response->assertSee('PLAYOFFS');
-    $response->assertSee('ANALITIK HERO PER MAP');
+    $response->assertDontSee('ANALITIK HERO PER MAP');
     $response->assertSee('hirara.png');
     $response->assertSee('sora.png');
-    $response->assertSee('DATASET PERTANDINGAN MATCH');
+    $response->assertSee('DATA PERTANDINGAN');
     // Sinkronisasi button should NOT be visible to public
     $response->assertDontSee('Sinkronisasi Data Liquipedia');
 });
@@ -252,14 +252,19 @@ test('draft arena, best fit map, and matches map analytics only include active m
     expect($bestFitMapNames)->toHaveCount(4);
     expect($bestFitMapNames)->not->toContain('Standard Map');
 
-    // 2. Halaman Data Turnamen: Analitik Map hanya memuat map aktif, sementara matches tetap memuat kedua game (termasuk Standard Map)
-    $matchesResp = $this->get('/matches')->assertStatus(200);
-    $mapAnalytics = $matchesResp->viewData('mapAnalytics');
+    // 2. Halaman Statistik Hero: Analitik Map hanya memuat map aktif (tanpa distribusi role lane), sementara /matches tetap fokus pada arsip seri
+    $statsResp = $this->get('/statistics?tab=maps')->assertStatus(200);
+    $statsResp->assertSee('STATISTIK HERO PER MAP');
+    $mapAnalytics = $statsResp->viewData('mapAnalytics');
     $analyticsNames = array_column($mapAnalytics, 'name');
     expect($analyticsNames)->toContain('Flying Cloud');
     expect($analyticsNames)->not->toContain('Standard Map');
-    expect($mapAnalytics[0])->toHaveKeys(['gold_lane_roles', 'exp_lane_roles']);
+    expect($mapAnalytics[0])->not->toHaveKeys(['gold_lane_roles', 'exp_lane_roles']);
 
+    $matchesRedirect = $this->get('/matches?stage=maps');
+    $matchesRedirect->assertRedirect(route('hero.statistics', ['tab' => 'maps']));
+
+    $matchesResp = $this->get('/matches')->assertStatus(200);
     $seriesMatch = $matchesResp->viewData('matches')->firstWhere('match_id', 'ACTIVE-POOL-001');
     expect($seriesMatch->games)->toHaveCount(2);
     expect($seriesMatch->games->pluck('map_type')->all())->toContain('Flying Cloud', 'Standard Map');
