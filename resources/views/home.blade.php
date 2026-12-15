@@ -151,30 +151,6 @@
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
     }
-    /* Mobile Hirara Hero Responsive (390px+ exact match, <=385px shifted right) */
-    .hirara-mobile-section {
-        margin-top: 27px;
-    }
-    .hirara-mobile-clip {
-        -webkit-clip-path: inset(-150px -60px 0px 0px round 0 0 24px 24px);
-        clip-path: inset(-150px -60px 0px 0px round 0 0 24px 24px);
-    }
-    .hirara-mobile-img {
-        right: -120px;
-        bottom: -60px;
-        height: 326px;
-        -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 7%, black 18%, black 100%);
-        mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 7%, black 18%, black 100%);
-        filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.38));
-    }
-
-    @media (max-width: 385px) {
-        .hirara-mobile-img {
-            right: -138px;
-            bottom: -54px;
-            height: 308px;
-        }
-    }
 </style>
 @endpush
 
@@ -586,28 +562,23 @@
             </div>
         </header>
 
-        <!-- 1. Kartu Hero Crimson Terpisah (rounded-[24px]) + Hirara 3D Pop-Out -->
-        <section class="hero-instant-enter hirara-mobile-section relative">
-            <!-- LAYER 0 (z-0): Latar Gelap-ke-Crimson & Border -->
-            <div class="absolute inset-0 z-0 rounded-[24px] border border-white/10 shadow-[0_20px_44px_-18px_rgba(136,19,55,0.60)]"
-                 style="background: linear-gradient(108deg, #1B0711 0%, #3E091E 44%, #820F33 76%, #B81443 100%);"></div>
+        <!-- 1. Kartu Hero Crimson Terpisah (Strict 3-Layer Stack, tanpa overlay di atas Hirara) -->
+        <section class="hero-instant-enter relative rounded-[24px] overflow-visible mt-5 lg:mt-0">
+            <!-- LAYER 1 (z-0): Background & Border Kartu (di belakang Hirara agar tidak memotong karakter) -->
+            <div class="absolute inset-0 z-0 rounded-[24px] overflow-hidden border border-white/10 bg-gradient-to-r from-[#240B16] via-[#5E0E2A] to-[#B81443]"></div>
 
-            <!-- LAYER 1 (z-10): Hirara Pop-Out (keluar atas & kanan box, bawah tetap rata kartu) -->
-            <div class="hirara-mobile-clip pointer-events-none absolute inset-0 z-10">
+            <!-- LAYER 2 (z-10): Wadah Pop-Out & Clipping Hirara (tanpa mask/overlay gelap di atas Hirara) -->
+            <div class="absolute inset-x-0 bottom-0 -top-10 sm:-top-12 z-10 rounded-b-[24px] overflow-hidden pointer-events-none">
                 <img src="{{ $hiraraRenderAsset }}"
                      alt="Hirara"
                      loading="eager"
                      fetchpriority="high"
                      decoding="sync"
-                     class="hirara-mobile-img absolute w-auto max-w-none object-contain select-none">
+                     class="absolute bottom-0 right-[-82px] sm:right-[-74px] h-[96%] w-auto max-w-none object-contain object-right-bottom select-none">
             </div>
 
-            <!-- LAYER 2 (z-[15]): Radial Scrim Kiri-Bawah (0% di tepi atas-kanan = 0 garis potong) -->
-            <div class="pointer-events-none absolute inset-0 z-[15] rounded-[24px] overflow-hidden"
-                 style="background: radial-gradient(ellipse 62% 96% at 14% 72%, rgba(16, 6, 14, 0.90) 0%, rgba(16, 6, 14, 0.56) 46%, transparent 78%);"></div>
-
-            <!-- LAYER 3 (z-20): Teks & CTA Putih Solid -->
-            <div class="relative z-20 p-5 max-w-[66%] space-y-3.5">
+            <!-- LAYER 3 (z-20): Konten Teks & Tombol CTA -->
+            <div class="relative z-20 p-5 sm:p-6 max-w-[65%] lg:max-w-none pr-2 space-y-3.5">
                 <div>
                     <span class="text-[9.5px] font-black uppercase tracking-[0.16em] text-rose-200/90 block mb-1">
                         MPL ID S18 &middot; LIQUIPEDIA
@@ -619,6 +590,7 @@
                         Cek sinergi tim &amp; counter lawan dari data MPL ID.
                     </p>
                 </div>
+
                 <div>
                     <a href="{{ route('draft.recommendation') }}"
                        class="cta-white-pill !bg-white bg-[#FFFFFF] hover:bg-slate-100 !text-[#0B0E17] font-bold text-xs rounded-full px-6 py-3 inline-flex items-center justify-center gap-2 active:scale-95 transition-all">

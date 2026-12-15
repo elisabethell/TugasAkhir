@@ -37,7 +37,7 @@
     <div class="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider pt-1">
         <span>ADMIN</span>
         <span>/</span>
-        <span class="text-[#700B1A] font-extrabold">ROTASI MAP (ACTIVE MAP POOL)</span>
+        <span class="text-[#700B1A] font-extrabold">ROTASI MAP</span>
     </div>
 
     <!-- 3. PAGE HEADING & SUMMARY -->
@@ -50,9 +50,6 @@
             <h1 class="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight uppercase">
                 ROTASI MAP TURNAMEN
             </h1>
-            <p class="text-xs font-medium text-gray-500 mt-1">
-                Atur map aktif pada patch terkini tanpa menghapus arsip {{ $totalHistoricalGames }} game historis MPL ID S18.
-            </p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
             <span class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-black px-3 py-1.5 rounded-full">
@@ -68,7 +65,7 @@
     <div class="card-custom p-5">
         <h2 class="text-xs font-black uppercase tracking-wider text-[#18181B] mb-3 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#700B1A]"></span>
-            <span>Tambah Map Baru ke Rotasi</span>
+            <span>Tambah Map</span>
         </h2>
 
         <form action="{{ route('admin.maps.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
@@ -87,7 +84,7 @@
 
             <div class="sm:col-span-5">
                 <label for="newMapDesc" class="block text-[10.5px] font-extrabold uppercase tracking-wider text-gray-500 mb-1">
-                    Deskripsi Mekanik (Opsional)
+                    Deskripsi
                 </label>
                 <input type="text"
                        id="newMapDesc"
@@ -111,15 +108,6 @@
 
     <!-- 5. DAFTAR MAP POOL -->
     <div class="card-custom p-5 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#F3E8E8]">
-            <span class="text-xs font-black uppercase tracking-wider text-gray-600">
-                Daftar Kondisi Map ({{ $maps->count() }} Map Terdaftar)
-            </span>
-            <span class="text-[11px] font-semibold text-gray-400">
-                Hanya map berstatus Aktif yang tampil di Draft Arena &amp; Analitik Map
-            </span>
-        </div>
-
         <!-- Mobile Cards -->
         <div class="md:hidden space-y-2.5">
             @forelse($maps as $m)

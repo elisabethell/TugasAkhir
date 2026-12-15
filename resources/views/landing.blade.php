@@ -214,6 +214,28 @@
         -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
         mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
     }
+    @keyframes absenMarqueeRight {
+        0%   { transform: translate3d(-50%, 0, 0); }
+        100% { transform: translate3d(0%, 0, 0); }
+    }
+    @keyframes absenMarqueeLeft {
+        0%   { transform: translate3d(0%, 0, 0); }
+        100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .absen-marquee-track {
+        display: flex;
+        width: max-content;
+        will-change: transform;
+    }
+    .absen-marquee-right {
+        animation: absenMarqueeRight var(--marquee-duration, 44s) linear infinite;
+    }
+    .absen-marquee-left {
+        animation: absenMarqueeLeft var(--marquee-duration, 44s) linear infinite;
+    }
+    .absen-marquee-row:hover .absen-marquee-track {
+        animation-play-state: paused;
+    }
     .absen-bg-bubble {
         position: absolute;
         width: 280px;
@@ -257,7 +279,8 @@
     @media (prefers-reduced-motion: reduce) {
         #mapOrbitSpinner,
         .map-orbit-counter,
-        .absen-typing-dot {
+        .absen-typing-dot,
+        .absen-marquee-track {
             animation: none !important;
         }
         #mapCircleSweepLayer {
@@ -372,6 +395,7 @@
                 </a>
             </div>
         </div>
+        </div>
     </section>
     <script>
         (function () {
@@ -442,6 +466,7 @@
                     </a>
                 </div>
             </div>
+        </div>
         </div>
     </section>
 
@@ -600,26 +625,36 @@
         ])->values()->all();
 
         $initialChatFeed = !empty($dbChats)
-            ? array_values(array_merge($seedChats, array_reverse($dbChats)))
+            ? $dbChats
             : $seedChats;
 
         $initialAttendanceCount = count($initialChatFeed);
     @endphp
     <section id="absenDuluSection" class="w-full relative z-20 overflow-hidden pt-16 sm:pt-20 pb-16 lg:pb-0">
-        <!-- Floating 3-Lane Background Chat Layer (Behind Form & iPhone) -->
-        <div id="absenBgStreamLayer" aria-hidden="true" class="absen-bg-mask absolute inset-0 z-0 pointer-events-none overflow-hidden"></div>
+        <div class="relative z-10 px-5 sm:px-6 md:px-10 max-w-6xl mx-auto mb-6 lg:mb-7">
+            <h2 data-gsap-words="scroll" class="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">
+                ABSEN DULU
+            </h2>
+        </div>
 
-        <div class="relative z-10 px-5 sm:px-6 md:px-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-20 lg:gap-y-0">
-
-            <!-- Title ("ABSEN DULU"): Always first on mobile & top-left on desktop -->
-            <div class="order-1 lg:order-none lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end lg:pb-5">
-                <h2 data-gsap-words="scroll" class="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase">
-                    ABSEN DULU
-                </h2>
+        <!-- Desktop 2-Row Opposite Slow Marquee (Above Form & iPhone) -->
+        <div id="absenDesktopMarqueeWrap" class="hidden lg:block relative z-10 w-full mb-10 absen-bg-mask select-none">
+            <div class="absen-marquee-row overflow-hidden py-1.5">
+                <div id="absenMarqueeTop" class="absen-marquee-track absen-marquee-right gap-4"></div>
             </div>
+            <div class="absen-marquee-row overflow-hidden py-1.5 mt-2">
+                <div id="absenMarqueeBottom" class="absen-marquee-track absen-marquee-left gap-4"></div>
+            </div>
+        </div>
 
-            <!-- Form Input Card: Order 3 on mobile (below iPhone), bottom-left on desktop -->
-            <div class="order-3 lg:order-none lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start lg:pb-20">
+        <div class="relative">
+            <!-- Floating 3-Lane Background Chat Layer (Behind Form & iPhone) -->
+            <div id="absenBgStreamLayer" aria-hidden="true" class="absen-bg-mask absolute inset-0 z-0 pointer-events-none overflow-hidden"></div>
+
+            <div class="relative z-10 px-5 sm:px-6 md:px-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-20 lg:gap-y-0">
+
+            <!-- Form Input Card: Order 2 on mobile (below iPhone), Left col on desktop -->
+            <div class="order-2 lg:order-none lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-start lg:pb-20">
                 <div class="rounded-3xl bg-[#131724]/82 backdrop-blur-xl border border-white/[0.12] p-6 sm:p-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)]">
                     @if(session('review_success'))
                         <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
@@ -692,8 +727,8 @@
                 </div>
             </div>
 
-            <!-- Mockup Frame iPhone ("List yang Udah Absen"): Order 2 on mobile (below heading), Right col on desktop -->
-            <div class="order-2 lg:order-none lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-end flex justify-center lg:justify-end">
+            <!-- Mockup Frame iPhone ("List yang Udah Absen"): Order 1 on mobile (above Form), Right col on desktop -->
+            <div class="order-1 lg:order-none lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:self-end flex justify-center lg:justify-end">
                 <div class="w-full max-w-[360px] sm:max-w-[395px] lg:max-w-[405px] relative">
                     <!-- Decorative Hardware Side Buttons -->
                     <span aria-hidden="true" class="hidden sm:block absolute -left-[3px] top-24 w-[3px] h-6 rounded-l bg-[#2B334B]"></span>
@@ -781,6 +816,7 @@
                 </div>
             </div>
 
+        </div>
         </div>
     </section>
 
@@ -1559,7 +1595,89 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
+        const marqueeTopTrack = document.getElementById('absenMarqueeTop');
+        const marqueeBottomTrack = document.getElementById('absenMarqueeBottom');
+
+        const createMarqueeCard = (item) => {
+            const isUser = Boolean(item.isUser);
+            const card = document.createElement('div');
+            card.className = 'w-[310px] flex-shrink-0 rounded-2xl px-4 py-3 border backdrop-blur-md shadow-[0_12px_30px_-14px_rgba(0,0,0,0.65)] ' + (
+                isUser
+                    ? 'bg-[#700B1A]/35 border-[#FB7185]/45'
+                    : 'bg-[#161D31]/80 border-white/[0.11]'
+            );
+
+            const head = document.createElement('div');
+            head.className = 'flex items-center justify-between gap-2 mb-1.5';
+
+            const left = document.createElement('div');
+            left.className = 'flex items-center gap-2 min-w-0';
+
+            const avatar = document.createElement('span');
+            avatar.className = 'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black flex-shrink-0 ' + (
+                isUser
+                    ? 'bg-[#9F1239] text-white border border-[#FB7185]/60'
+                    : 'bg-[#1E2538] text-[#FDA4AF] border border-white/15'
+            );
+            avatar.textContent = getInitials(item.author);
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'text-xs font-extrabold text-white truncate';
+            nameEl.textContent = item.author || 'Anonim';
+
+            left.appendChild(avatar);
+            left.appendChild(nameEl);
+
+            const roleEl = document.createElement('span');
+            roleEl.className = 'px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider flex-shrink-0 ' + (
+                isUser
+                    ? 'bg-[#9F1239]/55 text-[#FFE4E6] border border-[#FB7185]/40'
+                    : 'bg-[#9F1239]/25 text-[#FDA4AF] border border-[#FB7185]/25'
+            );
+            roleEl.textContent = item.role || 'Player';
+
+            head.appendChild(left);
+            head.appendChild(roleEl);
+
+            const quoteEl = document.createElement('p');
+            quoteEl.className = 'text-xs text-slate-200 leading-relaxed line-clamp-2 break-words';
+            quoteEl.textContent = item.quote || '';
+
+            card.appendChild(head);
+            card.appendChild(quoteEl);
+            return card;
+        };
+
+        const fillMarqueeRow = (trackEl, items) => {
+            if (!trackEl || !items.length) return;
+            trackEl.replaceChildren();
+            let baseList = items.slice();
+            while (baseList.length < 5) {
+                baseList = baseList.concat(items);
+            }
+            const doubled = baseList.concat(baseList);
+            doubled.forEach((item) => trackEl.appendChild(createMarqueeCard(item)));
+            const sec = Math.max(30, baseList.length * 6.5);
+            trackEl.style.setProperty('--marquee-duration', sec.toFixed(1) + 's');
+            trackEl.style.animationPlayState = isPaused ? 'paused' : '';
+        };
+
+        const renderDesktopMarquee = () => {
+            if (!marqueeTopTrack || !marqueeBottomTrack || !feedPool.length) return;
+            const orderedNewestFirst = feedPool.slice().reverse();
+            const topItems = [];
+            const bottomItems = [];
+            orderedNewestFirst.forEach((item, idx) => {
+                if (idx % 2 === 0) topItems.push(item);
+                else bottomItems.push(item);
+            });
+            fillMarqueeRow(marqueeTopTrack, topItems.length ? topItems : orderedNewestFirst);
+            fillMarqueeRow(marqueeBottomTrack, bottomItems.length ? bottomItems : orderedNewestFirst);
+        };
+
         const syncBgAnimationsPauseState = () => {
+            if (marqueeTopTrack) marqueeTopTrack.style.animationPlayState = isPaused ? 'paused' : '';
+            if (marqueeBottomTrack) marqueeBottomTrack.style.animationPlayState = isPaused ? 'paused' : '';
             if (!bgStreamLayer) return;
             Array.from(bgStreamLayer.children).forEach((el) => {
                 if (typeof el.getAnimations === 'function') {
@@ -1601,12 +1719,11 @@ document.addEventListener('DOMContentLoaded', () => {
             typingText.textContent = label;
         };
 
-        // Initial load: populate 4 visible bubbles in iPhone + pre-launch 3 flying bubbles across 3 lanes
-        const initialCount = Math.min(4, feedPool.length);
-        for (let i = 0; i < initialCount; i++) {
-            appendBubble(feedPool[i], false);
-        }
-        nextIndex = initialCount % feedPool.length;
+        // Initial load: populate up to 12 most recent bubbles in iPhone (newest at bottom) + 2-row desktop marquee
+        const initialSlice = feedPool.slice(-12);
+        initialSlice.forEach((item) => appendBubble(item, false));
+        nextIndex = 0;
+        renderDesktopMarquee();
         if (countEl) countEl.textContent = String(attendanceCount);
         chatViewport.scrollTop = chatViewport.scrollHeight;
 
@@ -1615,7 +1732,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? [0.35]
                 : (window.innerWidth < 1024 ? [0.28] : [0.18, 0.52, 0.78]);
             starterFractions.forEach((frac, i) => {
-                spawnBgBubble(feedPool[(i + initialCount) % feedPool.length], frac);
+                spawnBgBubble(feedPool[i % feedPool.length], frac);
             });
         }
 
@@ -1788,6 +1905,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     feedPool.push(newItem);
                     appendBubble(newItem, true);
+                    renderDesktopMarquee();
                     chatViewport.scrollTop = chatViewport.scrollHeight;
                     attendanceCount += 1;
                     if (countEl) countEl.textContent = String(attendanceCount);
@@ -1852,6 +1970,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     latestReviewId = Math.max(latestReviewId, Number(data.latest_id));
                 }
                 if (lastAuthor) {
+                    renderDesktopMarquee();
                     if (countEl) countEl.textContent = String(attendanceCount);
                     if (!isHovered) {
                         chatViewport.scrollTop = chatViewport.scrollHeight;

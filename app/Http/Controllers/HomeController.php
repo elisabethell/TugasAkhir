@@ -51,7 +51,7 @@ class HomeController extends Controller
                 })->values()->all();
             }
             if (Schema::hasTable('coach_reviews')) {
-                $coachReviews = CoachReview::visible()->latest()->limit(15)->get();
+                $coachReviews = CoachReview::visible()->orderBy('id', 'asc')->limit(200)->get();
             }
         } catch (\Throwable $e) {
             // Gunakan default aman bila tabel belum tersedia
@@ -146,8 +146,8 @@ class HomeController extends Controller
         }
 
         $rows = $afterId > 0
-            ? CoachReview::visible()->where('id', '>', $afterId)->orderBy('id', 'asc')->limit(20)->get()
-            : CoachReview::visible()->orderBy('id', 'desc')->limit(20)->get()->reverse()->values();
+            ? CoachReview::visible()->where('id', '>', $afterId)->orderBy('id', 'asc')->limit(50)->get()
+            : CoachReview::visible()->orderBy('id', 'asc')->limit(200)->get();
 
         $reviews = $rows->map(fn (CoachReview $r) => [
             'id'     => (int) $r->id,

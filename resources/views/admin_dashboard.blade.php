@@ -3,186 +3,204 @@
 @section('title', 'Admin Console Dashboard - MetaScout')
 @section('hide_footer', true)
 
+@push('styles')
+<style>
+    html.theme-dark body {
+        background-color: #111728 !important;
+        background-image:
+            radial-gradient(circle at 10% 0%, rgba(225, 29, 72, 0.13) 0%, transparent 36%),
+            radial-gradient(circle at 90% 10%, rgba(36, 49, 86, 0.45) 0%, transparent 44%) !important;
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="space-y-6">
+<div class="space-y-7 pb-6">
 
-    <!-- 1. BREADCRUMBS -->
-    <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
-        <div class="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
+    <!-- 1. BREADCRUMBS & HEADER -->
+    <div class="pt-1 space-y-2 pr-12 lg:pr-0">
+        <div class="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-[0.16em]">
             <span>ADMIN</span>
-            <span>/</span>
-            <span class="text-[#700B1A] font-extrabold">DASHBOARD UTAMA</span>
+            <span class="text-slate-600">/</span>
+            <span class="text-rose-400 font-extrabold">DASHBOARD</span>
         </div>
+
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase leading-none">
+            METASCOUT: ADMIN CONSOLE
+        </h1>
     </div>
 
-    <!-- 3. PAGE HEADING -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-[#18181B] tracking-tight uppercase">
-                METASCOUT: ADMIN CONSOLE
-            </h1>
-        </div>
-    </div>
-
-    <!-- 4. TWO SUMMARY METRIC CARDS -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Card 1: TOTAL MATCH DATASET -->
-        <div class="card-custom p-6 space-y-3">
-            <div class="text-[11px] font-extrabold text-gray-400 uppercase tracking-wider">
-                TOTAL MATCH DATASET
+    <!-- 2. KPI STRIP STATISTIK (FLAT 3 KOLOM, SLATE INDIGO TERPISAH GARIS TIPIS) -->
+    <section aria-label="Ringkasan Metrik Operasional Admin"
+             class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.12] border-y border-white/[0.12] bg-[#161D31]/45 px-4 sm:px-5 rounded-2xl">
+        <!-- a. Dataset Pertandingan -->
+        <div class="py-4 sm:py-5 sm:pr-5 space-y-1.5">
+            <div class="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                DATASET PERTANDINGAN
             </div>
             <div class="flex items-baseline gap-2">
-                <span class="text-4xl font-black text-[#18181B]">{{ $totalGames }}</span>
-                <span class="text-lg font-bold text-gray-600 uppercase">GAME</span>
-            </div>
-            <div class="pt-2">
-                <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 mb-1.5">
-                    <span>Fastest: <strong class="text-[#18181B]">{{ $fastestDuration }}</strong></span>
-                    <span>Longest: <strong class="text-[#18181B]">{{ $longestDuration }}</strong></span>
-                </div>
-                <div class="w-full bg-[#FAF0F1] h-2 rounded-full overflow-hidden">
-                    <div class="bg-[#700B1A] h-full rounded-full" style="width: 78%;"></div>
-                </div>
+                <span class="text-3xl font-black text-white tabular-nums">{{ $totalGames }}</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Game</span>
             </div>
         </div>
 
-        <!-- Card 2: HERO TERDAFTAR -->
-        <div class="card-custom p-6 space-y-3">
-            <div class="text-[11px] font-extrabold text-gray-400 uppercase tracking-wider">
-                HERO DATABASE (API LIQUIPEDIA)
+        <!-- b. Katalog Hero -->
+        <div class="py-4 sm:py-5 sm:px-5 space-y-1.5">
+            <div class="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                KATALOG HERO
             </div>
-            <div class="flex items-baseline gap-2">
-                <span class="text-4xl font-black text-[#18181B]">{{ $totalHeroes }}</span>
-                <span class="text-lg font-bold text-gray-600 uppercase">HERO</span>
-            </div>
-            <div class="pt-2">
-                <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 mb-1.5">
-                    <span>Sinkronisasi Otomatis</span>
-                    <span class="text-emerald-600 font-extrabold">Active 100%</span>
+            <div class="flex items-baseline justify-between gap-3">
+                <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-black text-white tabular-nums">{{ $totalHeroes }}</span>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Hero</span>
                 </div>
-                <div class="w-full bg-emerald-100 h-2 rounded-full overflow-hidden">
-                    <div class="bg-emerald-600 h-full rounded-full" style="width: 100%;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 5. RIWAYAT ENTRI DATASET TERAKHIR (IDENTIK DENGAN TABEL LIST DATASET MATCH) -->
-    <div class="card-custom p-4 sm:p-6 space-y-4">
-        <!-- Table Header & Action Controls -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F3E8E8]">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#700B1A]"></span>
-                <h3 class="text-sm font-black uppercase tracking-wider text-[#18181B]">
-                    RIWAYAT ENTRI DATASET TERAKHIR
-                </h3>
-            </div>
-
-            <!-- Controls: Filter Babak & Tombol Lihat Lebih Lengkap -->
-            <div class="flex items-center gap-2.5 flex-wrap">
-                <!-- Filter Babak (Playoffs, Regular Season Week 1, dst) -->
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-black text-gray-500 uppercase tracking-wider">BABAK:</span>
-                    <select id="adminStageFilter" 
-                            onchange="filterAdminByStage(this.value)" 
-                            class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-xl px-3 py-1.5 text-xs font-extrabold text-[#18181B] focus:outline-none focus:border-[#700B1A] transition cursor-pointer shadow-2xs">
-                        <option value="all" selected>Semua Babak (All)</option>
-                        <optgroup label="Playoffs">
-                            <option value="playoffs">Playoffs (Semua)</option>
-                            <option value="grand-final">Grand Final Playoffs</option>
-                            <option value="lower-bracket-final">Lower Bracket Final</option>
-                            <option value="upper-bracket-final">Upper Bracket Final</option>
-                        </optgroup>
-                        <optgroup label="Regular Season">
-                            <option value="regular-season">Regular Season (Semua)</option>
-                            <option value="week-1">Week 1 Regular Season</option>
-                            <option value="week-2">Week 2 Regular Season</option>
-                            <option value="week-3">Week 3 Regular Season</option>
-                            <option value="week-4">Week 4 Regular Season</option>
-                            <option value="week-5">Week 5 Regular Season</option>
-                            <option value="week-6">Week 6 Regular Season</option>
-                            <option value="week-7">Week 7 Regular Season</option>
-                            <option value="week-8">Week 8 Regular Season</option>
-                            <option value="week-9">Week 9 Regular Season</option>
-                        </optgroup>
-                    </select>
-                </div>
-
-                <!-- Tombol Lihat Lebih Lengkap di Page Dataset Pertandingan -->
-                <a href="{{ route('matches') }}" 
-                   class="bg-[#700B1A] hover:bg-[#550713] text-white text-xs font-bold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition shadow-2xs">
-                    <span>Lihat Lebih Lengkap di Page Dataset Pertandingan</span>
-                    <span>&rarr;</span>
+                <a href="{{ route('admin.heroes') }}" class="text-xs text-rose-400 hover:text-rose-300 font-bold whitespace-nowrap transition-colors">
+                    Kelola &rarr;
                 </a>
             </div>
         </div>
 
-        <!-- Table Container with Internal Scroll (Limit 6-7 rows visible + scroll) -->
-        <div class="overflow-x-auto overflow-y-auto max-h-[460px] rounded-xl border border-[#F3E8E8] shadow-2xs">
-            <table class="w-full text-left border-collapse min-w-[760px]" id="adminDatasetTable">
-                <thead class="sticky top-0 bg-[#FAF8F8] z-10 shadow-2xs">
-                    <tr class="border-b border-[#F3E8E8] text-[10px] font-black uppercase tracking-wider text-gray-400 select-none">
-                        <th class="py-3 px-3 w-40">MATCH ID</th>
-                        <th class="py-3 px-3 w-32">DATE & TIME</th>
-                        <th class="py-3 px-4 min-w-[320px] text-center">MATCHUP & SKOR</th>
-                        <th class="py-3 px-4 w-40">FORMAT / BABAK</th>
-                        <th class="py-3 px-3 w-16 text-center">DETAILS</th>
+        <!-- c. Rotasi Map Aktif -->
+        <div class="py-4 sm:py-5 sm:pl-5 space-y-1.5">
+            <div class="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                ROTASI MAP AKTIF
+            </div>
+            <div class="flex items-baseline justify-between gap-3">
+                <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-black text-white tabular-nums">{{ $activeMapsCount ?? 4 }} / {{ $totalMapsCount ?? 8 }}</span>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Map</span>
+                </div>
+                <a href="{{ route('admin.maps') }}" class="text-xs text-rose-400 hover:text-rose-300 font-bold whitespace-nowrap transition-colors">
+                    Kelola &rarr;
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. RINGKASAN OPERASIONAL ADMIN (BERSIH TANPA TOMBOL DUPLIKAT) -->
+    <section aria-label="Ringkasan Operasional Sistem" class="pb-6 border-b border-white/[0.12] space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-2.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+                    <span class="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                        MAP AKTIF:
+                    </span>
+                    <div class="flex items-center flex-wrap gap-1.5">
+                        @forelse(($activeMaps ?? collect()) as $mapItem)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/10 bg-[#1B243D]/80 text-[11px] font-bold text-slate-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                                {{ $mapItem->name }}
+                            </span>
+                        @empty
+                            <span class="text-xs text-slate-500">Belum ada map aktif</span>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-400 tabular-nums">
+                    <span>
+                        Regular Season: <strong class="text-slate-200">{{ $regularSeriesCount ?? 0 }} Seri</strong> ({{ $regularGamesCount ?? 0 }} Game)
+                    </span>
+                    <span class="text-white/15 hidden sm:inline">|</span>
+                    <span>
+                        Playoffs: <strong class="text-slate-200">{{ $playoffsSeriesCount ?? 0 }} Seri</strong> ({{ $playoffsGamesCount ?? 0 }} Game)
+                    </span>
+                    <span class="text-white/15 hidden sm:inline">|</span>
+                    <span>
+                        Sinkronisasi terakhir: <strong class="text-slate-200">{{ $lastDatasetSyncLabel ?? 'Belum ada sinkronisasi' }}</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Aksi Sinkronisasi Liquipedia -->
+            <div class="flex items-center flex-shrink-0">
+                <form method="POST"
+                      action="{{ route('admin.datasets.sync') }}"
+                      onsubmit="return confirm('Sinkronkan ulang dataset MPL ID S18 dari Liquipedia API?');">
+                    @csrf
+                    <button type="submit"
+                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#9F1239] hover:brightness-110 text-white text-xs font-extrabold tracking-wide border border-white/15 transition cursor-pointer whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Sync Liquipedia</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. DATASET TERAKHIR (FLAT TABLE SECTION) -->
+    <section aria-label="Entri Dataset Terbaru" class="space-y-3">
+        <div class="flex items-center justify-end">
+            <a href="{{ route('matches') }}"
+               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-bold whitespace-nowrap transition">
+                <span>Lihat Semua Dataset</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+
+        <!-- Tabel Datar Tanpa Pembungkus Card Tebal -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse" id="adminDatasetTable">
+                <thead>
+                    <tr class="border-b border-white/10 text-[10px] font-black uppercase tracking-wider text-slate-400 select-none">
+                        <th class="py-3 px-2.5 whitespace-nowrap">MATCH ID</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">DATE &amp; TIME</th>
+                        <th class="py-3 px-3 text-center whitespace-nowrap">MATCHUP &amp; SKOR</th>
+                        <th class="py-3 px-2.5 whitespace-nowrap">FORMAT / BABAK</th>
+                        <th class="py-3 px-2.5 text-center whitespace-nowrap">DETAILS</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 text-xs" id="adminMatchesBody">
+                <tbody class="divide-y divide-white/5 text-xs" id="adminMatchesBody">
                     @forelse($seriesMatches as $match)
-                        <tr class="admin-match-row hover:bg-[#FAF8F8]/80 transition group"
+                        <tr class="admin-match-row hover:bg-white/[0.025] transition-colors group"
                             data-stage="{{ strtolower($match->formatted_stage_name) }}"
                             data-search="{{ strtolower($match->match_id . ' ' . $match->team_1_name . ' ' . $match->team_2_name . ' ' . $match->formatted_stage_name) }}">
-                            
+
                             <!-- 1. Match ID -->
-                            <td class="py-3.5 px-3 font-mono font-bold text-gray-500 text-[11px] whitespace-nowrap">
+                            <td class="py-3 px-2.5 font-mono font-semibold text-slate-400 text-[11px] whitespace-nowrap">
                                 {{ $match->match_id }}
                             </td>
 
-                            <!-- 2. Date & Time (Simple: 2 lines) -->
-                            <td class="py-3.5 px-3 whitespace-nowrap">
-                                <div class="font-extrabold text-gray-800 text-xs tracking-tight">
+                            <!-- 2. Date & Time -->
+                            <td class="py-3 px-2.5 whitespace-nowrap">
+                                <div class="font-bold text-slate-200 text-xs tracking-tight">
                                     {{ $match->simple_date }}
                                 </div>
-                                <div class="text-[11px] font-mono font-medium text-gray-400">
+                                <div class="text-[11px] font-mono text-slate-500">
                                     {{ $match->simple_time }}
                                 </div>
                             </td>
 
-                            <!-- 3. Matchup & Skor (Balanced Layout) -->
-                            <td class="py-3.5 px-4">
-                                <div class="flex items-center justify-center gap-2 sm:gap-2.5">
-                                    <!-- Team 1 (Right aligned) -->
+                            <!-- 3. Matchup & Skor -->
+                            <td class="py-3 px-3">
+                                <div class="flex items-center justify-center gap-2">
                                     <div class="flex items-center gap-1.5 flex-1 justify-end min-w-0">
-                                        <span class="font-black text-xs sm:text-sm text-right whitespace-nowrap {{ $match->team_1_score > $match->team_2_score ? 'text-[#18181B]' : 'text-gray-500' }}"
+                                        <span class="font-bold text-xs truncate text-right {{ $match->team_1_score > $match->team_2_score ? 'text-white' : 'text-slate-400' }}"
                                               title="{{ $match->team_1_name }}">
                                             {{ $match->team_1_name }}
                                         </span>
                                         @if(getTeamLogo($match->team_1_name))
-                                            <img src="{{ getTeamLogo($match->team_1_name) }}" 
-                                                 alt="{{ $match->team_1_name }}" 
-                                                 class="w-5 h-5 sm:w-6 sm:h-6 object-contain flex-shrink-0"
+                                            <img src="{{ getTeamLogo($match->team_1_name) }}"
+                                                 alt="{{ $match->team_1_name }}"
+                                                 class="w-5 h-5 object-contain flex-shrink-0"
                                                  onerror="this.style.display='none';">
                                         @endif
                                     </div>
 
-                                    <!-- Score Badge (Pill, never wraps) -->
-                                    <div class="flex-shrink-0">
-                                        <span class="inline-flex items-center justify-center bg-[#FAF8F8] border border-[#F3E8E8] text-[#18181B] font-mono font-black px-2.5 py-0.5 rounded-md text-xs shadow-2xs whitespace-nowrap tracking-wider">
-                                            {{ $match->team_1_score }} - {{ $match->team_2_score }}
-                                        </span>
-                                    </div>
+                                    <span class="inline-flex items-center justify-center bg-white/[0.04] border border-white/10 text-white font-mono font-black px-2 py-0.5 rounded-md text-xs whitespace-nowrap tabular-nums flex-shrink-0">
+                                        {{ $match->team_1_score }} - {{ $match->team_2_score }}
+                                    </span>
 
-                                    <!-- Team 2 (Left aligned) -->
                                     <div class="flex items-center gap-1.5 flex-1 justify-start min-w-0">
                                         @if(getTeamLogo($match->team_2_name))
-                                            <img src="{{ getTeamLogo($match->team_2_name) }}" 
-                                                 alt="{{ $match->team_2_name }}" 
-                                                 class="w-5 h-5 sm:w-6 sm:h-6 object-contain flex-shrink-0"
+                                            <img src="{{ getTeamLogo($match->team_2_name) }}"
+                                                 alt="{{ $match->team_2_name }}"
+                                                 class="w-5 h-5 object-contain flex-shrink-0"
                                                  onerror="this.style.display='none';">
                                         @endif
-                                        <span class="font-black text-xs sm:text-sm text-left whitespace-nowrap {{ $match->team_2_score > $match->team_1_score ? 'text-[#18181B]' : 'text-gray-500' }}"
+                                        <span class="font-bold text-xs truncate text-left {{ $match->team_2_score > $match->team_1_score ? 'text-white' : 'text-slate-400' }}"
                                               title="{{ $match->team_2_name }}">
                                             {{ $match->team_2_name }}
                                         </span>
@@ -190,23 +208,23 @@
                                 </div>
                             </td>
 
-                            <!-- 4. FORMAT / BABAK (Top: BO7, Bottom: Stage Name - Grand Final vs Lower Bracket Final) -->
-                            <td class="py-3.5 px-4 whitespace-nowrap">
+                            <!-- 4. Format / Babak -->
+                            <td class="py-3 px-2.5 whitespace-nowrap">
                                 <div class="leading-tight">
-                                    <span class="font-black text-[#18181B] text-xs uppercase tracking-wider block">
+                                    <span class="font-extrabold text-slate-200 text-[11px] uppercase tracking-wider block">
                                         {{ strtoupper($match->best_of ?: 'BO7') }}
                                     </span>
-                                    <span class="text-[11px] font-semibold text-gray-500 block mt-0.5">
+                                    <span class="text-[11px] font-medium text-slate-400 block mt-0.5">
                                         {{ $match->formatted_stage_name }}
                                     </span>
                                 </div>
                             </td>
 
-                            <!-- 5. DETAILS Button (Titik Tiga Horizontal) -->
-                            <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                                <button type="button" 
-                                        onclick="showMatchModal({{ $match->id }})" 
-                                        class="w-8 h-8 rounded-full bg-[#FAF8F8] hover:bg-[#700B1A] text-gray-500 hover:text-white border border-[#E5E7EB] hover:border-[#700B1A] inline-flex items-center justify-center transition shadow-2xs cursor-pointer"
+                            <!-- 5. Details -->
+                            <td class="py-3 px-2.5 text-center whitespace-nowrap">
+                                <button type="button"
+                                        onclick="showMatchModal({{ $match->id }})"
+                                        class="w-7 h-7 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-white/10 hover:border-rose-500/40 inline-flex items-center justify-center transition cursor-pointer"
                                         title="Lihat Detail Pertandingan">
                                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                                         <circle cx="5" cy="12" r="2" />
@@ -219,9 +237,9 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-8 text-center text-gray-400">
+                            <td colspan="5" class="py-8 text-center text-slate-400">
                                 <p class="text-sm font-bold">Belum ada seri pertandingan di database lokal.</p>
-                                <p class="text-xs mt-1">Buka <a href="{{ route('matches') }}" class="text-[#700B1A] font-extrabold hover:underline">Kelola Dataset Pertandingan</a> untuk melakukan sinkronisasi data.</p>
+                                <p class="text-xs mt-1">Klik <strong class="text-rose-400">Sync Liquipedia</strong> atau buka <a href="{{ route('matches') }}" class="text-rose-400 font-bold hover:underline">Data Pertandingan</a>.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -229,43 +247,40 @@
             </table>
         </div>
 
-        <!-- Pagination (Default Limit 7 per page, Next / Prev) -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between pt-4 border-t border-[#F3E8E8] gap-3 text-xs">
+        <!-- Pagination Ringkas (Default 7 Entri Terbaru) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pt-3 border-t border-white/10 gap-3 text-xs">
             <div class="flex items-center gap-2.5 flex-wrap">
                 <div class="flex items-center gap-2 flex-shrink-0">
-                    <span class="text-gray-500 font-bold text-xs whitespace-nowrap">Tampilkan:</span>
-                    <select id="adminMatchPerPageSelect" onchange="changeAdminMatchPerPage(this.value)" class="bg-[#FAF8F8] border border-[#E5E7EB] rounded-lg px-2.5 py-1 text-xs font-extrabold text-[#18181B] focus:outline-none focus:border-[#700B1A] transition cursor-pointer shadow-2xs">
-                        <option value="7" selected>7</option>
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="all">Semua</option>
-                    </select>
+                    <span class="text-slate-400 font-semibold text-xs whitespace-nowrap">Tampilkan:</span>
+                    <div class="relative">
+                        <select id="adminMatchPerPageSelect"
+                                onchange="changeAdminMatchPerPage(this.value)"
+                                class="appearance-none bg-[#111728] border border-white/10 rounded-lg pl-2.5 pr-7 py-1 text-xs font-bold text-slate-200 focus:outline-none focus:border-rose-500/60 transition cursor-pointer">
+                            <option value="5">5</option>
+                            <option value="7" selected>7</option>
+                            <option value="15">15</option>
+                            <option value="all">Semua</option>
+                        </select>
+                        <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
                 </div>
-                <span class="text-gray-300 font-light select-none hidden sm:inline">|</span>
-                <div class="text-gray-600 font-medium text-xs whitespace-nowrap" id="adminMatchPaginationInfo">
-                    Menampilkan <span class="font-extrabold text-[#700B1A]" id="adminMatchPageStart">1</span> - <span class="font-extrabold text-[#700B1A]" id="adminMatchPageEnd">7</span> dari <span class="font-extrabold text-[#18181B]" id="adminMatchTotalRows">{{ $seriesMatches->count() }}</span> data seri match
+                <span class="text-white/15 select-none hidden sm:inline">|</span>
+                <div class="text-slate-400 font-medium text-xs whitespace-nowrap tabular-nums" id="adminMatchPaginationInfo">
+                    Menampilkan <span class="font-bold text-white" id="adminMatchPageStart">1</span> - <span class="font-bold text-white" id="adminMatchPageEnd">7</span> dari <span class="font-bold text-white" id="adminMatchTotalRows">{{ $seriesMatches->count() }}</span> seri match
                 </div>
             </div>
 
-            <!-- Page Buttons (Prev, 1, 2, 3..., Next) -->
             <div class="flex items-center gap-1.5 flex-wrap" id="adminMatchPaginationButtons">
                 <!-- Dynamically generated via JS -->
             </div>
         </div>
+    </section>
 
-        <!-- Link Footer Menuju Halaman Dataset Pertandingan Lengkap -->
-        <div class="pt-3 border-t border-[#F3E8E8] flex items-center justify-end flex-wrap gap-2 text-xs">
-            <a href="{{ route('matches') }}" class="font-extrabold text-[#700B1A] hover:underline flex items-center gap-1">
-                <span>Buka Halaman Dataset Pertandingan Lengkap</span>
-                <span>&rarr;</span>
-            </a>
-        </div>
-    </div>
-
-    <!-- 6. FOOTER -->
-    <div class="border-t border-[#F3E8E8] pt-4 flex items-center justify-between text-[11px] font-bold text-gray-400 flex-wrap gap-2">
-        <div>METASCOUT : LAND OF DAWN • ADMIN PANEL</div>
+    <!-- 5. FOOTER -->
+    <div class="border-t border-white/10 pt-4 flex items-center justify-between text-[11px] font-bold text-slate-500 flex-wrap gap-2">
+        <div>METASCOUT : LAND OF DAWN &bull; ADMIN PANEL</div>
         <div>ALL TIMESTAMPS IN UTC+7</div>
     </div>
 
@@ -392,10 +407,10 @@
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
         prevBtn.disabled = currentAdminMatchPage === 1;
-        prevBtn.className = `px-3 py-1 rounded-full text-xs font-bold border transition ${
-            currentAdminMatchPage === 1 
-                ? 'bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed' 
-                : 'bg-white hover:bg-[#FAF8F8] text-gray-700 border-[#F3E8E8] hover:text-[#700B1A] cursor-pointer shadow-2xs'
+        prevBtn.className = `px-3 py-1 rounded-lg text-xs font-bold border transition ${
+            currentAdminMatchPage === 1
+                ? 'bg-white/[0.02] text-slate-600 border-white/5 cursor-not-allowed'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 border-white/10 hover:text-white cursor-pointer'
         }`;
         prevBtn.innerHTML = '&larr; Prev';
         prevBtn.onclick = () => goToAdminMatchPage(currentAdminMatchPage - 1);
@@ -406,17 +421,17 @@
             if (p === 1 || p === totalPages || (p >= currentAdminMatchPage - 1 && p <= currentAdminMatchPage + 1)) {
                 const pageBtn = document.createElement('button');
                 pageBtn.type = 'button';
-                pageBtn.className = `w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center transition ${
-                    p === currentAdminMatchPage 
-                        ? 'bg-[#700B1A] text-white shadow-sm' 
-                        : 'bg-white hover:bg-[#FAF8F8] text-gray-700 border border-[#F3E8E8] hover:text-[#700B1A] cursor-pointer'
+                pageBtn.className = `w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center border transition ${
+                    p === currentAdminMatchPage
+                        ? 'bg-gradient-to-r from-[#E11D48] to-[#9F1239] text-white border-white/15'
+                        : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 border-white/10 hover:text-white cursor-pointer'
                 }`;
                 pageBtn.textContent = p;
                 pageBtn.onclick = () => goToAdminMatchPage(p);
                 container.appendChild(pageBtn);
             } else if (p === currentAdminMatchPage - 2 || p === currentAdminMatchPage + 2) {
                 const dots = document.createElement('span');
-                dots.className = 'text-gray-400 px-1 font-bold text-xs';
+                dots.className = 'text-slate-500 px-1 font-bold text-xs';
                 dots.textContent = '...';
                 container.appendChild(dots);
             }
@@ -426,10 +441,10 @@
         const nextBtn = document.createElement('button');
         nextBtn.type = 'button';
         nextBtn.disabled = currentAdminMatchPage === totalPages;
-        nextBtn.className = `px-3 py-1 rounded-full text-xs font-bold border transition ${
-            currentAdminMatchPage === totalPages 
-                ? 'bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed' 
-                : 'bg-white hover:bg-[#FAF8F8] text-gray-700 border-[#F3E8E8] hover:text-[#700B1A] cursor-pointer shadow-2xs'
+        nextBtn.className = `px-3 py-1 rounded-lg text-xs font-bold border transition ${
+            currentAdminMatchPage === totalPages
+                ? 'bg-white/[0.02] text-slate-600 border-white/5 cursor-not-allowed'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 border-white/10 hover:text-white cursor-pointer'
         }`;
         nextBtn.innerHTML = 'Next &rarr;';
         nextBtn.onclick = () => goToAdminMatchPage(currentAdminMatchPage + 1);

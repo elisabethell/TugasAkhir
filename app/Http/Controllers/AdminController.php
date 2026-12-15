@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Services\CsvDataService;
-use App\Models\MatchDataset;
-use App\Models\MatchGame;
 use App\Models\Hero;
 use App\Models\MapPool;
+use App\Models\MatchDataset;
+use App\Models\MatchGame;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
@@ -68,6 +69,40 @@ class AdminController extends Controller
             ? $seriesMatches->sum(fn($m) => $m->games ? $m->games->count() : 0)
             : ($summary['totalGames'] ?? $matches->count());
 
+        $totalSeries = $seriesMatches->count();
+        $playoffSeries = $seriesMatches->filter(function ($m) {
+            $stage = strtolower((string) ($m->formatted_stage_name ?? $m->stage_name ?? ''));
+            return str_contains($stage, 'playoff') || str_contains($stage, 'final') || str_contains($stage, 'bracket');
+        });
+        $playoffsSeriesCount = $playoffSeries->count();
+        $regularSeriesCount = max(0, $totalSeries - $playoffsSeriesCount);
+        $playoffsGamesCount = $playoffSeries->sum(fn ($m) => $m->games ? $m->games->count() : 0);
+        $regularGamesCount = max(0, $totalGames - $playoffsGamesCount);
+
+        $lastDatasetSyncLabel = 'Belum ada sinkronisasi';
+        if (Schema::hasTable('match_datasets')) {
+            try {
+                $latestSyncRaw = MatchDataset::max('updated_at');
+                if ($latestSyncRaw) {
+                    $lastDatasetSyncLabel = Carbon::parse($latestSyncRaw)->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB';
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        $activeMaps = collect();
+        $activeMapsCount = 0;
+        $totalMapsCount = 0;
+        if (Schema::hasTable('map_pools')) {
+            try {
+                $allMaps = MapPool::orderBy('id')->get();
+                $totalMapsCount = $allMaps->count();
+                $activeMaps = $allMaps->where('is_active', true)->values();
+                $activeMapsCount = $activeMaps->count();
+            } catch (\Throwable $e) {
+            }
+        }
+
         $fastestDuration = $summary['fastestFormatted'] ?: '00:00';
         $longestDuration = $summary['longestFormatted'] ?: '00:00';
         $totalHeroes = $heroes->count();
@@ -78,6 +113,15 @@ class AdminController extends Controller
             'seriesMatches',
             'summary',
             'totalGames',
+            'totalSeries',
+            'regularSeriesCount',
+            'playoffsSeriesCount',
+            'regularGamesCount',
+            'playoffsGamesCount',
+            'lastDatasetSyncLabel',
+            'activeMaps',
+            'activeMapsCount',
+            'totalMapsCount',
             'fastestDuration',
             'longestDuration',
             'totalHeroes',
