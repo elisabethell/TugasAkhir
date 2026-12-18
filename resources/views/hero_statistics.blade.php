@@ -393,8 +393,8 @@
                     <select id="statsPerPageSelect" 
                             onchange="changeStatsPerPage(this.value)" 
                             class="bg-[#FAF8F8] border border-[#E5E7EB] rounded-lg px-2.5 py-1 text-xs font-extrabold text-[#18181B] focus:outline-none focus:border-[#700B1A] transition cursor-pointer shadow-2xs">
-                        <option value="10">10</option>
-                        <option value="25" selected>25</option>
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
                         <option value="50">50</option>
                         <option value="all">Semua</option>
                     </select>
@@ -493,6 +493,29 @@
                 </table>
             </div>
         </div>
+
+        <!-- Pagination Footer Bar (Tab Per Map, Default 10 Hero) -->
+        <div class="card-custom flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5 text-xs">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <span class="text-gray-500 font-bold text-xs whitespace-nowrap">Tampilkan:</span>
+                    <select id="mapStatsPerPageSelect"
+                            onchange="changeMapStatsPerPage(this.value)"
+                            aria-label="Jumlah hero per halaman pada statistik map"
+                            class="bg-[#FAF8F8] border border-[#E5E7EB] rounded-lg px-2.5 py-1 text-xs font-extrabold text-[#18181B] focus:outline-none focus:border-[#700B1A] transition cursor-pointer shadow-2xs">
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="all">Semua</option>
+                    </select>
+                </div>
+                <span class="text-gray-300 font-light select-none hidden sm:inline">|</span>
+                <div class="text-gray-600 font-medium text-xs whitespace-nowrap">
+                    Menampilkan <span class="font-extrabold text-[#700B1A]" id="mapStatsPageStart">1</span> - <span class="font-extrabold text-[#700B1A]" id="mapStatsPageEnd">10</span> dari <span class="font-extrabold text-[#18181B]" id="mapStatsTotalRows">0</span> hero
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap" id="mapStatsPaginationButtons"></div>
+        </div>
     </div>
 
         </div><!-- end #heroStatsFolderPanel -->
@@ -503,7 +526,9 @@
 @push('scripts')
 <script>
     let currentStatsPage = 1;
-    let statsPerPage = 25;
+    let statsPerPage = 10;
+    let currentMapStatsPage = 1;
+    let mapStatsPerPage = 10;
 
     function filterStatsTable() {
         const role = (document.getElementById('roleSelect').value || '').toLowerCase().trim();
@@ -564,7 +589,11 @@
         if (totalElem) totalElem.textContent = totalMatched;
 
         // Render Pagination Buttons
-        const container = document.getElementById('statsPaginationButtons');
+        renderStatsPaginationButtons('statsPaginationButtons', currentStatsPage, totalPages, goToStatsPage);
+    }
+
+    function renderStatsPaginationButtons(containerId, currentPage, totalPages, onGoToPage) {
+        const container = document.getElementById(containerId);
         if (!container) return;
         container.innerHTML = '';
 
@@ -573,30 +602,30 @@
         // Prev Button
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
-        prevBtn.disabled = currentStatsPage === 1;
+        prevBtn.disabled = currentPage === 1;
         prevBtn.className = `px-3 py-1 rounded-full text-xs font-bold border transition ${
-            currentStatsPage === 1 
-                ? 'bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed' 
+            currentPage === 1
+                ? 'bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed'
                 : 'bg-white hover:bg-[#FAF8F8] text-gray-700 border-[#F3E8E8] hover:text-[#700B1A] cursor-pointer shadow-2xs'
         }`;
         prevBtn.innerHTML = '&larr; Prev';
-        prevBtn.onclick = () => goToStatsPage(currentStatsPage - 1);
+        prevBtn.onclick = () => onGoToPage(currentPage - 1);
         container.appendChild(prevBtn);
 
         // Numbered Page Buttons
         for (let p = 1; p <= totalPages; p++) {
-            if (p === 1 || p === totalPages || (p >= currentStatsPage - 1 && p <= currentStatsPage + 1)) {
+            if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
                 const pageBtn = document.createElement('button');
                 pageBtn.type = 'button';
                 pageBtn.className = `w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center transition ${
-                    p === currentStatsPage 
-                        ? 'bg-[#700B1A] text-white shadow-sm' 
+                    p === currentPage
+                        ? 'bg-[#700B1A] text-white shadow-sm'
                         : 'bg-white hover:bg-[#FAF8F8] text-gray-700 border border-[#F3E8E8] hover:text-[#700B1A] cursor-pointer'
                 }`;
                 pageBtn.textContent = p;
-                pageBtn.onclick = () => goToStatsPage(p);
+                pageBtn.onclick = () => onGoToPage(p);
                 container.appendChild(pageBtn);
-            } else if (p === currentStatsPage - 2 || p === currentStatsPage + 2) {
+            } else if (p === currentPage - 2 || p === currentPage + 2) {
                 const dots = document.createElement('span');
                 dots.className = 'text-gray-400 px-1 font-bold text-xs';
                 dots.textContent = '...';
@@ -607,14 +636,14 @@
         // Next Button
         const nextBtn = document.createElement('button');
         nextBtn.type = 'button';
-        nextBtn.disabled = currentStatsPage === totalPages;
+        nextBtn.disabled = currentPage === totalPages;
         nextBtn.className = `px-3 py-1 rounded-full text-xs font-bold border transition ${
-            currentStatsPage === totalPages 
-                ? 'bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed' 
+            currentPage === totalPages
+                ? 'bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed'
                 : 'bg-white hover:bg-[#FAF8F8] text-gray-700 border-[#F3E8E8] hover:text-[#700B1A] cursor-pointer shadow-2xs'
         }`;
         nextBtn.innerHTML = 'Next &rarr;';
-        nextBtn.onclick = () => goToStatsPage(currentStatsPage + 1);
+        nextBtn.onclick = () => onGoToPage(currentPage + 1);
         container.appendChild(nextBtn);
     }
 
@@ -840,15 +869,32 @@
         activeStatsMapName = mapName;
         mapSortKey = 'picks';
         mapSortDir = 'desc';
+        currentMapStatsPage = 1;
         const mobSelect = document.getElementById('mapMobileSortSelect');
         if (mobSelect) mobSelect.value = 'picks:desc';
         renderMapStatsPanel(true);
+    }
+
+    function changeMapStatsPerPage(val) {
+        mapStatsPerPage = val === 'all' ? 999999 : parseInt(val, 10) || 10;
+        currentMapStatsPage = 1;
+        renderMapStatsRows();
+    }
+
+    function goToMapStatsPage(page) {
+        currentMapStatsPage = page;
+        renderMapStatsRows();
+        const table = document.getElementById('mapStatsTable');
+        if (table) {
+            table.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     }
 
     function changeMobileMapSort(val) {
         const parts = String(val || 'picks:desc').split(':');
         mapSortKey = parts[0] || 'picks';
         mapSortDir = parts[1] === 'asc' ? 'asc' : 'desc';
+        currentMapStatsPage = 1;
         renderMapStatsRows();
     }
 
@@ -859,6 +905,7 @@
             mapSortKey = key;
             mapSortDir = isNumeric ? 'desc' : 'asc';
         }
+        currentMapStatsPage = 1;
         const mobSelect = document.getElementById('mapMobileSortSelect');
         if (mobSelect) {
             const candidate = mapSortKey + ':' + mapSortDir;
@@ -913,10 +960,28 @@
         if (!currentMap) return;
 
         const sortedHeroes = getSortedMapHeroes(currentMap.heroes || []);
+        const totalMatched = sortedHeroes.length;
+        const totalPages = Math.ceil(totalMatched / mapStatsPerPage) || 1;
+        if (currentMapStatsPage > totalPages) currentMapStatsPage = totalPages;
+        if (currentMapStatsPage < 1) currentMapStatsPage = 1;
+
+        const startIdx = (currentMapStatsPage - 1) * mapStatsPerPage;
+        const endIdx = startIdx + mapStatsPerPage;
+        const pageHeroes = sortedHeroes.slice(startIdx, endIdx);
+
+        const mapStartEl = document.getElementById('mapStatsPageStart');
+        const mapEndEl = document.getElementById('mapStatsPageEnd');
+        const mapTotalEl = document.getElementById('mapStatsTotalRows');
+        if (mapStartEl) mapStartEl.textContent = totalMatched > 0 ? (startIdx + 1) : 0;
+        if (mapEndEl) mapEndEl.textContent = Math.min(endIdx, totalMatched);
+        if (mapTotalEl) mapTotalEl.textContent = totalMatched;
+        renderStatsPaginationButtons('mapStatsPaginationButtons', currentMapStatsPage, totalPages, goToMapStatsPage);
+
         updateMapSortIcons(mapSortKey, mapSortDir);
 
         tbodyEl.replaceChildren();
-        sortedHeroes.forEach((h, i) => {
+        pageHeroes.forEach((h, i) => {
+            const rankNum = startIdx + i + 1;
             const picks = Number(h.picks || 0);
             const bans = Number(h.bans || 0);
             const pres = Number(h.presence || (picks + bans));
@@ -928,7 +993,7 @@
 
             const tdIdx = document.createElement('td');
             tdIdx.className = 'py-2.5 px-4 text-center font-bold text-gray-400 tabular-nums border-r border-white/[0.06]';
-            tdIdx.textContent = String(i + 1);
+            tdIdx.textContent = String(rankNum);
             tr.appendChild(tdIdx);
 
             const tdHero = document.createElement('td');
@@ -976,7 +1041,8 @@
 
         if (mobileListEl) {
             mobileListEl.replaceChildren();
-            sortedHeroes.forEach((h, i) => {
+            pageHeroes.forEach((h, i) => {
+                const rankNum = startIdx + i + 1;
                 const picks = Number(h.picks || 0);
                 const bans = Number(h.bans || 0);
                 const presRate = Number(h.presence_rate || 0).toFixed(1);
@@ -991,7 +1057,7 @@
 
                 const rank = document.createElement('span');
                 rank.className = 'text-[10px] font-black text-gray-400 w-5 text-center tabular-nums';
-                rank.textContent = String(i + 1);
+                rank.textContent = String(rankNum);
                 left.appendChild(rank);
                 left.appendChild(createHeroAvatarElement(h.name, h.portrait, 'w-8 h-8'));
 
