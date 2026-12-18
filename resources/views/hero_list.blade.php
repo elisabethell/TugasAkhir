@@ -82,7 +82,7 @@
             <span class="text-[10px] font-medium text-gray-400 normal-case ml-1.5">• Klik hero untuk lihat detail &amp; atribut</span>
         </div>
         <div class="text-gray-400 font-semibold text-[11px]">
-            Showing <span class="text-[#18181B] font-bold" id="visibleCounter">30</span> of <span class="text-[#18181B] font-bold" id="totalCounter">{{ count($heroes) ?: 133 }}</span> heroes
+            Showing <span class="text-[#18181B] font-bold" id="visibleCounter">15</span> of <span class="text-[#18181B] font-bold" id="totalCounter">{{ count($heroes) ?: 133 }}</span> heroes
         </div>
     </div>
 
@@ -210,7 +210,7 @@
 
 @push('scripts')
 <script>
-    let visibleLimit = 30;
+    let visibleLimit = 15;
     const cards = Array.from(document.querySelectorAll('.hero-card'));
 
     function toggleHeroExpand(card) {
@@ -237,7 +237,7 @@
         document.getElementById('heroSearchInput').value = '';
         document.getElementById('roleFilterSelect').value = 'all';
         document.getElementById('laneFilterSelect').value = 'all';
-        visibleLimit = 30;
+        visibleLimit = 15;
         applyHeroFilters();
     }
 
@@ -282,7 +282,7 @@
     }
 
     function loadMoreHeroes() {
-        visibleLimit += 30;
+        visibleLimit += 15;
         applyHeroFilters();
     }
 

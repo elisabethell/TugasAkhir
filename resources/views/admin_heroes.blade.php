@@ -202,14 +202,14 @@
             <div class="flex items-center gap-2">
                 <span class="text-gray-500 font-medium">Tampilkan:</span>
                 <select id="adminHeroPerPageSelect" onchange="changeAdminHeroPerPage(this.value)" class="bg-[#FAF8F8] border border-[#F3E8E8] rounded-lg px-2.5 py-1 text-xs font-bold text-[#18181B] focus:outline-none focus:border-[#700B1A] cursor-pointer">
-                    <option value="10">10</option>
-                    <option value="25" selected>25</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
                     <option value="50">50</option>
                     <option value="all">Semua</option>
                 </select>
                 <span class="text-gray-300">|</span>
                 <div class="text-gray-600 font-semibold" id="adminHeroPaginationInfo">
-                    Menampilkan <span class="font-extrabold text-[#700B1A]" id="adminHeroPageStart">1</span> - <span class="font-extrabold text-[#700B1A]" id="adminHeroPageEnd">25</span> dari <span class="font-extrabold text-[#18181B]" id="adminHeroTotalRows">0</span> hero terdaftar
+                    Menampilkan <span class="font-extrabold text-[#700B1A]" id="adminHeroPageStart">1</span> - <span class="font-extrabold text-[#700B1A]" id="adminHeroPageEnd">10</span> dari <span class="font-extrabold text-[#18181B]" id="adminHeroTotalRows">0</span> hero terdaftar
                 </div>
             </div>
 
@@ -320,7 +320,7 @@
 
 <script>
     let currentAdminHeroPage = 1;
-    let adminHeroPerPage = 25;
+    let adminHeroPerPage = 10;
     let activeRoleFilter = 'all';
     let activeLaneFilter = 'all';
 
