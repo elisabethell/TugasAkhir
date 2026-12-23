@@ -95,7 +95,11 @@ class DraftRecommendationService
         array $allyLanes = [],
         ?string $mapType = null,
         ?int $excludeMapGameId = null,
-        ?string $excludeMapHero = null
+        ?string $excludeMapHero = null,
+        ?int $mShrinkage = null,
+        ?float $respectBanWeight = null,
+        ?float $mapBanWeight = null,
+        ?array $activeCriteria = null
     ): array {
         $cleanAlly = $this->sanitizeNames($allyPicks);
         $cleanEnemy = $this->sanitizeNames($enemyPicks);
@@ -219,15 +223,21 @@ class DraftRecommendationService
             $candidates = $allAvailableCandidates;
         }
 
-        $hasComp = count($cleanAlly) > 0;
-        $hasCounter = count($cleanEnemy) > 0;
+        $critList = is_array($activeCriteria) && !empty($activeCriteria)
+            ? array_values(array_unique(array_map(fn ($c) => strtolower(trim((string) $c)), $activeCriteria)))
+            : ['dna', 'comp', 'counter', 'map'];
+        $isGlobalPickOnly = in_array('global_pick', $critList, true) && !in_array('dna', $critList, true);
+
+        $hasDna = !$isGlobalPickOnly && in_array('dna', $critList, true);
+        $hasComp = !$isGlobalPickOnly && in_array('comp', $critList, true) && count($cleanAlly) > 0;
+        $hasCounter = !$isGlobalPickOnly && in_array('counter', $critList, true) && count($cleanEnemy) > 0;
         $mapKey = $normalizedMap !== null ? $this->mapKey($normalizedMap) : null;
-        $hasMap = ($mapKey !== null);
+        $hasMap = !$isGlobalPickOnly && in_array('map', $critList, true) && ($mapKey !== null);
 
         // Normalisasi ulang bobot SAW dinamis agar total bobot komponen aktif == 1.0
         // Saat map belum dipilih: (0.25, 0.25, 0.25, 0) -> (1/3, 1/3, 1/3, 0)
         // Saat 4 kriteria aktif: (0.25, 0.25, 0.25, 0.25) -> (1/4, 1/4, 1/4, 1/4)
-        $rawAlpha = self::ALPHA;
+        $rawAlpha = $hasDna ? self::ALPHA : 0.0;
         $rawBeta = $hasComp ? self::BETA : 0.0;
         $rawGamma = $hasCounter ? self::GAMMA : 0.0;
         $rawDelta = $hasMap ? self::DELTA : 0.0;
@@ -238,10 +248,15 @@ class DraftRecommendationService
         $wGamma = $rawGamma / $weightSum;
         $wDelta = $rawDelta / $weightSum;
 
+        $m = $mShrinkage !== null ? max(0, $mShrinkage) : self::M_SHRINKAGE;
+        $wDnaBan = $respectBanWeight !== null ? max(0.0, $respectBanWeight) : self::DNA_RESPECT_BAN_WEIGHT;
+        $wMapBan = $mapBanWeight !== null ? max(0.0, $mapBanWeight) : self::MAP_BAN_WEIGHT;
+
         // Hitung Target Profil Tim Pemenang T_k (dengan shrinkage jika sampel menang tim < 5)
         $targetProfile = $this->computeWinningTargetProfile(
             $matchAgg['team_winning_vectors'],
-            $matchAgg['global_winning_vectors']
+            $matchAgg['global_winning_vectors'],
+            $m
         );
 
         // Hitung profil rata-rata tim sekutu saat ini A_k(C) dan jaraknya D(C)
@@ -265,11 +280,8 @@ class DraftRecommendationService
         $rawComp = [];
         $rawCounter = [];
         $rawMap = [];
+        $rawGlobalPick = [];
         $candidateMeta = [];
-
-        $m = self::M_SHRINKAGE;
-        $wDnaBan = self::DNA_RESPECT_BAN_WEIGHT;
-        $wMapBan = self::MAP_BAN_WEIGHT;
 
         $totalGlobalPicks = $matchAgg['total_global_picks'];
         $totalGlobalBans = $matchAgg['total_global_bans'] ?? 0;
@@ -292,11 +304,14 @@ class DraftRecommendationService
             $nTeamOppBan = $matchAgg['team_opp_ban_counts'][$hKey] ?? 0;
 
             $pGlobal = $totalGlobalPicks > 0 ? ($nGlobal / max(1, $totalGlobalPicks)) : 0.0;
+            $rawGlobalPick[$hKey] = $pGlobal;
+
             $pGlobalDna = $totalGlobalDnaEff > 0
                 ? (($nGlobal + ($wDnaBan * $nGlobalBan)) / $totalGlobalDnaEff)
                 : 0.0;
             $nTeamEff = $nTeam + ($wDnaBan * $nTeamOppBan);
-            $sDna = ($nTeamEff + ($m * $pGlobalDna)) / ($totalTeamDnaEff + $m);
+            $dnaDenom = $totalTeamDnaEff + $m;
+            $sDna = $dnaDenom > 0 ? (($nTeamEff + ($m * $pGlobalDna)) / $dnaDenom) : 0.0;
             $rawDna[$hKey] = $sDna;
 
             // b. S_comp(h) — Penutupan Gap terhadap Target Profil Tim Pemenang T_k
@@ -329,7 +344,10 @@ class DraftRecommendationService
                     $h2h = $matchAgg['matchups'][$hKey][$eKey] ?? ['games' => 0, 'wins' => 0];
                     $gameVsE = $h2h['games'];
                     $winVsE = $h2h['wins'];
-                    $wHat = ($winVsE + ($m * $wGlobal)) / ($gameVsE + $m);
+                    $counterDenom = $gameVsE + $m;
+                    $wHat = $counterDenom > 0
+                        ? (($winVsE + ($m * $wGlobal)) / $counterDenom)
+                        : $wGlobal;
                     $sumEnemyWr += $wHat;
 
                     $matchupDetails[] = [
@@ -360,12 +378,18 @@ class DraftRecommendationService
                 $weightedInMap = $picksInMap + ($wMapBan * $bansInMap);
 
                 $winRateInMap = $picksInMap > 0 ? round(($winsInMap / $picksInMap) * 100, 1) : null;
-                $shrunkWrInMap = ($winsInMap + ($m * $wGlobal)) / ($picksInMap + $m);
+                $mapWrDenom = $picksInMap + $m;
+                $shrunkWrInMap = $mapWrDenom > 0
+                    ? (($winsInMap + ($m * $wGlobal)) / $mapWrDenom)
+                    : $wGlobal;
 
                 $pGlobalMap = $totalGlobalMapWeighted > 0
                     ? (($nGlobal + ($wMapBan * $nGlobalBan)) / $totalGlobalMapWeighted)
                     : 0.0;
-                $sMap = ($weightedInMap + ($m * $pGlobalMap)) / ($mapTotalWeighted + $m);
+                $mapPresenceDenom = $mapTotalWeighted + $m;
+                $sMap = $mapPresenceDenom > 0
+                    ? (($weightedInMap + ($m * $pGlobalMap)) / $mapPresenceDenom)
+                    : 0.0;
                 $rawMap[$hKey] = $sMap;
             }
 
@@ -390,22 +414,31 @@ class DraftRecommendationService
         }
 
         // Lapisan 4 — Normalisasi Min-Max ke rentang [0, 1] (tangani max == min => 0.5)
-        $normDna = $this->minMaxNormalize($rawDna);
+        $normDna = $hasDna ? $this->minMaxNormalize($rawDna) : [];
         $normComp = $hasComp ? $this->minMaxNormalize($rawComp) : [];
         $normCounter = $hasCounter ? $this->minMaxNormalize($rawCounter) : [];
         $normMap = $hasMap ? $this->minMaxNormalize($rawMap) : [];
+        $normGlobalPick = $isGlobalPickOnly ? $this->minMaxNormalize($rawGlobalPick) : [];
 
         $scoredResults = [];
         foreach ($candidates as $hKey => $hero) {
-            $sDnaNorm = $normDna[$hKey] ?? 0.5;
-            $sCompNorm = $hasComp ? ($normComp[$hKey] ?? 0.5) : 0.0;
-            $sCounterNorm = $hasCounter ? ($normCounter[$hKey] ?? 0.5) : 0.0;
-            $sMapNorm = $hasMap ? ($normMap[$hKey] ?? 0.5) : 0.0;
+            if ($isGlobalPickOnly) {
+                $sDnaNorm = 0.0;
+                $sCompNorm = 0.0;
+                $sCounterNorm = 0.0;
+                $sMapNorm = 0.0;
+                $sawScore = $normGlobalPick[$hKey] ?? 0.5;
+            } else {
+                $sDnaNorm = $hasDna ? ($normDna[$hKey] ?? 0.5) : 0.0;
+                $sCompNorm = $hasComp ? ($normComp[$hKey] ?? 0.5) : 0.0;
+                $sCounterNorm = $hasCounter ? ($normCounter[$hKey] ?? 0.5) : 0.0;
+                $sMapNorm = $hasMap ? ($normMap[$hKey] ?? 0.5) : 0.0;
 
-            $sawScore = ($wAlpha * $sDnaNorm)
-                + ($wBeta * $sCompNorm)
-                + ($wGamma * $sCounterNorm)
-                + ($wDelta * $sMapNorm);
+                $sawScore = ($wAlpha * $sDnaNorm)
+                    + ($wBeta * $sCompNorm)
+                    + ($wGamma * $sCounterNorm)
+                    + ($wDelta * $sMapNorm);
+            }
             $meta = $candidateMeta[$hKey];
 
             $rawSpec = $hero->specialties ?? $hero->specialty ?? [];
@@ -439,13 +472,13 @@ class DraftRecommendationService
                 'saw_score'   => round($sawScore, 4),
                 'total_score' => round($sawScore * 100, 1),
                 's_dna'       => [
-                    'raw'                   => round($rawDna[$hKey] ?? 0.0, 4),
+                    'raw'                   => $hasDna ? round($rawDna[$hKey] ?? 0.0, 4) : 0.0,
                     'norm'                  => round($sDnaNorm, 4),
                     'weight'                => round($wAlpha, 4),
                     'n_team'                => $meta['n_team'],
                     'respect_bans_vs_team'  => $meta['respect_bans_vs_team'],
                     'effective_dna_count'   => $meta['effective_dna_count'],
-                    'dna_ban_weight'        => self::DNA_RESPECT_BAN_WEIGHT,
+                    'dna_ban_weight'        => $wDnaBan,
                     'n_team_matched_lane'   => $matchedLaneTeamPicks,
                     'is_team_flex_lane'     => $isTeamFlexOverride,
                     'team_lanes'            => $teamLaneCounts,
@@ -477,7 +510,7 @@ class DraftRecommendationService
                     'picks_in_map'             => $meta['picks_in_map'],
                     'bans_in_map'              => $meta['bans_in_map'],
                     'weighted_presence_in_map' => $meta['weighted_map_presence'],
-                    'map_ban_weight'           => self::MAP_BAN_WEIGHT,
+                    'map_ban_weight'           => $wMapBan,
                     'wins_in_map'              => $meta['wins_in_map'],
                     'win_rate_in_map'          => $meta['win_rate_in_map'],
                     'shrunk_wr_in_map'         => $hasMap ? round($meta['shrunk_wr_in_map'] * 100, 1) : null,
@@ -543,10 +576,10 @@ class DraftRecommendationService
                 'base_beta'   => self::BETA,
                 'base_gamma'  => self::GAMMA,
                 'base_delta'  => self::DELTA,
-                'm_shrinkage' => self::M_SHRINKAGE,
+                'm_shrinkage' => $m,
             ],
             'active_components' => [
-                's_dna'     => true,
+                's_dna'     => $hasDna,
                 's_comp'    => $hasComp,
                 's_counter' => $hasCounter,
                 's_map'     => $hasMap,
@@ -1119,6 +1152,10 @@ class DraftRecommendationService
                     ->get();
 
                 foreach ($games as $game) {
+                    if ($excludeMapGameId !== null && (int) $game->id === $excludeMapGameId) {
+                        continue;
+                    }
+
                     $dataset = $game->dataset;
                     $t1Name = $dataset->team_1_name ?? '';
                     $t2Name = $dataset->team_2_name ?? '';
@@ -1303,8 +1340,11 @@ class DraftRecommendationService
      * Menghitung Target Profil Tim Pemenang T_k dengan Bayesian Shrinkage
      * jika sampel game menang tim < 5.
      */
-    protected function computeWinningTargetProfile(array $teamWinningVectors, array $globalWinningVectors): array
-    {
+    protected function computeWinningTargetProfile(
+        array $teamWinningVectors,
+        array $globalWinningVectors,
+        ?int $mShrinkage = null
+    ): array {
         $neutral = array_fill_keys(self::COACH_ATTRIBUTES, 0.5);
         $globalMean = !empty($globalWinningVectors) ? $this->meanVector($globalWinningVectors) : $neutral;
 
@@ -1318,7 +1358,10 @@ class DraftRecommendationService
             return $teamMean;
         }
 
-        $m = self::M_SHRINKAGE;
+        $m = $mShrinkage !== null ? max(0, $mShrinkage) : self::M_SHRINKAGE;
+        if (($nWinTeam + $m) <= 0) {
+            return $teamMean;
+        }
         $shrunk = [];
         foreach (self::COACH_ATTRIBUTES as $attr) {
             $shrunk[$attr] = (($nWinTeam * $teamMean[$attr]) + ($m * $globalMean[$attr])) / ($nWinTeam + $m);
